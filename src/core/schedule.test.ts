@@ -148,11 +148,24 @@ describe('resolveSlot', () => {
     expect(ids.size).toBeGreaterThan(1);
   });
 
-  it('skips failed episodes and falls back when the whole program is broken', () => {
+  it('replaces a broken video by a deterministic stand-in without moving the timeline', () => {
+    const base = resolveSlot(channel, programs, at(7, 0, 30))!;
+    const failed = new Set([base.episode.id]);
+    const a = resolveSlot(channel, programs, at(7, 0, 30), failed)!;
+    const b = resolveSlot(channel, programs, at(7, 0, 30), new Set(failed))!;
+    expect(a.replaced?.id).toBe(base.episode.id);
+    expect(a.episode.id).not.toBe(base.episode.id);
+    expect(a.episode.id).toBe(b.episode.id);
+    expect(a.episodeStart).toBe(base.episodeStart);
+    expect(a.episodeEnd).toBe(base.episodeEnd);
+    expect(a.playFrom).toBe(base.offset % a.episode.duration);
+  });
+
+  it('falls back to the fallback program when the whole program is broken', () => {
     const failed = new Set(programs.morning!.episodes.map((e) => e.id));
     const slot = resolveSlot(channel, programs, at(7, 0), failed)!;
     expect(slot.episode.id.startsWith('night')).toBe(true);
-    expect(episodePool(channel, programs, 'morning', new Set([programs.morning!.episodes[0]!.id]))).toHaveLength(2);
+    expect(episodePool(channel, programs, 'morning')).toHaveLength(3);
   });
 
   it('lets a live stream fill the whole airing', () => {

@@ -2,6 +2,7 @@
  * AppContext: the one object every UI module receives. It wires state, events, data and the player.
  */
 import { CONFIG } from '../config';
+import { Clock } from '../core/clock';
 import { GradeService, isKidsChannel, zappableChannels } from '../data/grade';
 import { FailedVideos } from '../player/failed';
 import { LivePlayer } from '../player/livePlayer';
@@ -16,8 +17,10 @@ export interface AppContext {
   failed: FailedVideos;
   /** Created in main.ts once the player host exists. */
   player: LivePlayer;
-  /** Current time (epoch ms). `?t=<ISO date>` in the URL shifts the clock for demos/tests. */
+  /** Current time (epoch ms), corrected by the shared clock. `?t=<ISO date>` shifts it for demos/tests. */
   now(): number;
+  /** Shared clock (offset against the server time). */
+  clock: Clock;
   /** Tune a channel (remembers the previous one). */
   tune(channelId: string): void;
   /** CH+ / CH− over the channels allowed by the current filters/kids mode. */
@@ -44,7 +47,8 @@ export function createContext(): Omit<AppContext, 'player'> & { player: LivePlay
   const bus = new EventBus<AppEvents>();
   const store = createAppStore();
   const offset = clockOffset();
-  const now = () => Date.now() + offset;
+  const clock = new Clock(CONFIG.workerUrl);
+  const now = () => clock.now() + offset;
   const failed = new FailedVideos(now);
   const grade = new GradeService(bus);
 
@@ -55,6 +59,7 @@ export function createContext(): Omit<AppContext, 'player'> & { player: LivePlay
     failed,
     player: null as LivePlayer | null,
     now,
+    clock,
     canTune(channel: Channel) {
       return !store.get().kids || isKidsChannel(channel);
     },
@@ -63,7 +68,8 @@ export function createContext(): Omit<AppContext, 'player'> & { player: LivePlay
       if (!channel || !ctx.canTune(channel)) return;
       const s = store.get();
       if (s.channelId === channelId) return;
-      store.set({ channelId, previousChannelId: s.channelId });
+      const recent = [channelId, ...s.recent.filter((id) => id !== channelId)].slice(0, 9);
+      store.set({ channelId, previousChannelId: s.channelId, recent });
     },
     zap(delta: 1 | -1) {
       const list = zappableChannels(grade.channels(), store.get());

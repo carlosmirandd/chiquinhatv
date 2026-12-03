@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dayBlocks } from '../src/core/schedule';
 import { parseHHMM } from '../src/core/time';
 import type { Channel, Grade, Program } from '../src/types';
-import { categoriesSchema, channelFileSchema, type ChannelFile } from './schema';
+import { categoriesSchema, channelFileSchema, metadataSchema, type ChannelFile, type Metadata } from './schema';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DATA = join(ROOT, 'data');
@@ -39,6 +39,43 @@ function loadJson(path: string): unknown {
 }
 
 const categories = categoriesSchema.parse(loadJson(join(DATA, 'categories.json')));
+const metaPath = join(DATA, 'metadata.json');
+const metadata: Metadata = existsSync(metaPath)
+  ? metadataSchema.parse(loadJson(metaPath))
+  : { generatedAt: new Date(0).toISOString(), playlists: {}, videos: {} };
+const MAX_AGE_DAYS = 30;
+const stale = Object.entries(metadata.videos).filter(([, v]) => Date.now() - Date.parse(v.checkedAt) > MAX_AGE_DAYS * 86_400_000);
+if (stale.length) warnings.push(`${stale.length} video(s) not re-checked for more than ${MAX_AGE_DAYS} days (run npm run grade:sync)`);
+
+/** Expand a program's sources into playable episodes using the metadata cache. */
+function expand(where: string, pid: string, p: ChannelFile['programs'][string]): Program['episodes'] {
+  const ids: { id: string; live: boolean }[] = [];
+  for (const src of p.sources) {
+    if (src.type === 'playlist') {
+      const pl = metadata.playlists[src.id];
+      if (!pl) warnings.push(`${where}: ${pid}: playlist ${src.id} not in metadata.json yet`);
+      for (const id of pl?.videoIds ?? []) ids.push({ id, live: false });
+    } else ids.push({ id: src.id, live: src.type === 'live' });
+  }
+  const min = p.filter?.minSeconds ?? 0;
+  const max = p.filter?.maxSeconds ?? 0;
+  const seen = new Set<string>(p.exclude);
+  const out: Program['episodes'] = [];
+  for (const { id, live } of ids) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const m = metadata.videos[id];
+    if (!m) continue;
+    if (!m.ok) continue;
+    if (live || m.live) {
+      out.push({ id, title: m.title, duration: 0, live: true });
+      continue;
+    }
+    if (m.duration <= 0 || m.duration < min || (max > 0 && m.duration > max)) continue;
+    out.push({ id, title: m.title, duration: m.duration });
+  }
+  return out;
+}
 
 const dir = join(DATA, 'channels');
 const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).sort() : [];
@@ -68,15 +105,7 @@ for (const file of files) {
 
   for (const [pid, p] of Object.entries(c.programs)) {
     if (programs[pid]) errors.push(`${where}: program id "${pid}" is also used by another channel`);
-    const ids = new Set<string>();
-    const episodes = p.episodes.filter((e) => {
-      if (ids.has(e.id)) {
-        warnings.push(`${where}: ${pid}: duplicate video ${e.id} removed`);
-        return false;
-      }
-      ids.add(e.id);
-      return true;
-    });
+    const episodes = expand(where, pid, p);
     if (!episodes.length) errors.push(`${where}: program "${pid}" has no episodes (run npm run grade:sync)`);
     const total = episodes.reduce((s, e) => s + (e.live ? 3600 : e.duration), 0);
     if (total > 0 && total < 3600 && !episodes.some((e) => e.live)) warnings.push(`${where}: program "${pid}" has only ${Math.round(total / 60)} min of video`);

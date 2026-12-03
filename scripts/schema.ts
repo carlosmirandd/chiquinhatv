@@ -29,12 +29,41 @@ export const programSchema = z.object({
   creatorUrl: z.string().url().optional(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   sources: z.array(sourceSchema).default([]),
-  /** Filters applied by the sync scripts when expanding playlists. */
+  /** Drop videos shorter/longer than these (filters Shorts and teasers). 0 = no limit. */
   filter: z
     .object({ minSeconds: z.number().int().nonnegative().default(0), maxSeconds: z.number().int().nonnegative().default(0) })
     .optional(),
-  episodes: z.array(episodeSchema),
+  /** Video ids to leave out even if a playlist contains them. */
+  exclude: z.array(videoId).default([]),
 });
+
+/**
+ * data/metadata.json — cache of what YouTube says about each source (titles, durations, availability).
+ * Refreshed by `npm run grade:sync` (YouTube Data API) or `npm run grade:probe` (official player, no key).
+ * Kept apart from the curation on purpose: YouTube API data must be refreshed at least every 30 days.
+ */
+export const metadataSchema = z.object({
+  generatedAt: z.string(),
+  playlists: z.record(
+    z.string(),
+    z.object({ title: z.string().optional(), videoIds: z.array(videoId), checkedAt: z.string() }),
+  ),
+  videos: z.record(
+    videoId,
+    z.object({
+      title: z.string(),
+      duration: z.number().int().nonnegative(),
+      live: z.boolean().optional(),
+      channelTitle: z.string().optional(),
+      /** false = removed, private, not embeddable, age-restricted or blocked in Brazil. */
+      ok: z.boolean().default(true),
+      reason: z.string().optional(),
+      madeForKids: z.boolean().optional(),
+      checkedAt: z.string(),
+    }),
+  ),
+});
+export type Metadata = z.infer<typeof metadataSchema>;
 
 const dayKey = z.enum(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']);
 

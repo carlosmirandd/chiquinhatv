@@ -48,6 +48,25 @@ export interface AppState {
   reminders: string[];
   /** The user has interacted at least once (browsers allow sound only after a gesture). */
   hadGesture: boolean;
+  /** Accepted the privacy policy + YouTube Terms (required before the player loads). */
+  consented: boolean;
+  /** Sleep timer: epoch ms when the TV turns off, or null. */
+  sleepAt: number | null;
+  /** Parent-only settings of the kids mode. */
+  kidsSettings: KidsSettings;
+  /** Last channels watched (most recent first, max 9). */
+  recent: string[];
+  /** Guide layout: grid (timeline) or list ("on now"). 'auto' picks list on narrow screens. */
+  guideView: 'auto' | 'grid' | 'list';
+}
+
+export interface KidsSettings {
+  /** Daily screen-time budget in minutes, 0 = no limit. */
+  dailyLimitMin: number;
+  /** Ask for a tap before each new program (no continuous autoplay — ECA Digital friendly). */
+  tapBetweenPrograms: boolean;
+  /** Gentle on-screen cues 5 and 1 minutes before a program change and before bedtime. */
+  transitionCues: boolean;
 }
 
 const STORAGE_KEY = 'chiquinhatv:prefs:v1';
@@ -69,6 +88,10 @@ const PERSISTED: (keyof AppState)[] = [
   'calmOnly',
   'tvMode',
   'reminders',
+  'consented',
+  'kidsSettings',
+  'recent',
+  'guideView',
 ];
 
 export function defaultLang(): Lang {
@@ -95,6 +118,11 @@ export const DEFAULT_STATE: AppState = {
   tvMode: false,
   reminders: [],
   hadGesture: false,
+  consented: false,
+  sleepAt: null,
+  kidsSettings: { dailyLimitMin: 0, tapBetweenPrograms: false, transitionCues: true },
+  recent: [],
+  guideView: 'auto',
 };
 
 type Listener<T> = (state: T, prev: T) => void;
@@ -156,6 +184,7 @@ function loadPersisted(): Partial<AppState> {
     const out: Partial<AppState> = {};
     for (const k of PERSISTED) if (k in data) (out as Record<string, unknown>)[k] = data[k];
     if (out.bedtime) out.bedtime = { ...DEFAULT_STATE.bedtime, ...out.bedtime };
+    if (out.kidsSettings) out.kidsSettings = { ...DEFAULT_STATE.kidsSettings, ...out.kidsSettings };
     return out;
   } catch {
     return {};

@@ -165,17 +165,13 @@ function episodeSeconds(e: Episode): number {
 }
 
 /**
- * Episodes that can play in an airing: the program's episodes minus the ones known to be broken;
- * if none is left, the fallback program's; if still none, everything (better than a black screen).
+ * The scheduled episodes of a program (or of the channel fallback if the program is empty).
+ * Broken videos are NOT removed here: the timeline must be identical for every viewer, so a broken
+ * video keeps its time slot and is replaced on the fly by a deterministic stand-in (see resolveSlot).
  */
-export function episodePool(channel: Channel, programs: Programs, programId: string, failed?: ReadonlySet<string>): Episode[] {
+export function episodePool(channel: Channel, programs: Programs, programId: string): Episode[] {
   const own = programs[programId]?.episodes ?? [];
-  const ok = failed && failed.size ? own.filter((e) => !failed.has(e.id)) : own;
-  if (ok.length) return ok;
-  const fb = programs[channel.fallback]?.episodes ?? [];
-  const fbOk = failed && failed.size ? fb.filter((e) => !failed.has(e.id)) : fb;
-  if (fbOk.length) return fbOk;
-  return own.length ? own : fb;
+  return own.length ? own : (programs[channel.fallback]?.episodes ?? []);
 }
 
 export interface TimelineEntry {
@@ -192,14 +188,8 @@ function rotation(channel: Channel, airing: Airing, size: number): number {
  * Episode line-up of an airing, from its start until its end (the last episode may be cut short,
  * like on TV). `limit` caps the number of entries.
  */
-export function airingTimeline(
-  channel: Channel,
-  programs: Programs,
-  airing: Airing,
-  failed?: ReadonlySet<string>,
-  limit = 500,
-): TimelineEntry[] {
-  const pool = episodePool(channel, programs, airing.programId, failed);
+export function airingTimeline(channel: Channel, programs: Programs, airing: Airing, limit = 500): TimelineEntry[] {
+  const pool = episodePool(channel, programs, airing.programId);
   if (!pool.length) return [];
   const out: TimelineEntry[] = [];
   const start0 = rotation(channel, airing, pool.length);
@@ -211,13 +201,32 @@ export function airingTimeline(
   let i = 0;
   while (t < airing.end && out.length < limit) {
     const e = pool[(start0 + i) % pool.length] as Episode;
-    const len = e.live ? (airing.end - t) / 1000 : episodeSeconds(e);
+    const len = e.live ? 3600 : episodeSeconds(e);
     const end = Math.min(airing.end, t + len * 1000);
     out.push({ episode: e, start: t, end });
     t = end;
     i++;
   }
   return out;
+}
+
+/**
+ * Deterministic stand-in for a broken video: another working video of the same program (or of the
+ * fallback program), chosen by a hash of the slot, so every viewer who hits the same broken video
+ * sees the same replacement.
+ */
+export function standIn(
+  channel: Channel,
+  programs: Programs,
+  programId: string,
+  slotStart: number,
+  failed: ReadonlySet<string>,
+): Episode | null {
+  const pick = (list: Episode[]) => {
+    const ok = list.filter((e) => !failed.has(e.id));
+    return ok.length ? (ok[hashString(`${channel.id}|${slotStart}`) % ok.length] as Episode) : null;
+  };
+  return pick(programs[programId]?.episodes ?? []) ?? pick(programs[channel.fallback]?.episodes ?? []);
 }
 
 /** Exactly what is on air on `channel` at instant `t` (epoch ms). */
@@ -229,51 +238,59 @@ export function resolveSlot(
 ): LiveSlot | null {
   const { current: airing, next: nextAiring } = airingAt(channel, programs, t);
   if (!airing) return null;
-  const pool = episodePool(channel, programs, airing.programId, failed);
+  const pool = episodePool(channel, programs, airing.programId);
   if (!pool.length) return null;
 
   const start0 = rotation(channel, airing, pool.length);
+  let slot: LiveSlot | null = null;
 
-  // Live streams fill the whole airing.
   if (pool.every((e) => e.live)) {
+    // Live streams fill the whole airing.
     const episode = pool[start0] as Episode;
-    return {
-      channel,
-      airing,
-      episode,
-      episodeStart: airing.start,
-      episodeEnd: airing.end,
-      offset: (t - airing.start) / 1000,
-      nextEpisode: null,
-      nextAiring,
-    };
-  }
-
-  // Mixed pools treat live entries as one-hour items so the cycle stays finite.
-  const lengths = pool.map((e) => (e.live ? 3600 : episodeSeconds(e)));
-  const total = lengths.reduce((a, b) => a + b, 0);
-  const elapsed = (t - airing.start) / 1000;
-  const cycles = Math.floor(elapsed / total);
-  let cursor = elapsed - cycles * total;
-  let base = airing.start + cycles * total * 1000;
-
-  for (let step = 0; step < pool.length; step++) {
-    const idx = (start0 + step) % pool.length;
-    const len = lengths[idx] as number;
-    if (cursor < len) {
-      const episode = pool[idx] as Episode;
-      const episodeStart = base;
-      const rawEnd = episodeStart + len * 1000;
-      const episodeEnd = Math.min(rawEnd, airing.end);
-      const nextIdx = (idx + 1) % pool.length;
-      const nextEpisode =
-        rawEnd < airing.end ? { episode: pool[nextIdx] as Episode, start: rawEnd } : null;
-      return { channel, airing, episode, episodeStart, episodeEnd, offset: cursor, nextEpisode, nextAiring };
+    const offset = (t - airing.start) / 1000;
+    slot = { channel, airing, episode, playFrom: offset, episodeStart: airing.start, episodeEnd: airing.end, offset, nextEpisode: null, nextAiring };
+  } else {
+    // Mixed pools treat live entries as one-hour items so the cycle stays finite.
+    const lengths = pool.map((e) => (e.live ? 3600 : episodeSeconds(e)));
+    const total = lengths.reduce((a, b) => a + b, 0);
+    const elapsed = (t - airing.start) / 1000;
+    const cycles = Math.floor(elapsed / total);
+    let cursor = elapsed - cycles * total;
+    let base = airing.start + cycles * total * 1000;
+    for (let step = 0; step < pool.length && !slot; step++) {
+      const idx = (start0 + step) % pool.length;
+      const len = lengths[idx] as number;
+      if (cursor < len) {
+        const episode = pool[idx] as Episode;
+        const rawEnd = base + len * 1000;
+        const nextEpisode = rawEnd < airing.end ? { episode: pool[(idx + 1) % pool.length] as Episode, start: rawEnd } : null;
+        slot = {
+          channel,
+          airing,
+          episode,
+          playFrom: cursor,
+          episodeStart: base,
+          episodeEnd: Math.min(rawEnd, airing.end),
+          offset: cursor,
+          nextEpisode,
+          nextAiring,
+        };
+      } else {
+        cursor -= len;
+        base += len * 1000;
+      }
     }
-    cursor -= len;
-    base += len * 1000;
   }
-  return null; // unreachable with a non-empty pool
+
+  if (slot && failed?.has(slot.episode.id)) {
+    const sub = standIn(channel, programs, airing.programId, slot.episodeStart, failed);
+    if (sub) {
+      slot.replaced = slot.episode;
+      slot.episode = sub;
+      slot.playFrom = sub.live ? 0 : slot.offset % episodeSeconds(sub);
+    }
+  }
+  return slot;
 }
 
 /** Localized text helper usable by both UI and scripts. */

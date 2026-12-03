@@ -3,7 +3,24 @@
  */
 import type { Grade, LiveSlot } from '../types';
 
-export type PlayerStatus = 'idle' | 'tuning' | 'playing' | 'intermission' | 'error' | 'off';
+/**
+ * idle: nothing tuned yet · consent: waiting for the first-run consent (player not created) ·
+ * tuning: loading · playing · paused: the viewer paused inside the player (show "back to live") ·
+ * blocked: the browser blocked autoplay (show "tap to watch") · intermission: the video ended before its slot ·
+ * error: nothing playable · config-error: the embed refused the client (e.g. YouTube error 153) ·
+ * off: the TV is off (bedtime, sleep timer, screen-time limit).
+ */
+export type PlayerStatus =
+  | 'idle'
+  | 'consent'
+  | 'tuning'
+  | 'playing'
+  | 'paused'
+  | 'blocked'
+  | 'intermission'
+  | 'error'
+  | 'config-error'
+  | 'off';
 
 export interface AppEvents {
   /** The merged grade changed (loaded, or a user channel was added/removed). */
@@ -13,6 +30,10 @@ export interface AppEvents {
   /** Fired every second (only while the page is visible). */
   tick: { now: number };
   'player:status': { status: PlayerStatus; slot: LiveSlot | null };
+  /** The real duration of a video, measured by the player (used to heal user channels without an API key). */
+  'player:duration': { videoId: string; duration: number };
+  /** Why the TV is off: shown by the off screen. */
+  'player:power': { on: boolean; reason?: 'bedtime' | 'sleep' | 'limit' | 'hold' | 'manual' };
   /** A video could not be played and was skipped. */
   'player:skipped': { videoId: string; code: number };
   /** Ask the UI to show a toast. */
@@ -22,7 +43,14 @@ export interface AppEvents {
   /** Ask the guide to scroll to the current time / focus the tuned channel. */
   'guide:focus-now': Record<string, never>;
   /** Open one of the app-level sheets. */
-  'ui:open': { sheet: 'settings' | 'builder' | 'shortcuts' | 'about' | 'parental' | 'bedtime'; data?: unknown };
+  'ui:open': {
+    sheet: 'settings' | 'builder' | 'shortcuts' | 'about' | 'privacy' | 'parental' | 'kids-settings' | 'sleep' | 'recent';
+    data?: unknown;
+  };
+  /** Show the channel info banner (on zap, on the Info key). Rendered outside the player. */
+  'osd:info': { reason: 'zap' | 'info' };
+  /** The PWA can be installed (beforeinstallprompt); `install()` shows the browser prompt. */
+  'pwa:installable': { install: () => Promise<void> | void } | null;
   /** The channel number typed with the remote/keyboard (live preview while typing). */
   'remote:digits': { digits: string };
 }

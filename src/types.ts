@@ -112,7 +112,12 @@ export interface Airing {
 export interface LiveSlot {
   channel: Channel;
   airing: Airing;
+  /** The video to play now (the scheduled one, or its deterministic stand-in if that one is broken). */
   episode: Episode;
+  /** The scheduled episode when `episode` is a stand-in for a broken video. */
+  replaced?: Episode;
+  /** Second of `episode` to start from (equals `offset` unless it is a stand-in). */
+  playFrom: number;
   /** Epoch ms when this episode started (or starts) inside the airing. */
   episodeStart: number;
   /** Epoch ms when this episode ends (capped at the airing end). */

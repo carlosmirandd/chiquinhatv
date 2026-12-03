@@ -145,13 +145,23 @@ async function boot(): Promise<void> {
   });
   tick();
 
-  try {
-    await ctx.player.init();
-  } catch (err) {
-    console.error(err);
-    screen.dataset.status = 'error';
-    bus.emit('player:status', { status: 'error', slot: ctx.player.slot });
-  }
+  // The clock is corrected in the background; the player re-syncs when the offset changes.
+  void ctx.clock.sync().then((offset) => {
+    if (offset) ctx.player.refresh();
+  });
+
+  // The YouTube player is created only after the first-run consent (privacy policy + YouTube Terms).
+  const startPlayer = async () => {
+    try {
+      await ctx.player.init();
+    } catch (err) {
+      console.error(err);
+      screen.dataset.status = 'error';
+      bus.emit('player:status', { status: 'error', slot: ctx.player.slot });
+    }
+  };
+  if (store.get().consented) void startPlayer();
+  else store.select((s) => s.consented, (ok) => ok && void startPlayer());
 }
 
 function showBootError(retry: () => void): void {
