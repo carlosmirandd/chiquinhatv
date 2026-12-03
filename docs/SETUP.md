@@ -92,6 +92,10 @@ guardados por mais de 30 dias) e o `grade:build` gera `public/grade.json`.
 
 ## 4. Cloudflare Worker
 
+> **Atalho:** `npm run setup:cloudflare` faz os passos 4, 5 e 6 de uma vez (login, publicação, chaves, teste e
+> variáveis do GitHub). Você só cola as chaves quando ele pede. Para só conferir, sem mudar nada:
+> `npm run setup:cloudflare -- --check`.
+
 O Worker guarda a chave da API e expõe só endpoints específicos (`/time`, `/resolve`, `/videos`, `/report`). Ele não
 é um proxy aberto do YouTube: aceita apenas as origens listadas e tem limite de requisições por IP.
 

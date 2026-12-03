@@ -25,7 +25,8 @@
     "grade:probe": "tsx scripts/probe.ts",
     "i18n:check": "tsx scripts/check-i18n.ts",
     "worker:dev": "wrangler dev --config worker/wrangler.toml",
-    "worker:deploy": "wrangler deploy --config worker/wrangler.toml"
+    "worker:deploy": "wrangler deploy --config worker/wrangler.toml",
+    "setup:cloudflare": "tsx scripts/setup-cloudflare.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",
