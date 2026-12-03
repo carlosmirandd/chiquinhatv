@@ -15,7 +15,6 @@ registerStrings({
     'tv.toast.notFound': (n: string) => `Canal ${n} não encontrado`,
     'tv.toast.noPrevious': 'Ainda não há um canal anterior',
     'tv.toast.kidsOn': 'Modo infantil ativado',
-    'tv.toast.noFullscreen': 'Tela cheia não está disponível neste aparelho',
     'tv.toast.nothingTuned': 'Nenhum canal sintonizado',
 
     // Shortcuts sheet
@@ -103,7 +102,6 @@ registerStrings({
     'tv.toast.notFound': (n: string) => `Channel ${n} not found`,
     'tv.toast.noPrevious': 'There is no previous channel yet',
     'tv.toast.kidsOn': 'Kids mode on',
-    'tv.toast.noFullscreen': 'Full screen is not available on this device',
     'tv.toast.nothingTuned': 'No channel tuned',
 
     'tv.shortcuts.title': 'Keyboard & remote shortcuts',

@@ -74,10 +74,14 @@ async function readJson(res: Response): Promise<unknown> {
   }
 }
 
-function errorFor(status: number): ResolverError {
+/**
+ * Worker status → message. 429 = rate-limited and 503 = YouTube quota exceeded (`quota-exceeded`): "try again
+ * later"; 501 = the Worker has no YouTube key (`youtube-not-configured`) and other 5xx: "service".
+ */
+export function errorFor(status: number): ResolverError {
   if (status === 404) return new ResolverError('not-found');
   if (status === 403 || status === 401) return new ResolverError('private');
-  if (status === 429) return new ResolverError('quota');
+  if (status === 429 || status === 503) return new ResolverError('quota');
   return new ResolverError(status >= 400 && status < 500 ? 'not-found' : 'service');
 }
 

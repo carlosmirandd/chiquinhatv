@@ -1,5 +1,6 @@
-# Lint, typecheck, tests, curation check and a production build on every push and pull request.
-# Needs no secrets: it never calls the YouTube Data API.
+# Lint, typecheck, tests, i18n and curation checks and a production build of the app on every push and pull request.
+# Needs no secrets: it never calls the YouTube Data API, so there is no YouTube data (data/metadata.json and
+# public/grade.json are generated at deploy time and git-ignored) and the app is built without the schedule.
 name: CI
 
 on:
@@ -43,6 +44,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Check the translations (pt + en)
+        run: npm run i18n:check
+
       - name: Check the curation (data/channels)
         run: npm run grade:check
 
@@ -51,13 +55,13 @@ jobs:
           VITE_WORKER_URL: ${{ vars.VITE_WORKER_URL }}
         run: |
           # data/metadata.json is YouTube API data: git-ignored and generated only by the Deploy workflow (with the
-          # API key). Without it, CI builds the app against the committed public/grade.json instead.
+          # API key), and public/grade.json is built from it. Without them CI builds just the app (build:app); the
+          # channel pages and guide.xml are skipped.
           if [ -f data/metadata.json ]; then
             npm run build
           else
-            echo "::notice title=Build without metadata::data/metadata.json is generated at deploy time; building with the committed public/grade.json."
-            npx vite build
-            npx tsx scripts/build-pages.ts
+            echo "::notice title=Build without YouTube data::data/metadata.json is generated at deploy time; building the app only (npm run build:app)."
+            npm run build:app
           fi
 
       - name: Validate the Worker bundle

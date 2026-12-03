@@ -1,7 +1,7 @@
 /**
  * Program detail sheet: what, where and when; the episode line-up of that airing (each with "Ver no
  * YouTube"), the next airings of the same program, and the actions — watch now, remind me, add to calendar,
- * share, favorite.
+ * share, favorite, and "Editar canal" on the viewer's own channels (opens the builder).
  *
  * Opened by the guide (click/Enter on a cell, list items), by the bus (`guide:open`) and by deep links
  * (`?canal=<n>&em=<start>`). Navigating to another airing re-renders the same sheet in place (no
@@ -236,6 +236,17 @@ export class DetailSheet {
         t('guide.detail.share'),
       ),
     ];
+    // The viewer's own channel: edit it in the builder (which has no entry points in kids mode).
+    if (channel.user === true && !s.kids) {
+      buttons.push(
+        h(
+          'button',
+          { class: 'btn btn--ghost', type: 'button', dataset: { fid: 'edit' }, on: { click: () => this.editChannel() } },
+          icon('edit'),
+          t('guide.detail.editChannel'),
+        ),
+      );
+    }
     if (phase === 'live' && canTune) {
       buttons.push(
         h(
@@ -508,6 +519,14 @@ export class DetailSheet {
     this.render();
     this.handle?.root.scrollTo({ top: 0 });
     this.focusFirst();
+  }
+
+  /** Open the builder on this channel. It opens on top first, so the player stays in standby (no re-tune churn). */
+  private editChannel(): void {
+    const channel = this.channel;
+    if (!channel) return;
+    this.ctx.bus.emit('ui:open', { sheet: 'builder', data: { channelId: channel.id } });
+    this.close();
   }
 
   private watchNow(): void {

@@ -16,7 +16,8 @@
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: var(--sp-4);
-  scroll-margin-top: calc(var(--header-h) + var(--sp-2));
+  /* No scroll-margin: the page's scroll-padding-top (header.css) already keeps the guide below the sticky header
+     and the sticky phone player; a margin here would be added to it and double the offset. */
 }
 
 :root[data-theme='dark'] .guide {

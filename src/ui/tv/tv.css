@@ -7,7 +7,7 @@
 
 html.tv {
   /* Spatial navigation scrolls with scrollIntoView(): keep focused items clear of the sticky header. */
-  scroll-padding-top: calc(var(--header-h) + var(--sp-6));
+  scroll-padding-top: calc(var(--header-h) + var(--player-sticky-h, 0px) + var(--sp-6));
   scroll-padding-bottom: var(--sp-10);
 }
 

@@ -68,6 +68,44 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
+/*
+ * Program reminders shown through this worker (Android only allows notifications from a service worker): the guide
+ * passes data.url (the app tuned to the channel) and tag 'chiquinhatv-reminder:<channelId>|<start>'. A click focuses
+ * an open ChiquinhaTV tab (which tunes the channel itself, see reminderEngine.ts) or opens the URL.
+ */
+self.addEventListener('notificationclick', (event) => {
+  const notification = event.notification;
+  notification.close();
+  const data = notification.data && typeof notification.data === 'object' ? notification.data : {};
+  let target = ROOT_PAGE;
+  try {
+    // Only our own pages: a notification never opens anything else.
+    const url = new URL(String(data.url || ''), ROOT);
+    if (url.href.startsWith(ROOT)) target = url.href;
+  } catch {
+    /* no or bad URL: the app root */
+  }
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const open = windows.filter((c) => c.url.startsWith(ROOT));
+      // Prefer the tab already on the same entry (/kids/ or the root), then any ChiquinhaTV tab.
+      const sameEntry = (c) => new URL(c.url).pathname === new URL(target).pathname;
+      const client = open.find(sameEntry) || open[0];
+      if (client) {
+        client.postMessage({ type: 'chiquinhatv:notification-click', tag: notification.tag, url: target });
+        try {
+          await client.focus();
+          return;
+        } catch {
+          /* focusing is not allowed here: open a window instead */
+        }
+      }
+      if (self.clients.openWindow) await self.clients.openWindow(target);
+    })(),
+  );
+});
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return; // HEAD (clock sync), POST (reports): straight to the network.

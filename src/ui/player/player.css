@@ -72,7 +72,8 @@ html.tv .stage.player-stage {
 @media (max-width: 1023px) and (orientation: portrait) {
   .stage.player-stage--sticky {
     position: sticky;
-    top: calc(var(--header-h, 60px) + var(--safe-top));
+    /* --header-h is the measured header height, safe area included. */
+    top: var(--header-h, 64px);
     z-index: 40;
     padding-bottom: var(--sp-2);
     background: var(--bg);

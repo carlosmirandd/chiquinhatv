@@ -91,6 +91,8 @@ interface AddReport {
   invalid: number;
   playlistErrors: number;
   serviceErrors: number;
+  /** The Worker is out of YouTube quota (503) or rate-limited (429): try again later. */
+  quotaErrors: number;
   leftover: number;
 }
 
@@ -109,6 +111,7 @@ function emptyReport(): AddReport {
     invalid: 0,
     playlistErrors: 0,
     serviceErrors: 0,
+    quotaErrors: 0,
     leftover: 0,
   };
 }
@@ -950,6 +953,7 @@ export class Wizard implements BuilderView {
     if (r.invalid) lines.push(t('builder.result.invalid', r.invalid));
     if (r.playlistErrors) lines.push(t('builder.result.playlistError'));
     if (r.serviceErrors) lines.push(t('builder.result.serviceError'));
+    if (r.quotaErrors) lines.push(t('builder.result.quotaError'));
     if (r.overLimit) lines.push(t('builder.result.limit', LIMITS.videos));
     if (r.leftover) lines.push(t('builder.result.leftInBox'));
     if (!lines.length && !this.needsWorker) lines.push(t('builder.result.nothing'));
@@ -1051,7 +1055,8 @@ export class Wizard implements BuilderView {
           } catch (err) {
             if (isAbort(err)) break;
             const code = err instanceof ResolverError ? err.code : 'service';
-            if (code === 'network' || code === 'service' || code === 'quota') report.serviceErrors++;
+            if (code === 'quota') report.quotaErrors++;
+            else if (code === 'network' || code === 'service') report.serviceErrors++;
             else report.playlistErrors++;
             leftover.push(task.raw);
           }

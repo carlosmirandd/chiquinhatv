@@ -24,7 +24,10 @@
     <div class="players" id="players"></div>
     <div id="log"></div>
     <script>
-      const WORKERS = 3;
+      const params = new URLSearchParams(location.search);
+      // ?workers=N parallel players (default 4) · ?max=N videos per playlist (default all; a local snapshot can use fewer).
+      const WORKERS = Math.min(8, Math.max(1, Number(params.get('workers')) || 4));
+      const MAX_PER_PLAYLIST = Math.max(0, Number(params.get('max')) || 0);
       const $ = (id) => document.getElementById(id);
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const log = (msg) => { $('log').textContent = msg + '\n' + $('log').textContent; };
@@ -43,13 +46,15 @@
         log(`saved → metadata has ${json.total} videos`);
       }
 
-      function makeWorker(i) {
+      // A player that was given a playlist it cannot load can stay stuck, so a worker can rebuild its player.
+      function createPlayer(w) {
+        try { w.player && w.player.destroy(); } catch {}
         const el = document.createElement('div');
-        el.id = 'p' + i;
-        $('players').append(el);
+        w.slot.replaceChildren(el);
+        w.state = -1;
+        w.error = null;
         return new Promise((resolve) => {
-          const w = { state: -1, error: null, player: null };
-          w.player = new YT.Player(el.id, {
+          w.player = new YT.Player(el, {
             width: 356,
             height: 200,
             playerVars: { playsinline: 1, rel: 0, origin: location.origin },
@@ -62,13 +67,24 @@
         });
       }
 
+      function makeWorker(i) {
+        const slot = document.createElement('div');
+        slot.id = 'p' + i;
+        $('players').append(slot);
+        return createPlayer({ slot, state: -1, error: null, player: null });
+      }
+
+      const listOf = (w) => (w.player.getPlaylist && w.player.getPlaylist()) || [];
+
       async function probePlaylist(w, id) {
         w.error = null;
+        // A playlist that cannot be loaded leaves the PREVIOUS list in place, so only a list that changed counts.
+        const before = listOf(w).join(',');
         w.player.cuePlaylist({ listType: 'playlist', list: id });
         for (let i = 0; i < 60; i++) {
           await sleep(250);
-          const ids = w.player.getPlaylist && w.player.getPlaylist();
-          if (ids && ids.length) return ids;
+          const ids = listOf(w);
+          if (ids.length && ids.join(',') !== before) return ids;
           if (w.error) break;
         }
         return null;
@@ -118,7 +134,14 @@
         await Promise.all(workers.map(async (w) => {
           while (plQueue.length) {
             const id = plQueue.shift();
-            const ids = await probePlaylist(w, id);
+            let ids = await probePlaylist(w, id);
+            if (!ids) {
+              // Retry once on a fresh player: tells a flaky load from a playlist that really does not exist.
+              await createPlayer(w);
+              ids = await probePlaylist(w, id);
+              if (!ids) await createPlayer(w);
+            }
+            if (ids && MAX_PER_PLAYLIST) ids = ids.slice(0, MAX_PER_PLAYLIST);
             done++;
             tickBar();
             if (ids) {
@@ -126,6 +149,7 @@
               pendingCount++;
               ids.forEach((v) => videos.add(v));
               log(`playlist ${id}: ${ids.length} videos`);
+              await flush(false);
             } else log(`playlist ${id}: FAILED (error ${w.error})`);
           }
         }));
@@ -141,6 +165,10 @@
             const id = vQueue.shift();
             let r;
             try { r = await probeVideo(w, id, live.has(id)); } catch (e) { r = { ok: false, reason: 'probe-failed', title: '', duration: 0 }; }
+            if (!r.ok && r.reason === 'no-duration') {
+              await createPlayer(w);
+              try { r = await probeVideo(w, id, live.has(id)); } catch {}
+            }
             pending.videos[id] = r;
             pendingCount++;
             done++;
@@ -154,7 +182,7 @@
         window.__probeDone = true;
       }
 
-      window.onYouTubeIframeAPIReady = () => { $('start').onclick = run; if (location.hash === '#auto') run(); };
+      window.onYouTubeIframeAPIReady = () => { $('start').onclick = run; if (params.has('auto')) run(); };
       const s = document.createElement('script');
       s.src = 'https://www.youtube.com/iframe_api';
       document.head.append(s);

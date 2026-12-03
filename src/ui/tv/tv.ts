@@ -4,14 +4,16 @@
  * - One global key handler: every remote (Tizen, webOS, Android TV / Fire TV, HbbTV) and the PC keyboard are
  *   normalized by keys.ts, then dispatched here (mute, captions, full screen, info, guide, CH±, number entry,
  *   last channel, colour keys, help…). Shortcuts never fire while the viewer types in a field.
+ *   It listens last (bubble phase, on window) and skips keys another widget already handled (defaultPrevented)
+ *   or owns: the guide grid and its day tabs, the parental keypad, form fields (see `ownsNavigation`).
  * - TV mode (html.tv, 10-foot UI): detected once from the user agent (or `?tv=1`), strong focus ring, spatial
  *   navigation with the arrows, Back never leaves the app, focus recovered when the YouTube iframe steals it.
  * - Screen Wake Lock while a program is playing.
  * - Sheets: keyboard/remote shortcuts and recent channels; `?debug=keys` opens a key tester.
  *
  * YouTube rules respected here: nothing is drawn over the player (number entry and banners are rendered by the
- * player module beside/below it, via `remote:digits` / `osd:info`); full screen uses the squeeze-back layout of
- * #stage; no Media Session or background-audio tricks.
+ * player module beside/below it, via `remote:digits` / `osd:info`); full screen is the player module's own
+ * (squeeze-back layout of #stage, `toggleFullscreen()`); no Media Session or background-audio tricks.
  */
 import './tv.css';
 import './strings';
@@ -21,6 +23,7 @@ import type { PlayerStatus } from '../../state/events';
 import { storage } from '../../state/store';
 import { isTypingTarget } from '../dom';
 import { closeTopSheet, hasOpenSheet, toast } from '../overlay';
+import { isPlayerFullscreen, toggleFullscreen } from '../player/panel';
 import { createBackGuard } from './backGuard';
 import { decideTvMode } from './detect';
 import {
@@ -51,6 +54,12 @@ const OWN_SCREENS: ReadonlySet<PlayerStatus> = new Set<PlayerStatus>([
   'config-error',
   'intermission',
 ]);
+
+/**
+ * Widgets with their own keyboard model (roving focus, tabs, keypad): their arrows, Enter and PageUp/PageDown are
+ * theirs, even the ones they let through unhandled (e.g. an arrow at the edge of the guide grid or the keypad).
+ */
+const OWN_KEYS_SELECTOR = '#guide [role="grid"], #guide [role="tablist"], .kids-gate__keypad';
 
 /** Holding CH± repeats: at most one zap per this many ms. */
 const ZAP_REPEAT_MS = 260;
@@ -86,26 +95,11 @@ function registerTizenKeys(): number {
   return registered;
 }
 
-interface FullscreenDocument extends Document {
-  webkitFullscreenElement?: Element | null;
-  webkitExitFullscreen?: () => Promise<void> | void;
-}
-
-interface FullscreenElement extends HTMLElement {
-  webkitRequestFullscreen?: () => Promise<void> | void;
-}
-
-function fullscreenElement(): Element | null {
-  const doc = document as FullscreenDocument;
-  return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
-}
-
-function exitFullscreen(): void {
-  const doc = document as FullscreenDocument;
-  try {
-    const result: unknown = doc.exitFullscreen ? doc.exitFullscreen() : doc.webkitExitFullscreen?.();
-    if (result instanceof Promise) result.catch(() => {});
-  } catch {}
+/** A form field: its keys (caret, value, picker) are never channel or "go live" shortcuts. */
+function isFormField(target: Element | null): boolean {
+  if (!target) return false;
+  if (isTypingTarget(target)) return true; // text inputs, textarea, select, contenteditable
+  return target instanceof HTMLInputElement && target.type === 'range';
 }
 
 function scrollBehavior(): ScrollBehavior {
@@ -339,39 +333,7 @@ export function mountTv(ctx: AppContext): void {
     toast(t('tv.toast.kidsOn'), { icon: 'smile' });
   };
 
-  /** F: full screen on #stage with the player's squeeze-back layout (`.is-fullscreen`, styled by the player module). */
-  const toggleFullscreen = () => {
-    const el = stage() as FullscreenElement | null;
-    if (!el) return;
-    if (fullscreenElement()) {
-      exitFullscreen();
-      return;
-    }
-    const request = el.requestFullscreen
-      ? () => el.requestFullscreen({ navigationUI: 'hide' })
-      : el.webkitRequestFullscreen?.bind(el);
-    if (!request) {
-      toast(t('tv.toast.noFullscreen'), { icon: 'info' });
-      return;
-    }
-    el.classList.add('is-fullscreen');
-    const failed = () => {
-      el.classList.toggle('is-fullscreen', fullscreenElement() === el);
-      if (fullscreenElement() !== el) toast(t('tv.toast.noFullscreen'), { icon: 'info' });
-    };
-    try {
-      const result: unknown = request();
-      if (result instanceof Promise) result.catch(failed);
-    } catch {
-      failed();
-    }
-  };
-  const syncFullscreenClass = () => {
-    const el = stage();
-    if (el) el.classList.toggle('is-fullscreen', fullscreenElement() === el);
-  };
-  document.addEventListener('fullscreenchange', syncFullscreenClass);
-  document.addEventListener('webkitfullscreenchange', syncFullscreenClass);
+  // F: the player module's full screen (squeeze-back #stage; CSS pseudo-fullscreen where the API is missing).
 
   /** G / Guide / green: the guide jumps to "now" and takes the focus. */
   const openGuide = () => {
@@ -404,6 +366,7 @@ export function mountTv(ctx: AppContext): void {
   /**
    * Back / Escape: close the top sheet → cancel a number being typed → leave full screen → bring the focus back
    * from the guide (or anywhere off-screen) to the player. Never leaves the app. Returns true when it did something.
+   * (In the CSS pseudo-fullscreen the player module takes Esc/Back first and stops it: it never reaches here.)
    */
   function handleBack(): boolean {
     if (closeTopSheet()) return true;
@@ -411,8 +374,8 @@ export function mountTv(ctx: AppContext): void {
       applyDigits(cancelEntry());
       return true;
     }
-    if (fullscreenElement()) {
-      exitFullscreen();
+    if (isPlayerFullscreen()) {
+      toggleFullscreen();
       return true;
     }
     const active = document.activeElement;
@@ -471,6 +434,11 @@ export function mountTv(ctx: AppContext): void {
     return false; // selects included: in TV mode OK opens them, the arrows move on
   };
 
+  /** Arrows, Enter/OK and PageUp/PageDown (not the dedicated CH± keys) inside a widget that owns them. */
+  const ownsNavigation = (target: Element | null, action: KeyAction): boolean =>
+    (action.type === 'arrow' || action.type === 'enter' || (action.type === 'channel' && !action.dedicated)) &&
+    !!target?.closest(OWN_KEYS_SELECTOR);
+
   // ----- The key handler --------------------------------------------------------------------------------------
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.isComposing) return;
@@ -480,6 +448,7 @@ export function mountTv(ctx: AppContext): void {
     const target = e.target instanceof Element ? e.target : null;
     const typing = isTypingTarget(target);
     if (action.type === 'arrow' || action.type === 'enter') userMovedFocus = true;
+    if (ownsNavigation(target, action)) return;
 
     // 1) A sheet is open: it owns the keyboard (its focus trap handles Tab). Back/Escape close it; in TV mode
     //    the arrows move between its controls.
@@ -576,8 +545,8 @@ export function mountTv(ctx: AppContext): void {
       case 'channel':
         if (!action.dedicated) {
           // PageUp/PageDown: always CH± in TV mode (LG remotes send them); on a computer only over the player,
-          // so they still scroll the page elsewhere.
-          if (inGrid || !(tv || (inPlayerArea && playerInView()))) return;
+          // so they still scroll the page elsewhere. Never on a field (a range slider pages its value).
+          if (inGrid || isFormField(target) || !(tv || (inPlayerArea && playerInView()))) return;
         }
         handled();
         zap(action.delta, e.repeat);
@@ -639,7 +608,18 @@ export function mountTv(ctx: AppContext): void {
     }
   };
 
-  document.addEventListener('keydown', onKeyDown);
+  // Bubble phase on window = after everyone else: the guide grid and tabs, the keypad, the builder lists and the
+  // player's pseudo-fullscreen Esc see the key first; what they handle arrives here defaultPrevented, or not at all.
+  window.addEventListener('keydown', onKeyDown);
+  // A Back key handled by anyone (e.g. the player leaving its pseudo-fullscreen) also explains the popstate a TV
+  // browser may fire right after it: the Back guard must not act on that press a second time.
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (normalizeKey(e)?.type === 'back') guard.noteKeyBack();
+    },
+    true,
+  );
 
   // ----- Focus recovery from the YouTube iframe ---------------------------------------------------------------
   // A click on the video (or a pointer remote) moves the focus into the iframe, where the remote keys are lost.

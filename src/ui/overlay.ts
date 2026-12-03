@@ -1,12 +1,19 @@
 /**
- * Shared overlay primitives: toasts and sheets (accessible modal dialogs with focus trap, Esc/Back to close).
+ * Shared overlay primitives: toasts and sheets (accessible modal dialogs with focus trap; Esc/Back close them
+ * through the tv module's key handler).
  */
 import { t } from '../i18n';
 import { h } from './dom';
 import { icon, type IconName } from './icons';
+import { placeToasts, type Box } from './toastPlacement';
 
 // ---------- Toasts ----------
 let toastHost: HTMLElement | null = null;
+
+/** Player statuses in which the YouTube iframe shows: nothing of ours may be drawn over #screen then. */
+const VIDEO_STATUSES: ReadonlySet<string> = new Set(['tuning', 'playing', 'paused']);
+/** Space between the toast stack and the header, the screen edges or the player (px). */
+const TOAST_GAP = 12;
 
 export interface ToastOptions {
   icon?: IconName;
@@ -16,10 +23,7 @@ export interface ToastOptions {
 }
 
 export function toast(message: string, opts: ToastOptions = {}): void {
-  if (!toastHost) {
-    toastHost = h('div', { class: 'toasts', attrs: { role: 'status', 'aria-live': 'polite' } });
-    document.body.append(toastHost);
-  }
+  const host = toastHost ?? createToastHost();
   const el = h('div', { class: 'toast' }, opts.icon ? icon(opts.icon) : null, h('span', { text: message }));
   if (opts.action) {
     const { label, run } = opts.action;
@@ -27,11 +31,88 @@ export function toast(message: string, opts: ToastOptions = {}): void {
   }
   const dismiss = () => {
     el.classList.add('is-leaving');
-    setTimeout(() => el.remove(), 260);
+    setTimeout(() => {
+      el.remove();
+      placeToastHost();
+    }, 260);
   };
-  toastHost.append(el);
-  while (toastHost.children.length > 3) toastHost.firstElementChild?.remove();
+  host.append(el);
+  while (host.children.length > 3) host.firstElementChild?.remove();
+  // Placed before the next paint: the new toast never shows, even for a frame, over the video.
+  placeToastHost();
   setTimeout(dismiss, opts.duration ?? (opts.action ? 6000 : 3200));
+}
+
+function createToastHost(): HTMLElement {
+  const host = h('div', { class: 'toasts', attrs: { role: 'status', 'aria-live': 'polite' } });
+  toastHost = host;
+  let frame = 0;
+  const later = () => {
+    if (frame || !host.childElementCount) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      placeToastHost();
+    });
+  };
+  window.addEventListener('resize', later, { passive: true });
+  window.addEventListener('scroll', later, { passive: true });
+  document.addEventListener('fullscreenchange', placeToastHost);
+  document.addEventListener('webkitfullscreenchange', placeToastHost);
+  const screen = document.getElementById('screen');
+  if (screen) new MutationObserver(later).observe(screen, { attributes: true, attributeFilter: ['data-status', 'class'] });
+  return host;
+}
+
+/**
+ * In the browser's fullscreen only the fullscreen element is painted: the stack goes inside it (the player's
+ * squeeze-back #stage). Never inside an iframe (YouTube's own fullscreen, where nothing of ours may show).
+ */
+function toastParent(): HTMLElement {
+  const doc = document as Document & { webkitFullscreenElement?: Element | null };
+  const fs = doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+  return fs instanceof HTMLElement && !(fs instanceof HTMLIFrameElement) ? fs : document.body;
+}
+
+/** The player area while a video shows (tuning/playing/paused), or null. */
+function videoBox(): Box | null {
+  const screen = document.getElementById('screen');
+  if (!screen || !VIDEO_STATUSES.has(screen.dataset.status ?? '')) return null;
+  const r = screen.getBoundingClientRect();
+  return r.width && r.height ? { top: r.top, right: r.right, bottom: r.bottom, left: r.left } : null;
+}
+
+/** Keep the toast stack off the player: back to the stylesheet's bottom-center, then move it if needed. */
+function placeToastHost(): void {
+  const host = toastHost;
+  if (!host) return;
+  const parent = toastParent();
+  if (host.parentElement !== parent) parent.append(host);
+  const style = host.style;
+  style.top = style.bottom = style.left = style.right = style.transform = style.justifyItems = '';
+  if (!host.childElementCount) return;
+  const avoid = videoBox();
+  if (!avoid) return;
+  const rect = host.getBoundingClientRect();
+  const root = document.documentElement;
+  const viewport = { width: root.clientWidth, height: root.clientHeight };
+  const header = parent === document.body ? document.getElementById('app-header') : null;
+  const placement = placeToasts({
+    viewport,
+    size: { width: rect.width, height: rect.height },
+    avoid,
+    topInset: Math.max(0, header?.getBoundingClientRect().bottom ?? 0),
+    bottomInset: viewport.height - rect.bottom,
+    gap: TOAST_GAP,
+  });
+  if (placement.anchor === 'bottom') return;
+  style.top = `${Math.round(placement.top)}px`;
+  style.bottom = 'auto';
+  if (placement.align === 'end') {
+    style.left = 'auto';
+    style.right = `${TOAST_GAP}px`;
+    style.transform = 'none';
+    style.justifyItems = 'end';
+  }
 }
 
 // ---------- Sheets ----------

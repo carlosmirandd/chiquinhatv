@@ -37,23 +37,38 @@ export function headerOffset(): number {
   return document.getElementById('app-header')?.offsetHeight ?? 0;
 }
 
+/** Height of the player that sticks under the header on phones (`--player-sticky-h`, 0 otherwise). */
+export function stickyPlayerOffset(): number {
+  const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--player-sticky-h'));
+  return Number.isFinite(value) ? value : 0;
+}
+
+/** Top of the page area that is not covered by sticky elements (header + sticky phone player). */
+function coveredTop(): number {
+  return headerOffset() + stickyPlayerOffset();
+}
+
 function scrollBehavior(smooth: boolean): ScrollBehavior {
   return smooth && !prefersReducedMotion() ? 'smooth' : 'auto';
 }
 
-/** Scroll the page (not inner scrollers) so `el` is fully visible below the sticky header. */
+/** Scroll the page (not inner scrollers) so `el` is fully visible below the sticky header (and sticky player). */
 export function revealOnPage(el: Element | null | undefined, smooth = false): void {
   if (!el) return;
   const r = el.getBoundingClientRect();
-  const top = headerOffset() + 8;
+  const top = coveredTop() + 8;
   const bottom = window.innerHeight - 8;
   if (r.top < top) window.scrollBy({ top: r.top - top, behavior: scrollBehavior(smooth) });
   else if (r.bottom > bottom) window.scrollBy({ top: Math.min(r.bottom - bottom, r.top - top), behavior: scrollBehavior(smooth) });
 }
 
-/** Scroll the page so `el` starts right below the sticky header. */
-export function scrollPageTo(el: Element, smooth = true): void {
-  const top = el.getBoundingClientRect().top + window.scrollY - headerOffset() - 8;
+/**
+ * Scroll the page so `el` starts right below the sticky header — and below the sticky phone player, unless `el`
+ * is the player itself (`belowPlayer: false`).
+ */
+export function scrollPageTo(el: Element, smooth = true, belowPlayer = true): void {
+  const covered = belowPlayer ? coveredTop() : headerOffset();
+  const top = el.getBoundingClientRect().top + window.scrollY - covered - 8;
   window.scrollTo({ top: Math.max(0, top), behavior: scrollBehavior(smooth) });
 }
 
@@ -67,7 +82,7 @@ export function revealPlayer(): void {
   const r = screen.getBoundingClientRect();
   const visible = Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, headerOffset()));
   if (r.height && visible / r.height >= 0.6) return;
-  scrollPageTo(document.getElementById('stage') ?? screen);
+  scrollPageTo(document.getElementById('stage') ?? screen, true, false);
 }
 
 /**

@@ -47,20 +47,17 @@ jobs:
           npm ci
           npm rebuild esbuild
 
+      # The site cannot be published without fresh YouTube data: stop here, with the fix, when the key is missing.
       - name: Check for the YouTube API key
-        id: youtube
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
-          if [ -n "$YOUTUBE_API_KEY" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=YOUTUBE_API_KEY is not set::Without it grade:sync cannot generate data/metadata.json and the build stops. Add the secret (docs/SETUP.md, step 2) and run this workflow again."
+          if [ -z "$YOUTUBE_API_KEY" ]; then
+            echo "::error title=YOUTUBE_API_KEY is not set::Without it grade:sync cannot generate data/metadata.json, so there is no schedule to publish. Add the secret (Settings → Secrets and variables → Actions; docs/SETUP.md, step 2) and run this workflow again."
+            exit 1
           fi
 
       - name: Sync YouTube metadata
-        if: steps.youtube.outputs.configured == 'true'
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: npm run grade:sync
@@ -69,6 +66,8 @@ jobs:
         env:
           VITE_WORKER_URL: ${{ vars.VITE_WORKER_URL }}
           SITE_URL: ${{ vars.SITE_URL }}
+          # Days of programmes in dist/guide.xml (XMLTV).
+          GUIDE_DAYS: 7
         run: npm run build
 
       - name: Configure GitHub Pages

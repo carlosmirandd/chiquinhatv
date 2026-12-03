@@ -4,6 +4,7 @@
 import './styles/tokens.css';
 import './styles/base.css';
 
+import { createBurstNotice } from './app/burst';
 import { createContext, defaultChannelId, type AppContext } from './app/context';
 import { applyI18n, registerStrings, setLang, t, tx } from './i18n';
 import { LivePlayer } from './player/livePlayer';
@@ -25,14 +26,21 @@ registerStrings({
     'boot.error': 'Não foi possível carregar a programação.',
     'boot.errorHint': 'Verifique sua conexão e tente de novo.',
     'player.skipped': 'Um vídeo indisponível foi pulado.',
+    'player.skippedMore': (n: number) =>
+      n === 1 ? 'Mais um vídeo indisponível foi pulado.' : `Mais ${n} vídeos indisponíveis foram pulados.`,
   },
   en: {
     'a11y.skipToGuide': 'Skip to the guide',
     'boot.error': 'Could not load the schedule.',
     'boot.errorHint': 'Check your connection and try again.',
     'player.skipped': 'An unavailable video was skipped.',
+    'player.skippedMore': (n: number) =>
+      n === 1 ? 'One more unavailable video was skipped.' : `${n} more unavailable videos were skipped.`,
   },
 });
+
+/** At most one "video skipped" toast per this many ms. */
+const SKIPPED_TOAST_GAP = 10_000;
 
 function applyTheme(theme: 'auto' | 'light' | 'dark'): void {
   const root = document.documentElement;
@@ -76,8 +84,6 @@ async function boot(): Promise<void> {
     applyI18n();
   });
   store.select((s) => s.theme, applyTheme);
-  store.select((s) => s.kids, (on) => document.documentElement.classList.toggle('kids', on), { immediate: true });
-  store.select((s) => s.tvMode, (on) => document.documentElement.classList.toggle('tv', on), { immediate: true });
 
   // The player object exists from the start (modules subscribe to it); the YouTube iframe loads later.
   const screen = $('#screen');
@@ -104,6 +110,12 @@ async function boot(): Promise<void> {
   registerPwa(ctx);
   applyI18n();
 
+  // html.kids / html.tv follow the store from here on. Until now they are what theme-init.js (saved prefs, ?modo=kids,
+  // ?tv=1) and kids/index.html set before the first paint; mountKids and mountTv have just applied the URL
+  // (/kids/, ?modo=kids, ?tv=1) to the store, so the first sync confirms those classes instead of flashing them off.
+  store.select((s) => s.kids, (on) => document.documentElement.classList.toggle('kids', on), { immediate: true });
+  store.select((s) => s.tvMode, (on) => document.documentElement.classList.toggle('tv', on), { immediate: true });
+
   try {
     await ctx.grade.load();
   } catch (err) {
@@ -120,7 +132,15 @@ async function boot(): Promise<void> {
 
   store.select((s) => s.channelId, () => syncUrl(ctx), { immediate: true });
   bus.on('slot:changed', () => updateTitle(ctx));
-  bus.on('player:skipped', () => toast(t('player.skipped'), { icon: 'info' }));
+  // A playlist that went private makes the engine skip video after video: one toast, then one summary per 10 s.
+  bus.on(
+    'player:skipped',
+    createBurstNotice({
+      gap: SKIPPED_TOAST_GAP,
+      show: (count, summary) => toast(summary ? t('player.skippedMore', count) : t('player.skipped'), { icon: 'info' }),
+    }),
+  );
+  bus.on('toast', ({ message, icon, action }) => toast(message, { icon, action }));
   bus.on('grade:changed', () => ctx.player.refresh());
 
   // First gesture unlocks sound (browser autoplay policy).

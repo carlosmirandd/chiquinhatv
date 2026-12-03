@@ -11,6 +11,9 @@
  *   dist/sw.js                  stamped with a version hashed from the built pages, so every deploy updates it
  *   dist/sitemap.xml, robots    when the public URL is known; link previews (og:image, og:url, canonical) become
  *                               absolute too. The URL comes from SITE_URL, public/CNAME, or GITHUB_REPOSITORY (Actions).
+ *
+ * Without dist/grade.json (public/grade.json is generated from YouTube data at deploy time and git-ignored, so CI
+ * builds the app without it) the channel pages and guide.xml are skipped with a warning; everything else is built.
  */
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -269,7 +272,12 @@ function main(): void {
   const cnamePath = join(ROOT, 'public', 'CNAME');
   const siteUrl = siteUrlFrom(process.env, existsSync(cnamePath) ? readFileSync(cnamePath, 'utf8') : undefined);
   const basePath = process.env.BASE_PATH || (siteUrl ? new URL(siteUrl).pathname : '/');
-  const grade = JSON.parse(read('grade.json')) as Grade;
+  const grade: Grade | null = existsSync(join(DIST, 'grade.json')) ? (JSON.parse(read('grade.json')) as Grade) : null;
+  if (!grade) {
+    console.warn(
+      '⚠ dist/grade.json not found (public/grade.json is built by `npm run grade:build`): skipping the channel pages and guide.xml.',
+    );
+  }
   const days = Math.max(1, Math.min(14, Number(process.env.GUIDE_DAYS) || 3));
   const kidsPage = existsSync(join(DIST, 'kids', 'index.html'));
 
@@ -279,15 +287,16 @@ function main(): void {
     if (kidsPage) write('kids/index.html', absolutizePage(read('kids/index.html'), siteUrl, 'kids/'));
   }
 
-  // One share page per channel.
-  const categories = new Map(grade.categories.map((c) => [c.id, c]));
-  for (const channel of grade.channels) {
-    write(`c/${channel.number}/index.html`, channelPage(channel, { siteUrl, category: categories.get(channel.category)?.label.pt }));
+  // One share page per channel, and the XMLTV guide.
+  let guide = '';
+  if (grade) {
+    const categories = new Map(grade.categories.map((c) => [c.id, c]));
+    for (const channel of grade.channels) {
+      write(`c/${channel.number}/index.html`, channelPage(channel, { siteUrl, category: categories.get(channel.category)?.label.pt }));
+    }
+    guide = buildXmltv(grade, { siteUrl, now: Date.now(), days });
+    write('guide.xml', guide);
   }
-
-  // XMLTV guide.
-  const guide = buildXmltv(grade, { siteUrl, now: Date.now(), days });
-  write('guide.xml', guide);
 
   // GitHub Pages fallback.
   write('404.html', notFoundPage(read('index.html'), basePath));
@@ -313,8 +322,8 @@ function main(): void {
   const programmes = guide.split('<programme ').length - 1;
   console.log(
     [
-      `✓ ${grade.channels.length} channel page(s) in dist/c/`,
-      `✓ dist/guide.xml (${programmes} programme(s), ${days} day(s))`,
+      grade ? `✓ ${grade.channels.length} channel page(s) in dist/c/` : '· no grade.json: no channel pages',
+      grade ? `✓ dist/guide.xml (${programmes} programme(s), ${days} day(s))` : '· no grade.json: no guide.xml',
       `✓ dist/404.html (base ${basePath})`,
       siteUrl ? `✓ dist/sitemap.xml + absolute link previews for ${siteUrl}` : '· site URL unknown (set SITE_URL): link previews stay relative, no sitemap',
       swVersion ? `✓ dist/sw.js version ${swVersion}` : '· dist/sw.js not found',

@@ -3,9 +3,12 @@
  * content. --header-h on :root is measured by header.ts (safe-area included).
  */
 
-/* Anchors and scrollIntoView() land below the sticky header. */
+/*
+ * Anchors and scrollIntoView() land below the sticky header and, on phones, below the player that sticks under it
+ * (--player-sticky-h, published by the player module; 0px otherwise).
+ */
 html {
-  scroll-padding-top: calc(var(--header-h) + var(--sp-2));
+  scroll-padding-top: calc(var(--header-h) + var(--player-sticky-h, 0px) + var(--sp-2));
 }
 
 .header {

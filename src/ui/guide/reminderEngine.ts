@@ -17,6 +17,10 @@ import { airingAtTime } from './model';
 import { dueReminders, parseReminder, pruneFired, pruneReminders, type Reminder } from './reminders';
 
 const NOTIFY_KEY = 'chiquinhatv:reminders:notify';
+/** System notification tag: `chiquinhatv-reminder:<channelId>|<start>` (public/sw.js relies on it). */
+const TAG_PREFIX = 'chiquinhatv-reminder:';
+/** Message public/sw.js posts to an open tab when one of our notifications is clicked. */
+const SW_CLICK = 'chiquinhatv:notification-click';
 const FIRED_KEY = 'chiquinhatv:reminders:fired';
 const HIDDEN_CHECK_MS = 20_000;
 
@@ -66,6 +70,16 @@ export class ReminderEngine {
     window.setInterval(() => {
       if (document.hidden) this.check(ctx.now());
     }, HIDDEN_CHECK_MS);
+    // A reminder notification shown by the service worker was clicked and this tab got the focus: tune it.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (e: MessageEvent<unknown>) => {
+        const data = e.data as { type?: unknown; tag?: unknown } | null;
+        if (!data || data.type !== SW_CLICK || typeof data.tag !== 'string' || !data.tag.startsWith(TAG_PREFIX)) return;
+        const r = parseReminder(data.tag.slice(TAG_PREFIX.length));
+        const channel = r ? ctx.grade.channel(r.channelId) : undefined;
+        if (channel && ctx.canTune(channel)) this.watch(channel.id);
+      });
+    }
   }
 
   /** Fires due reminders and cleans up the list. Cheap when there are no reminders. */
@@ -121,11 +135,17 @@ export class ReminderEngine {
   }
 
   private notify(channel: Channel, r: Reminder, now: number): void {
+    // This entry (/ or /kids/) tuned to the channel: opened by public/sw.js when no ChiquinhaTV tab is open.
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('canal', String(channel.number));
     const options: NotificationOptions = {
       body: this.message(channel, r, now),
-      tag: r.key,
+      tag: `${TAG_PREFIX}${r.key}`,
       icon: appUrl('icons/icon-192.png'),
       lang: locale(),
+      data: { url: url.href },
     };
     try {
       const n = new Notification(t('app.name'), options);

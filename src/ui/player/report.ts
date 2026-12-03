@@ -1,6 +1,7 @@
 /**
  * "Reportar problema": a small sheet that snapshots what is on air, asks what went wrong and then
- * - sends it anonymously to the Worker (`POST /report`) when one is configured, and/or
+ * - sends it anonymously to the Worker (`POST /report`) — only for the official channels (a viewer's own channel is
+ *   not ours to fix), and only when the Worker has reports enabled (`GET /` → features.report, read once), and/or
  * - opens a prefilled public GitHub issue (always available).
  * Nothing personal is sent: only the channel, program, video, time and the viewer's own note.
  */
@@ -25,6 +26,27 @@ import {
 import './strings';
 
 const SEND_TIMEOUT_MS = 10_000;
+const FEATURES_TIMEOUT_MS = 5_000;
+
+/** Whether the Worker accepts reports (`GET {workerUrl}/` → `features.report`). Asked once; unknown = assume yes. */
+let workerReports: Promise<boolean> | null = null;
+function workerAcceptsReports(): Promise<boolean> {
+  workerReports ??= (async () => {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), FEATURES_TIMEOUT_MS);
+    try {
+      const res = await fetch(`${CONFIG.workerUrl}/`, { credentials: 'omit', signal: abort.signal });
+      if (!res.ok) return true;
+      const data = (await res.json()) as { features?: { report?: unknown } } | null;
+      return data?.features?.report !== false;
+    } catch {
+      return true; // offline or blocked now: the send itself will tell
+    } finally {
+      clearTimeout(timer);
+    }
+  })();
+  return workerReports;
+}
 
 export function openReportSheet(ctx: AppContext): void {
   const slot = ctx.player.slot;
@@ -140,7 +162,8 @@ export function openReportSheet(ctx: AppContext): void {
   // --- footer
   let sending = false;
   const sendLabel = h('span', { text: t('player.report.send') });
-  const send = CONFIG.workerUrl
+  // The anonymous Worker report is for the curated channels only; the GitHub link stays for every channel.
+  const send = CONFIG.workerUrl && channel.user !== true
     ? h(
         'button',
         {
@@ -198,4 +221,13 @@ export function openReportSheet(ctx: AppContext): void {
     body,
     footer: send ? [github, send] : [github],
   });
+
+  if (send) {
+    void workerAcceptsReports().then((accepts) => {
+      if (accepts || !send.isConnected) return;
+      const hadFocus = document.activeElement === send;
+      send.remove();
+      if (hadFocus) github.focus();
+    });
+  }
 }

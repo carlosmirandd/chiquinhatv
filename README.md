@@ -102,8 +102,11 @@ por exemplo para ver a hora de dormir).
 | `npm test` | Testes (Vitest) do agendador, relógio, links, grade, modo infantil, teclas e Worker |
 | `npm run typecheck` | TypeScript estrito no app e no Worker |
 | `npm run lint` | ESLint |
+| `npm run i18n:check` | Toda chave de texto usada existe em pt e en |
 | `npm run grade:check` | Valida a curadoria |
+| `npm run grade:probe` | Sem chave de API: lê títulos e durações pelo player oficial (só desenvolvimento) |
 | `npm run build` | Grade + app + páginas por canal + `guide.xml` (XMLTV) |
+| `npm run build:app` | Só o app (sem dados do YouTube, como no CI): pula páginas por canal e `guide.xml` se não houver grade |
 
 ## Stack
 

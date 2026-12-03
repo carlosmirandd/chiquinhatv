@@ -10,7 +10,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run grade:build && tsc --noEmit && vite build && tsx scripts/build-pages.ts",
+    "build": "npm run grade:build && npm run build:app",
+    "build:app": "tsc --noEmit && vite build && tsx scripts/build-pages.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run",
@@ -21,6 +22,8 @@
     "grade:build": "tsx scripts/build-grade.ts",
     "grade:sync": "tsx scripts/sync-youtube.ts",
     "grade:check": "tsx scripts/build-grade.ts --check",
+    "grade:probe": "tsx scripts/probe.ts",
+    "i18n:check": "tsx scripts/check-i18n.ts",
     "worker:dev": "wrangler dev --config worker/wrangler.toml",
     "worker:deploy": "wrangler deploy --config worker/wrangler.toml"
   },

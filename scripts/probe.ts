@@ -1,7 +1,7 @@
 /**
  * Metadata probe — fills data/metadata.json WITHOUT an API key, using only the official YouTube IFrame Player.
  *
- *   npm run grade:probe            → open http://localhost:5199 and press "Start"
+ *   npm run grade:probe            → open http://127.0.0.1:5199 and press "Start" (?workers=4&max=30 to go faster)
  *   npm run grade:probe -- --all   → re-check everything (default: only ids missing or older than 30 days)
  *
  * The page cues each playlist in a visible, muted player to read its video ids (player.getPlaylist()), then cues each
@@ -127,5 +127,5 @@ createServer((req, res) => {
   res.writeHead(404);
   res.end();
 }).listen(PORT, '127.0.0.1', () => {
-  console.log(`Probe ready: http://localhost:${PORT}  (Ctrl+C to stop)`);
+  console.log(`Probe ready: http://127.0.0.1:${PORT}  (Ctrl+C to stop)`);
 });
