@@ -195,7 +195,10 @@
       "filter": {
         "minSeconds": 180,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "Je9d5FjJA-c"
+      ]
     },
     "story_winddown": {
       "title": {
@@ -213,11 +216,6 @@
           "type": "playlist",
           "id": "PLoOc9M0VgduMSXfQClOldCEGWAMOReVSV",
           "title": "CBeebies Bedtime 🌙✨ | Wind Down with Stories & Snuggles 🥱🌝💤"
-        },
-        {
-          "type": "playlist",
-          "id": "PLoOc9M0VgduO1UzJdNk_8cevP2HoH0ud6",
-          "title": "Wind down, Mindfulness and Confidence-Boosting Songs with Dodge and Friends ❤️🎵"
         }
       ],
       "filter": {

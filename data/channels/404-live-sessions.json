@@ -19,7 +19,7 @@
       "days": "daily",
       "start": "00:00",
       "end": "02:00",
-      "program": "sessions_mahogany"
+      "program": "sessions_audiotree"
     },
     {
       "days": "daily",
@@ -31,7 +31,7 @@
       "days": "daily",
       "start": "06:00",
       "end": "08:00",
-      "program": "sessions_mahogany"
+      "program": "sessions_colors"
     },
     {
       "days": "daily",
@@ -67,7 +67,7 @@
       "days": "daily",
       "start": "22:00",
       "end": "24:00",
-      "program": "sessions_mahogany"
+      "program": "sessions_kexp"
     }
   ],
   "programs": {
@@ -87,17 +87,21 @@
           "type": "playlist",
           "id": "PL1B627337ED6F55F0",
           "title": "NPR Music Tiny Desk Concerts"
-        },
-        {
-          "type": "playlist",
-          "id": "PLy2PCKGkKRVZWMhf38CpGE76mSqZoxwFC",
-          "title": "10 Best Tiny Desk Concerts of 2024"
         }
       ],
       "filter": {
         "minSeconds": 600,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "73wCQRQb7v0",
+        "AvSxPx25oLc",
+        "HYA9e0XOUGk",
+        "LtUDeizHqKk",
+        "R39hGT1iM7w",
+        "ZTcqu224vHw",
+        "r5W4W6aWw_M"
+      ]
     },
     "sessions_kexp": {
       "title": {
@@ -125,7 +129,14 @@
       "filter": {
         "minSeconds": 900,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "7_0iN8skvJc",
+        "BlKQ30FYJNg",
+        "UqFuDd-prE4",
+        "WjXc4JxdQaQ",
+        "z2bJQRhZze0"
+      ]
     },
     "sessions_colors": {
       "title": {
@@ -153,7 +164,12 @@
       "filter": {
         "minSeconds": 60,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "euYe6W7d-rI",
+        "mK43i_9aXPg",
+        "vD1bemWtjUU"
+      ]
     },
     "sessions_audiotree": {
       "title": {
@@ -240,34 +256,6 @@
       ],
       "filter": {
         "minSeconds": 900,
-        "maxSeconds": 0
-      }
-    },
-    "sessions_mahogany": {
-      "title": {
-        "pt": "Acústicos Serenos",
-        "en": "Gentle Acoustics"
-      },
-      "description": {
-        "pt": "Vozes e violões gravados em lugares bonitos, perfeitos para começar ou terminar o dia com calma.",
-        "en": "Voices and guitars recorded in beautiful places, perfect for easing into or out of the day."
-      },
-      "creator": "Mahogany",
-      "creatorUrl": "https://www.youtube.com/@MahoganySessions",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PLKK4T0Fm7nwH0I5mSJEfFliDFMJqXKk8A",
-          "title": "Mahogany Sessions & Chill"
-        },
-        {
-          "type": "playlist",
-          "id": "PLKK4T0Fm7nwGNM95yfzfXzkZFtIRs1t6p",
-          "title": "Mahogany Sessions: Acoustic Guitar"
-        }
-      ],
-      "filter": {
-        "minSeconds": 90,
         "maxSeconds": 0
       }
     }

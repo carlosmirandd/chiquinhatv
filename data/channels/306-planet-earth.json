@@ -273,7 +273,11 @@
       "filter": {
         "minSeconds": 1200,
         "maxSeconds": 7200
-      }
+      },
+      "exclude": [
+        "jc6zRWWpjZQ",
+        "t1RlxBJY-Dk"
+      ]
     },
     "pe_reino_animal": {
       "title": {
@@ -301,7 +305,14 @@
       "filter": {
         "minSeconds": 1200,
         "maxSeconds": 7200
-      }
+      },
+      "exclude": [
+        "FNJXhYXuppY",
+        "GTtqA1s1RMs",
+        "hsyXS_DQVt4",
+        "uVGTs8erTzQ",
+        "vlwneo8ouvg"
+      ]
     },
     "pe_orbita": {
       "title": {

@@ -52,7 +52,7 @@
       "days": "weekdays",
       "start": "12:00",
       "end": "14:00",
-      "program": "chiquinha_peppa"
+      "program": "chiquinha_luna"
     },
     {
       "days": "weekdays",
@@ -70,13 +70,13 @@
       "days": "weekdays",
       "start": "18:00",
       "end": "19:00",
-      "program": "chiquinha_peppa"
+      "program": "chiquinha_luna"
     },
     {
       "days": "weekdays",
       "start": "19:00",
       "end": "20:00",
-      "program": "chiquinha_peppa_boa_noite"
+      "program": "chiquinha_ninar"
     },
     {
       "days": "weekdays",
@@ -118,7 +118,7 @@
       "days": "weekend",
       "start": "13:00",
       "end": "15:00",
-      "program": "chiquinha_peppa"
+      "program": "chiquinha_luna"
     },
     {
       "days": "weekend",
@@ -136,7 +136,7 @@
       "days": "weekend",
       "start": "19:00",
       "end": "20:00",
-      "program": "chiquinha_peppa_boa_noite"
+      "program": "chiquinha_ninar"
     },
     {
       "days": "weekend",
@@ -190,17 +190,16 @@
           "type": "playlist",
           "id": "PLt7PgJ6tMUQQ8pPN-FyV7z0HZhe4o3I7U",
           "title": "Álbuns Completos Mundo Bita"
-        },
-        {
-          "type": "playlist",
-          "id": "PLt7PgJ6tMUQQa-jurmlebK9_78tVDmdoY",
-          "title": "Compilados Mundo Bita"
         }
       ],
       "filter": {
         "minSeconds": 90,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "06IFlpIx3PY",
+        "hGa-gj2Nr10"
+      ]
     },
     "chiquinha_galinha_mini": {
       "title": {
@@ -211,105 +210,35 @@
         "pt": "A Galinha Pintadinha Mini e sua turma em episódios curtinhos e historinhas feitas para os menorzinhos.",
         "en": "Lottie Dottie Chicken Mini and her friends in bite-sized episodes and little stories made for the youngest viewers."
       },
-      "creator": "Galinha Pintadinha Mini",
-      "creatorUrl": "https://www.youtube.com/@GalinhaPintadinhaMini",
+      "creator": "Galinha Pintadinha & Galinha Pintadinha Mini",
+      "creatorUrl": "https://www.youtube.com/@galinhapintadinha",
       "sources": [
-        {
-          "type": "playlist",
-          "id": "PL_4Z-kef-wjxCBHHaycZDyv6SxuE7ZKjW",
-          "title": "Galinha Pintadinha Mini - A Série"
-        },
-        {
-          "type": "playlist",
-          "id": "PL_4Z-kef-wjyVuD8z2YUb6e6q8Gg0kJDU",
-          "title": "Galinha Pintadinha Mini - Historinhas"
-        },
         {
           "type": "playlist",
           "id": "PLSlWCUnZ5deDJt3f9umVXRopZA4Vqz06e",
           "title": "Série Animada da Galinha Pintadinha Mini"
+        },
+        {
+          "type": "playlist",
+          "id": "PL_4Z-kef-wjxoZ-psapfjZw-lJYJXQ9a9",
+          "title": "Galinha Pintadinha CLIPES MUSICAIS - 100 min. OFICIAL"
+        },
+        {
+          "type": "playlist",
+          "id": "PL_4Z-kef-wjyi4unLifDNme1mRvOghz2h",
+          "title": "GALINHA PINTADINHA 5 - PLAYLIST OFICIAL"
+        },
+        {
+          "type": "playlist",
+          "id": "PLSlWCUnZ5deDcEWu50m_I-iCgIfm0jqv9",
+          "title": "Crescendo com a Galinha Pintadinha | Temporada 1 | YouTube Originals"
         }
       ],
       "filter": {
         "minSeconds": 105,
         "maxSeconds": 0
-      }
-    },
-    "chiquinha_peppa": {
-      "title": {
-        "pt": "Peppa e Família",
-        "en": "Peppa and Family"
       },
-      "description": {
-        "pt": "Episódios da Peppa Pig dublados em português, com poças de lama, o George e muitas risadas em família.",
-        "en": "Brazilian-Portuguese Peppa Pig episodes full of muddy puddles, little brother George and family giggles."
-      },
-      "creator": "Peppa Pig em Português Brasil - Canal Oficial",
-      "creatorUrl": "https://www.youtube.com/@PeppaPigPortuguesOficial",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PL4amRdcic-2StDcfSCbarupeXvKLAS-UJ",
-          "title": "Peppa Pig em Português - EPISÓDIOS COMPLETOS 🌈"
-        },
-        {
-          "type": "playlist",
-          "id": "PL4amRdcic-2S_8Ctu6hglBBeDXmAJxVH3",
-          "title": "⭐️ Peppa Pig Português Brasil ⭐️ Aventuras divertidas ⭐️"
-        }
-      ],
-      "filter": {
-        "minSeconds": 120,
-        "maxSeconds": 0
-      }
-    },
-    "chiquinha_peppa_boa_noite": {
-      "title": {
-        "pt": "Boa Noite com a Peppa",
-        "en": "Goodnight with Peppa"
-      },
-      "description": {
-        "pt": "Histórias da Peppa sobre a noite, o sono e o quarto novo para ir desacelerando antes de deitar.",
-        "en": "Peppa stories about nighttime, sleep and a brand-new bedroom to help everyone slow down before bed."
-      },
-      "creator": "Peppa Pig em Português Brasil - Canal Oficial",
-      "creatorUrl": "https://www.youtube.com/@PeppaPigPortuguesOficial",
-      "sources": [
-        {
-          "type": "video",
-          "id": "1nO56WYn9BY",
-          "title": "Peppa Pig Português Brasil 🌛Hora de dormir com a Peppa 🌛 HD | Desenhos Animados"
-        },
-        {
-          "type": "video",
-          "id": "9704e-GOMGg",
-          "title": "Peppa Pig Português Brasil | Dormindo no trem | Contos da Peppa Pig"
-        },
-        {
-          "type": "video",
-          "id": "XFvMN3-1hdE",
-          "title": "Peppa Pig Português Brasil 👑 Hora de Dormir da Evie 📖 NOVO Contos da Peppa Pig"
-        },
-        {
-          "type": "video",
-          "id": "yPKcKaqPN9A",
-          "title": "Peppa Pig Português Brasil 🛏️ PRIMEIRA Noite no Novo Quarto da Peppa | Episódios Completos 2 Horas"
-        },
-        {
-          "type": "video",
-          "id": "grokKcIoaAI",
-          "title": "Peppa Pig Português Brasil 🛌 Boa Noite 📞 NOVO Contos da Peppa Pig"
-        },
-        {
-          "type": "video",
-          "id": "TBvFEb3wZSE",
-          "title": "Peppa Pig Português Brasil | A NOITE BARULHENTA | HD | Desenhos Animados"
-        }
-      ],
-      "filter": {
-        "minSeconds": 60,
-        "maxSeconds": 0
-      }
+      "exclude": []
     },
     "chiquinha_ninar": {
       "title": {
@@ -317,45 +246,178 @@
         "en": "Twinkle, Little Star"
       },
       "description": {
-        "pt": "Canções de ninar em português do Little Baby Bum, com cores suaves e ritmo lento para embalar o sono.",
-        "en": "Portuguese lullabies from Little Baby Bum with soft colors and a slow pace to rock little ones to sleep."
+        "pt": "Acalantos e canções de boa-noite da Palavra Cantada e do ZiS para embalar o sono com vozes mansas.",
+        "en": "Lullabies and goodnight songs from Palavra Cantada and ZiS to rock little ones to sleep with soft voices."
       },
-      "creator": "Little Baby Bum em Português",
-      "creatorUrl": "https://www.youtube.com/@LittleBabyBumBrasil",
+      "creator": "Palavra Cantada Oficial & ZiS é o Canal",
+      "creatorUrl": "https://www.youtube.com/@palavracantada",
       "sources": [
         {
-          "type": "video",
-          "id": "9-_R0IXWcg8",
-          "title": "✨ Cores na hora de dormir ✨| 2 HORAS DE LBB BRASIL | Little Baby Bum em Português | Músicas Infantis"
+          "type": "playlist",
+          "id": "PLJP_tVi1LVdjnuxZwYsalOITNSAlO0UHP",
+          "title": "Concerto para Bebês | Palavra Cantada"
+        },
+        {
+          "type": "playlist",
+          "id": "PLpS-jY4fB7cVgi3VfUD7WDLyW4QUC-3bA",
+          "title": "Canções de Ninar - ZiS Boa Noite"
         },
         {
           "type": "video",
-          "id": "E9-tEpUFv3U",
-          "title": "Música para Dormir | Canções de Ninar | E muitas mais Canções infantis | LittleBabyBum!"
+          "id": "kfezfi0ymPs",
+          "title": "Barquinho de Papel - ZiS"
         },
         {
           "type": "video",
-          "id": "TsK04caEx1E",
-          "title": "Cinco patinhos | E muitas mais Canções de Ninar | 72 min da LittleBabyBum!"
+          "id": "XEqN4BsRutU",
+          "title": "Palavra Cantada | Coletânea Bebezinho e Família | 9 minutos"
         },
         {
           "type": "video",
-          "id": "PLB_wdks4KI",
-          "title": "Brilha Brilha Estrelinha | Parte 2 | E muitas mais Canções de Ninar | LittleBabyBum!"
+          "id": "l48jXEpVZmM",
+          "title": "Vagarinho"
         },
         {
           "type": "video",
-          "id": "c5HkT7UInUA",
-          "title": "Desenho para Bebe | Coelhinhos dormindo | Canções para Bebe | Little Baby Bum em Português"
+          "id": "_EKxnUXz8-I",
+          "title": "Negro Céu"
         },
         {
           "type": "video",
-          "id": "QSjHNtmbjGI",
-          "title": "Desenho para Bebe | Hora de Dormir | Canções em Portugues | Desenhos Animados | Little Baby Bum"
+          "id": "rVCLWdMqsbU",
+          "title": "Acalanto pra Você"
+        },
+        {
+          "type": "video",
+          "id": "3Nw-ikcHRy8",
+          "title": "Dorme"
+        },
+        {
+          "type": "video",
+          "id": "ZdDy8PFABX8",
+          "title": "Depois De"
+        },
+        {
+          "type": "video",
+          "id": "4RThhCU5FxM",
+          "title": "Carneirinho 1, 2, 3"
+        },
+        {
+          "type": "video",
+          "id": "wkYgUUoAeYs",
+          "title": "Uma Era"
+        },
+        {
+          "type": "video",
+          "id": "np4Ej6DuQjU",
+          "title": "Tudo Tudo Tudo"
+        },
+        {
+          "type": "video",
+          "id": "6kviTsYfzC0",
+          "title": "Bondinho"
+        },
+        {
+          "type": "video",
+          "id": "j5JsgLyNny4",
+          "title": "Sono de Gibi"
+        },
+        {
+          "type": "video",
+          "id": "9Oro9BOzEY4",
+          "title": "De Ninar"
+        },
+        {
+          "type": "video",
+          "id": "9XXwKURxm8I",
+          "title": "Sono, Preguiça"
+        },
+        {
+          "type": "video",
+          "id": "U2Y7uYbxELQ",
+          "title": "Boa Noite"
+        },
+        {
+          "type": "video",
+          "id": "RRON5-uyMR4",
+          "title": "Dorme em Paz"
+        },
+        {
+          "type": "video",
+          "id": "Ca3cUXGs5Ig",
+          "title": "Soneca"
+        },
+        {
+          "type": "video",
+          "id": "S3JXxoznLbQ",
+          "title": "Pro Nenê Nanar"
+        },
+        {
+          "type": "video",
+          "id": "TL-gJV7iP4o",
+          "title": "Será"
+        },
+        {
+          "type": "video",
+          "id": "K_oOJJxGIvo",
+          "title": "Vovó"
+        },
+        {
+          "type": "video",
+          "id": "QtLXuqMBzUk",
+          "title": "Meu Anjo Sim"
+        },
+        {
+          "type": "video",
+          "id": "RjUg6XXBKi4",
+          "title": "Lá Vai Alguém"
+        },
+        {
+          "type": "video",
+          "id": "mOXKpjl69Og",
+          "title": "Só Quero Ver"
+        },
+        {
+          "type": "video",
+          "id": "nwcLU1QfXHE",
+          "title": "Canto pro Nenê"
+        },
+        {
+          "type": "video",
+          "id": "q0pVE9nA4t8",
+          "title": "Mãe D'água"
         }
       ],
       "filter": {
-        "minSeconds": 60,
+        "minSeconds": 45,
+        "maxSeconds": 0
+      }
+    },
+    "chiquinha_luna": {
+      "title": {
+        "pt": "Luna e as Grandes Perguntas",
+        "en": "Luna’s Big Questions"
+      },
+      "description": {
+        "pt": "Luna, Júpiter e Cláudio transformam perguntas do dia a dia em experimentos e imaginação em episódios completos.",
+        "en": "Luna, Jupiter and Claudio turn everyday questions into experiments and make-believe in full episodes."
+      },
+      "creator": "O Show da Luna!",
+      "creatorUrl": "https://www.youtube.com/@OShowDaLuna",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLXnmvJVu5zF_63iub-yHD9d9sNzCTq2vT",
+          "title": "Todos os episódios do canal - O Show da Luna!"
+        },
+        {
+          "type": "playlist",
+          "id": "PLXnmvJVu5zF-UMbBFptYekXMGkvzZkvwN",
+          "title": "O Show da Luna! - 2ª Temporada"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
         "maxSeconds": 0
       }
     }

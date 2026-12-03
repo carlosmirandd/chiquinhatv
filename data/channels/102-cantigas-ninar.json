@@ -28,7 +28,7 @@
       "days": "daily",
       "start": "03:00",
       "end": "06:00",
-      "program": "cantigas_babytv"
+      "program": "cantigas_acalantos"
     },
     {
       "days": "daily",
@@ -76,7 +76,7 @@
       "days": "daily",
       "start": "19:00",
       "end": "22:00",
-      "program": "cantigas_babytv"
+      "program": "cantigas_zis"
     },
     {
       "days": "daily",
@@ -180,39 +180,6 @@
         "maxSeconds": 0
       }
     },
-    "cantigas_babytv": {
-      "title": {
-        "pt": "Noite Estrelada",
-        "en": "Starry Night"
-      },
-      "description": {
-        "pt": "Animações bem lentas e músicas suaves da BabyTV para a rotina do sono dos bebês.",
-        "en": "Very slow animations and soft music from BabyTV for babies’ bedtime routine."
-      },
-      "creator": "BabyTV Brasil",
-      "creatorUrl": "https://www.youtube.com/@BabyTVBR",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PLhXCXmrHcR50W4CmIQ-qVef9dMIf59LH7",
-          "title": "Hora de dormir com BabyTV 😴 ⭐"
-        },
-        {
-          "type": "video",
-          "id": "nnRXHzaDCoM",
-          "title": "Hora de Dormir 😴 | Músicas e vídeos noturnos para crianças | @BabyTVBR"
-        },
-        {
-          "type": "video",
-          "id": "zCIm9mSH8jE",
-          "title": "Boa Noite, Boa Noite ⭐ 🌜 + Canções e rimas adicionais para crianças e berçários |@BabyTVBR"
-        }
-      ],
-      "filter": {
-        "minSeconds": 60,
-        "maxSeconds": 0
-      }
-    },
     "cantigas_acalantos": {
       "title": {
         "pt": "Acalantos Brasileiros",
@@ -225,11 +192,6 @@
       "creator": "Palavra Cantada Oficial & ZiS é o Canal",
       "creatorUrl": "https://www.youtube.com/@palavracantada",
       "sources": [
-        {
-          "type": "playlist",
-          "id": "PLJP_tVi1LVdhwGNJV8d_d5w3k5U-BD-zg",
-          "title": "Hora de Ninar - Palavra Cantada"
-        },
         {
           "type": "playlist",
           "id": "PLJP_tVi1LVdjnuxZwYsalOITNSAlO0UHP",
@@ -344,11 +306,6 @@
           "type": "video",
           "id": "QtLXuqMBzUk",
           "title": "Meu Anjo Sim"
-        },
-        {
-          "type": "video",
-          "id": "03eBWrVBcPU",
-          "title": "A Chuva"
         },
         {
           "type": "video",

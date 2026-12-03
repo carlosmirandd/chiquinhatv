@@ -108,7 +108,12 @@
       "filter": {
         "minSeconds": 600,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "At-1KfyUwBo",
+        "CApMhiVKRgo",
+        "UZTcZUXufF4"
+      ]
     },
     "nb_eco": {
       "title": {

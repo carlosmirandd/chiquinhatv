@@ -273,7 +273,10 @@
       "filter": {
         "minSeconds": 600,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "Q_wL8HL3gEQ"
+      ]
     }
   }
 }

@@ -46,13 +46,13 @@
       "days": "daily",
       "start": "10:00",
       "end": "11:00",
-      "program": "sing_numberblocks"
+      "program": "sing_super_simple"
     },
     {
       "days": "daily",
       "start": "11:00",
       "end": "12:00",
-      "program": "sing_alphablocks"
+      "program": "sing_ms_rachel"
     },
     {
       "days": "daily",
@@ -70,13 +70,13 @@
       "days": "daily",
       "start": "16:00",
       "end": "17:00",
-      "program": "sing_numberblocks"
+      "program": "sing_super_simple"
     },
     {
       "days": "daily",
       "start": "17:00",
       "end": "18:00",
-      "program": "sing_alphablocks"
+      "program": "sing_ms_rachel"
     },
     {
       "days": "daily",
@@ -232,68 +232,10 @@
       "filter": {
         "minSeconds": 300,
         "maxSeconds": 0
-      }
-    },
-    "sing_numberblocks": {
-      "title": {
-        "pt": "Festa dos Números",
-        "en": "Number Block Party"
       },
-      "description": {
-        "pt": "Os Numberblocks ensinam a contar e somar do 1 ao 20 com personagens feitos de blocos coloridos.",
-        "en": "The Numberblocks teach counting and adding from 1 to 20 with characters built from colorful blocks."
-      },
-      "creator": "Numberblocks",
-      "creatorUrl": "https://www.youtube.com/@Numberblocks",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PL9swKX1PviEpYtgsxNhSuiqvAsYhc_Uwz",
-          "title": "Numberblocks - RED LEVEL 1 | #LearningFromHome"
-        },
-        {
-          "type": "playlist",
-          "id": "PL9swKX1PviEor1JJ9oiJwidaT-q69tYW2",
-          "title": "Numberblocks - ORANGE LEVEL 2 | #LearningFromHome"
-        },
-        {
-          "type": "playlist",
-          "id": "PL9swKX1PviErTKxhY3IGf8J7cKO1-n_Jr",
-          "title": "Numberblocks - YELLOW LEVEL 3 | #LearningFromHome"
-        }
-      ],
-      "filter": {
-        "minSeconds": 120,
-        "maxSeconds": 0
-      }
-    },
-    "sing_alphablocks": {
-      "title": {
-        "pt": "Letras que Falam",
-        "en": "Letters That Talk"
-      },
-      "description": {
-        "pt": "As Alphablocks juntam letras e sons para formar palavras mágicas e dar o primeiro passo na leitura.",
-        "en": "The Alphablocks put letters and sounds together into magic words that kick-start reading."
-      },
-      "creator": "Alphablocks",
-      "creatorUrl": "https://www.youtube.com/@officialalphablocks",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PLSW2D61TnopQh0UN4Xqi1wNFfF1wHliQg",
-          "title": "Alphablocks Full Episodes"
-        },
-        {
-          "type": "playlist",
-          "id": "PLD79_h9avazo",
-          "title": "Year of Reading - Bedtime Stories"
-        }
-      ],
-      "filter": {
-        "minSeconds": 120,
-        "maxSeconds": 0
-      }
+      "exclude": [
+        "I4o7caGRmwk"
+      ]
     },
     "sing_lullabies": {
       "title": {

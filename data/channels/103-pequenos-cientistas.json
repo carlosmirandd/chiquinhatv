@@ -34,7 +34,7 @@
       "days": "daily",
       "start": "06:00",
       "end": "08:00",
-      "program": "cientistas_numberblocks"
+      "program": "cientistas_luna"
     },
     {
       "days": "daily",
@@ -52,7 +52,7 @@
       "days": "daily",
       "start": "12:00",
       "end": "13:00",
-      "program": "cientistas_numberblocks"
+      "program": "cientistas_peixonauta"
     },
     {
       "days": "daily",
@@ -139,34 +139,6 @@
       ],
       "filter": {
         "minSeconds": 300,
-        "maxSeconds": 0
-      }
-    },
-    "cientistas_numberblocks": {
-      "title": {
-        "pt": "Blocos de Contar",
-        "en": "Counting Blocks"
-      },
-      "description": {
-        "pt": "Os Numberblocks em português mostram como os números se juntam, se separam e viram aventuras.",
-        "en": "The Numberblocks, dubbed in Brazilian Portuguese, show how numbers join up, split apart and turn into adventures."
-      },
-      "creator": "Numberblocks em Português Brasil - Canal Oficial",
-      "creatorUrl": "https://www.youtube.com/@numberblocks_pt",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PLoMLz7U5hCO-8tNwZZTDOffcJ0h3vtJYG",
-          "title": "Episódios completos"
-        },
-        {
-          "type": "playlist",
-          "id": "PLoMLz7U5hCO_qBRLEMgTUsj0Jbp556CcL",
-          "title": "🎉 Momentos + divertidos! 🎉"
-        }
-      ],
-      "filter": {
-        "minSeconds": 120,
         "maxSeconds": 0
       }
     },

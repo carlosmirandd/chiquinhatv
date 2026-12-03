@@ -13,31 +13,31 @@
   "category": "music",
   "timezone": "America/Sao_Paulo",
   "tags": [],
-  "fallback": "classicos_foco",
+  "fallback": "classicos_sinfonias",
   "schedule": [
     {
       "days": "daily",
       "start": "00:00",
       "end": "04:00",
-      "program": "classicos_calma"
+      "program": "classicos_piano"
     },
     {
       "days": "daily",
       "start": "04:00",
       "end": "06:00",
-      "program": "classicos_camara"
+      "program": "classicos_sinfonias"
     },
     {
       "days": "daily",
       "start": "06:00",
       "end": "09:00",
-      "program": "classicos_foco"
+      "program": "classicos_piano"
     },
     {
       "days": "daily",
       "start": "09:00",
       "end": "12:00",
-      "program": "classicos_camara"
+      "program": "classicos_sinfonias"
     },
     {
       "days": "daily",
@@ -49,7 +49,7 @@
       "days": "daily",
       "start": "14:00",
       "end": "17:00",
-      "program": "classicos_foco"
+      "program": "classicos_osesp"
     },
     {
       "days": "daily",
@@ -67,101 +67,10 @@
       "days": "daily",
       "start": "22:00",
       "end": "24:00",
-      "program": "classicos_calma"
+      "program": "classicos_piano"
     }
   ],
   "programs": {
-    "classicos_foco": {
-      "title": {
-        "pt": "Clássicos para Concentrar",
-        "en": "Classics for Focus"
-      },
-      "description": {
-        "pt": "Longas seleções de Bach, Mozart, Chopin e Debussy sem interrupção, feitas para ler, escrever e estudar.",
-        "en": "Long, uninterrupted selections of Bach, Mozart, Chopin and Debussy, made for reading, writing and studying."
-      },
-      "creator": "HALIDONMUSIC",
-      "creatorUrl": "https://www.youtube.com/@HALIDONMUSIC",
-      "sources": [
-        {
-          "type": "video",
-          "id": "mIYzp5rcTvU",
-          "title": "Classical Music for Reading - Mozart, Chopin, Debussy, Tchaikovsky..."
-        },
-        {
-          "type": "video",
-          "id": "mdJU5ogrPMY",
-          "title": "Classical Music for Studying"
-        },
-        {
-          "type": "video",
-          "id": "lMmLHchT4Ho",
-          "title": "Classical Music for Writing"
-        },
-        {
-          "type": "video",
-          "id": "XUMdWLzFrgA",
-          "title": "Classical Music for Writing"
-        },
-        {
-          "type": "video",
-          "id": "ElWSdcg67RY",
-          "title": "Peaceful Classical Music | Bach, Mozart, Vivaldi..."
-        },
-        {
-          "type": "video",
-          "id": "jTN7y7FDipA",
-          "title": "Soothing Classical Music"
-        },
-        {
-          "type": "video",
-          "id": "X-sedE9Jrxw",
-          "title": "8 Hours of Classical Music for Working"
-        },
-        {
-          "type": "video",
-          "id": "wE0BkuAzPTM",
-          "title": "Classical Music to Make Your Brain Shut Up"
-        },
-        {
-          "type": "video",
-          "id": "rpB7mEQQaoU",
-          "title": "Classical Music to Make Your Brain Shut Up"
-        }
-      ],
-      "filter": {
-        "minSeconds": 1800,
-        "maxSeconds": 0
-      }
-    },
-    "classicos_camara": {
-      "title": {
-        "pt": "Barroco & Câmara",
-        "en": "Baroque & Chamber"
-      },
-      "description": {
-        "pt": "Concertos, serenatas e sonatas do catálogo do selo holandês, em álbuns de mais de uma hora.",
-        "en": "Concertos, serenades and sonatas from the Dutch label's catalog, in albums over an hour long."
-      },
-      "creator": "Brilliant Classics",
-      "creatorUrl": "https://www.youtube.com/@BrilliantClassics",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PL_qM1lclHDwV2qbywgx9cZ2Cy2UNl96a4",
-          "title": "Legendary Composers"
-        },
-        {
-          "type": "playlist",
-          "id": "PL_qM1lclHDwVcniDiQg6fx0HR_EeP4tL0",
-          "title": "Brilliant Composers"
-        }
-      ],
-      "filter": {
-        "minSeconds": 1800,
-        "maxSeconds": 0
-      }
-    },
     "classicos_piano": {
       "title": {
         "pt": "Teclas Iluminadas",
@@ -178,17 +87,21 @@
           "type": "playlist",
           "id": "PLFv3ZQw-ZPxju8P84jZ0pQ_zb8GR6eFh6",
           "title": "Classical Rousseau"
-        },
-        {
-          "type": "video",
-          "id": "cGYyOY4XaFs",
-          "title": "The Best of Piano: The most beautiful classical piano pieces for relax & study"
         }
       ],
       "filter": {
         "minSeconds": 60,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "SJILQWePbt4",
+        "XkgyOZxIw0k",
+        "cGYyOY4XaFs",
+        "n_yIgrkSNzE",
+        "q9tcHoD6r0c",
+        "sdduPpnqre4",
+        "y3AiGw8mkq0"
+      ]
     },
     "classicos_osesp": {
       "title": {
@@ -216,7 +129,14 @@
       "filter": {
         "minSeconds": 300,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "F6552SMdGMk",
+        "KB1KMjQGD7k",
+        "WfzjpxhyPhc",
+        "_6LZDXXJFHM",
+        "y_QlBLuS9Kk"
+      ]
     },
     "classicos_sinfonias": {
       "title": {
@@ -243,34 +163,6 @@
       ],
       "filter": {
         "minSeconds": 600,
-        "maxSeconds": 0
-      }
-    },
-    "classicos_calma": {
-      "title": {
-        "pt": "Clássicos para Desacelerar",
-        "en": "Classics to Unwind"
-      },
-      "description": {
-        "pt": "Alaúde renascentista, sonatas barrocas e peças de câmara suaves do selo Brilliant Classics, para fechar o dia sem pressa.",
-        "en": "Renaissance lute, Baroque sonatas and gentle chamber pieces from the Brilliant Classics label, to close the day unhurried."
-      },
-      "creator": "Brilliant Classics",
-      "creatorUrl": "https://www.youtube.com/@BrilliantClassics",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PL_qM1lclHDwXuW5sTkf_8uvjlni8oEv4o",
-          "title": "Timeless Lute Music✨"
-        },
-        {
-          "type": "playlist",
-          "id": "PL_qM1lclHDwUxx6570eehhVfRazo7pDtM",
-          "title": "Soothing Baroque and Instrumental Masterpieces (M)"
-        }
-      ],
-      "filter": {
-        "minSeconds": 1800,
         "maxSeconds": 0
       }
     }

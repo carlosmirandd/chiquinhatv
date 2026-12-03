@@ -78,7 +78,7 @@
       "days": "daily",
       "start": "20:00",
       "end": "22:00",
-      "program": "calmo_ninar"
+      "program": "calmo_aquario"
     },
     {
       "days": "daily",
@@ -142,7 +142,10 @@
       "filter": {
         "minSeconds": 240,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "qQmJ2zYl-_w"
+      ]
     },
     "calmo_bob_ross": {
       "title": {
@@ -217,39 +220,6 @@
       ],
       "filter": {
         "minSeconds": 600,
-        "maxSeconds": 0
-      }
-    },
-    "calmo_ninar": {
-      "title": {
-        "pt": "Rotina do Sono",
-        "en": "Bedtime Routine"
-      },
-      "description": {
-        "pt": "Vídeos noturnos da BabyTV com movimentos lentos e música baixinha para avisar, sem sustos, que é hora de dormir.",
-        "en": "BabyTV night videos with slow movement and quiet music that gently signal it is time to sleep."
-      },
-      "creator": "BabyTV Brasil",
-      "creatorUrl": "https://www.youtube.com/@BabyTVBR",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PLhXCXmrHcR50W4CmIQ-qVef9dMIf59LH7",
-          "title": "Hora de dormir com BabyTV 😴 ⭐"
-        },
-        {
-          "type": "video",
-          "id": "nnRXHzaDCoM",
-          "title": "Hora de Dormir 😴 | Músicas e vídeos noturnos para crianças | @BabyTVBR"
-        },
-        {
-          "type": "video",
-          "id": "zCIm9mSH8jE",
-          "title": "Boa Noite, Boa Noite ⭐ 🌜 + Canções e rimas adicionais para crianças e berçários |@BabyTVBR"
-        }
-      ],
-      "filter": {
-        "minSeconds": 60,
         "maxSeconds": 0
       }
     }

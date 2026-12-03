@@ -61,7 +61,7 @@
       "days": "daily",
       "start": "19:00",
       "end": "21:00",
-      "program": "ctv_atila"
+      "program": "ctv_pop"
     },
     {
       "days": "daily",
@@ -160,34 +160,6 @@
         "maxSeconds": 0
       }
     },
-    "ctv_atila": {
-      "title": {
-        "pt": "Conversa de Biólogo",
-        "en": "A Biologist's Take"
-      },
-      "description": {
-        "pt": "O biólogo Atila Iamarino explica, com calma e dados, o que está acontecendo com o clima, a água e o funcionamento da nossa mente.",
-        "en": "Biologist Atila Iamarino calmly walks through the data on climate, water and how our own minds work."
-      },
-      "creator": "Atila Iamarino",
-      "creatorUrl": "https://www.youtube.com/@AtilaIamarino",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PLRRpjE6bL5UwcjUM5YfeeMuzJPKyNpJVK",
-          "title": "Meio Ambiente"
-        },
-        {
-          "type": "playlist",
-          "id": "PLRRpjE6bL5Uypd9WQv6MYG2aCiZaVdDWh",
-          "title": "Mente"
-        }
-      ],
-      "filter": {
-        "minSeconds": 300,
-        "maxSeconds": 0
-      }
-    },
     "ctv_animada": {
       "title": {
         "pt": "Ciência Animada",
@@ -240,16 +212,6 @@
         },
         {
           "type": "playlist",
-          "id": "PLWas_xHSeXIznTVVDnxVtjTiwXxGm5gaA",
-          "title": "Experimentos"
-        },
-        {
-          "type": "playlist",
-          "id": "PLWas_xHSeXIzs9kgLbisVGDNUe5XXQHLU",
-          "title": "Materiais"
-        },
-        {
-          "type": "playlist",
           "id": "PLWas_xHSeXIwbMmI6woBJmJ7IY69bZSXK",
           "title": "Tecnologia"
         }
@@ -257,7 +219,40 @@
       "filter": {
         "minSeconds": 300,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "1V8dshw4J7w",
+        "1jFn5wp9OFU",
+        "3WYMD9AqaRA",
+        "61trygxULwg",
+        "9L3vq4zRc8U",
+        "BDMMWjKHFTA",
+        "Bpf1yNNS2n0",
+        "J3K-gDmDdTE",
+        "MfR3dmjaXVw",
+        "PUBGBzOalu8",
+        "PnenfMkoP8E",
+        "RbW1CrjWB8k",
+        "Ro3duHVIr7E",
+        "UCXkDeu65lY",
+        "Y69k8PckB7M",
+        "_52R1QFJsaM",
+        "_AyEyAzd3Gg",
+        "_zqOEPVCXHU",
+        "a1BV1mgI8Ds",
+        "ctb6XA2Enys",
+        "fk4zSmWBCvM",
+        "iM8xuGthcjc",
+        "kYmdo17ZU80",
+        "mktiptbuPoc",
+        "n9XuykEUpIs",
+        "nKsAypaDXvo",
+        "ou9nWiTKEWU",
+        "sMw_wXFPij4",
+        "t1r-WmkegyA",
+        "tM8Sf-6AuFU",
+        "zFnwC5YmiA0"
+      ]
     }
   }
 }

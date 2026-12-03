@@ -13,7 +13,7 @@
   "category": "music",
   "timezone": "America/Sao_Paulo",
   "tags": [],
-  "fallback": "aovivo_grandes_shows",
+  "fallback": "aovivo_sr_brasil",
   "schedule": [
     {
       "days": "daily",
@@ -25,7 +25,7 @@
       "days": "daily",
       "start": "04:00",
       "end": "06:00",
-      "program": "aovivo_grandes_shows"
+      "program": "aovivo_instrumental"
     },
     {
       "days": "daily",
@@ -43,7 +43,7 @@
       "days": "daily",
       "start": "11:00",
       "end": "14:00",
-      "program": "aovivo_grandes_shows"
+      "program": "aovivo_sr_brasil"
     },
     {
       "days": "daily",
@@ -67,7 +67,7 @@
       "days": "daily",
       "start": "20:00",
       "end": "23:00",
-      "program": "aovivo_grandes_shows"
+      "program": "aovivo_tiny_desk"
     },
     {
       "days": "daily",
@@ -115,49 +115,6 @@
         "maxSeconds": 0
       }
     },
-    "aovivo_grandes_shows": {
-      "title": {
-        "pt": "Grandes Noites da MPB",
-        "en": "Great MPB Nights"
-      },
-      "description": {
-        "pt": "Shows completos de Chico Buarque, Maria Bethânia, Gal Costa, Alcione e outros mestres, do primeiro acorde ao bis.",
-        "en": "Full concerts by Chico Buarque, Maria Bethânia, Gal Costa, Alcione and other masters, from the first chord to the encore."
-      },
-      "creator": "Biscoito Fino",
-      "creatorUrl": "https://www.youtube.com/@BiscoitoFino",
-      "sources": [
-        {
-          "type": "playlist",
-          "id": "PLjMk_448Pd1PoYfavnVstJfDoz0ujvJU7",
-          "title": "Grandes Shows da Música Brasileira | Shows Completos| O Melhor Ao Vivo (Apresentações em HD)"
-        },
-        {
-          "type": "video",
-          "id": "w2e_flBNxLE",
-          "title": "Chico Buarque | Caravanas Ao Vivo (Show Completo)"
-        },
-        {
-          "type": "video",
-          "id": "o1V1LnUU5VM",
-          "title": "Gal Costa | A Pele do Futuro Ao Vivo (Show Completo)"
-        },
-        {
-          "type": "video",
-          "id": "KNkvsnh2KaQ",
-          "title": "Alcione - Ao Vivo em Grandes Encontros (Show Completo)"
-        },
-        {
-          "type": "video",
-          "id": "Lr_Gm7oqhUo",
-          "title": "Rita Lee | Multishow Ao Vivo (Show Completo)"
-        }
-      ],
-      "filter": {
-        "minSeconds": 1800,
-        "maxSeconds": 14400
-      }
-    },
     "aovivo_instrumental": {
       "title": {
         "pt": "Brasil Instrumental",
@@ -172,11 +129,6 @@
       "sources": [
         {
           "type": "playlist",
-          "id": "PLtukD4KW-eVI52OwwKT8IqMT-_Mfj7b1j",
-          "title": "Programa Instrumental Sesc Brasil 2026"
-        },
-        {
-          "type": "playlist",
           "id": "PLtukD4KW-eVLMXhQ548Iknw_B7YHgTxwC",
           "title": "Acervo SescTV: Choro"
         }
@@ -184,7 +136,10 @@
       "filter": {
         "minSeconds": 1800,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "lk6Z2Xz_7lM"
+      ]
     },
     "aovivo_sr_brasil": {
       "title": {
@@ -217,7 +172,12 @@
       "filter": {
         "minSeconds": 1500,
         "maxSeconds": 0
-      }
+      },
+      "exclude": [
+        "75X2wDtLkO0",
+        "GT0x8meXY1Y",
+        "sxfC1Kq0VVw"
+      ]
     }
   }
 }
