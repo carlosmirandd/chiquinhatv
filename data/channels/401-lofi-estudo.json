@@ -1,0 +1,21 @@
+{
+  "id": "lofi-estudo",
+  "number": 401,
+  "name": { "pt": "Lo-fi Estudo", "en": "Lo-fi Study" },
+  "description": { "pt": "Batidas lo-fi ao vivo para estudar e relaxar.", "en": "Live lo-fi beats to study and relax." },
+  "lang": "multi",
+  "category": "music",
+  "timezone": "America/Sao_Paulo",
+  "tags": ["live", "calm"],
+  "fallback": "lofi_radio",
+  "schedule": [{ "days": "daily", "start": "00:00", "end": "24:00", "program": "lofi_radio" }],
+  "programs": {
+    "lofi_radio": {
+      "title": { "pt": "Rádio Lo-fi 24h", "en": "24/7 Lo-fi Radio" },
+      "creator": "Lofi Girl",
+      "creatorUrl": "https://www.youtube.com/@LofiGirl",
+      "sources": [{ "type": "live", "id": "jfKfPfyJRdk" }],
+      "episodes": [{ "id": "jfKfPfyJRdk", "title": "lofi hip hop radio 📚 beats to relax/study to", "duration": 0, "live": true }]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+[
+  { "id": "kids", "label": { "pt": "Infantil", "en": "Kids" }, "emoji": "🧸", "color": "#23855a" },
+  { "id": "tech", "label": { "pt": "Tecnologia", "en": "Tech" }, "emoji": "💻", "color": "#0a84ff" },
+  { "id": "science", "label": { "pt": "Ciência & Docs", "en": "Science & Docs" }, "emoji": "🔭", "color": "#8e5cf7" },
+  { "id": "music", "label": { "pt": "Música & Relax", "en": "Music & Relax" }, "emoji": "🎧", "color": "#e03141" }
+]

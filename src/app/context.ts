@@ -1,0 +1,93 @@
+/**
+ * AppContext: the one object every UI module receives. It wires state, events, data and the player.
+ */
+import { CONFIG } from '../config';
+import { GradeService, isKidsChannel, zappableChannels } from '../data/grade';
+import { FailedVideos } from '../player/failed';
+import { LivePlayer } from '../player/livePlayer';
+import { EventBus, type AppEvents } from '../state/events';
+import { createAppStore, type AppState, type Store } from '../state/store';
+import type { Channel } from '../types';
+
+export interface AppContext {
+  store: Store<AppState>;
+  bus: EventBus<AppEvents>;
+  grade: GradeService;
+  failed: FailedVideos;
+  /** Created in main.ts once the player host exists. */
+  player: LivePlayer;
+  /** Current time (epoch ms). `?t=<ISO date>` in the URL shifts the clock for demos/tests. */
+  now(): number;
+  /** Tune a channel (remembers the previous one). */
+  tune(channelId: string): void;
+  /** CH+ / CH− over the channels allowed by the current filters/kids mode. */
+  zap(delta: 1 | -1): void;
+  /** Back to the previously tuned channel. */
+  lastChannel(): void;
+  randomChannel(): void;
+  /** Channel allowed to be tuned in the current mode (kids mode only allows kids channels). */
+  canTune(channel: Channel): boolean;
+}
+
+function clockOffset(): number {
+  try {
+    const t = new URLSearchParams(location.search).get('t');
+    if (!t) return 0;
+    const target = Date.parse(t);
+    return Number.isFinite(target) ? target - Date.now() : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function createContext(): Omit<AppContext, 'player'> & { player: LivePlayer | null } {
+  const bus = new EventBus<AppEvents>();
+  const store = createAppStore();
+  const offset = clockOffset();
+  const now = () => Date.now() + offset;
+  const failed = new FailedVideos(now);
+  const grade = new GradeService(bus);
+
+  const ctx = {
+    store,
+    bus,
+    grade,
+    failed,
+    player: null as LivePlayer | null,
+    now,
+    canTune(channel: Channel) {
+      return !store.get().kids || isKidsChannel(channel);
+    },
+    tune(channelId: string) {
+      const channel = grade.channel(channelId);
+      if (!channel || !ctx.canTune(channel)) return;
+      const s = store.get();
+      if (s.channelId === channelId) return;
+      store.set({ channelId, previousChannelId: s.channelId });
+    },
+    zap(delta: 1 | -1) {
+      const list = zappableChannels(grade.channels(), store.get());
+      if (!list.length) return;
+      const idx = list.findIndex((c) => c.id === store.get().channelId);
+      const next = list[(idx + delta + list.length) % list.length] ?? list[0]!;
+      ctx.tune(next.id);
+    },
+    lastChannel() {
+      const prev = store.get().previousChannelId;
+      if (prev) ctx.tune(prev);
+    },
+    randomChannel() {
+      const list = zappableChannels(grade.channels(), store.get()).filter((c) => c.id !== store.get().channelId);
+      const pick = list[Math.floor(Math.random() * list.length)];
+      if (pick) ctx.tune(pick.id);
+    },
+  };
+  return ctx;
+}
+
+export function defaultChannelId(ctx: Pick<AppContext, 'grade' | 'store'>): string | undefined {
+  const s = ctx.store.get();
+  const prefer = s.kids ? CONFIG.defaultKidsChannel : CONFIG.defaultChannel;
+  const list = ctx.grade.channels().filter((c) => !s.kids || isKidsChannel(c));
+  return (list.find((c) => c.id === prefer) ?? list[0])?.id;
+}
