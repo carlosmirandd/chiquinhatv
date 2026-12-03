@@ -2,7 +2,10 @@
  * Parental gate sheet: "Para adultos — Quanto é 7 × 8 + 3?" answered on a big number pad.
  *
  * Works with touch, mouse, keyboard (digits, Backspace, Enter) and TV remotes (arrows + Enter on the pad, number
- * keys when the remote has them). Three wrong answers lock it for 30 s; the lock survives closing the sheet.
+ * keys when the remote has them). Three wrong answers lock it for 30 s, and every further lockout doubles the wait
+ * (up to 15 min) until somebody answers right (gateLogic.ts). The lock survives closing the sheet or the app, is
+ * shared by every window of the app, and runs on the kids clock (kidsClock.ts), so moving the device clock does not
+ * end it. The lockout is announced once to screen readers; the per-second countdown is visual only.
  *
  * After success the same sheet is reused for what comes next (parent menu, kids settings) through a GateFlow, so the
  * player is not re-tuned between two sheets (opening a sheet puts the engine in standby).
@@ -19,11 +22,13 @@ import {
   createProblem,
   sanitizeLock,
   settleLock,
+  strictestLock,
   submitAnswer,
   typeDigit,
   type GateLock,
   type GateProblem,
 } from './gateLogic';
+import { kidsNow } from './kidsClock';
 
 const LOCK_KEY = 'chiquinhatv:kids:gate';
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
@@ -46,9 +51,12 @@ let openGateSheet: SheetHandle | null = null;
 export function openGate(ctx: AppContext, onPass: (flow: GateFlow) => void, onCancel?: () => void): boolean {
   if (openGateSheet) return false;
 
+  // The lockout is saved for later: the real time, which the device's clock settings cannot move (kidsClock.ts).
+  const now = () => kidsNow(ctx);
+  const storedLock = () => sanitizeLock(storage.read<unknown>(LOCK_KEY, null));
   let problem: GateProblem = createProblem();
   let input = '';
-  let lock: GateLock = settleLock(sanitizeLock(storage.read<unknown>(LOCK_KEY, null)), ctx.now());
+  let lock: GateLock = settleLock(storedLock(), now());
   let passed = false;
   let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -66,6 +74,8 @@ export function openGate(ctx: AppContext, onPass: (flow: GateFlow) => void, onCa
     displayValue,
   );
   const status = h('p', { class: 'kids-gate__status', attrs: { role: 'status' } });
+  // The lockout countdown, for the eyes only: `status` announces the lockout once, not once per second.
+  const countdown = h('p', { class: 'kids-gate__status', attrs: { 'aria-hidden': 'true' }, hidden: true });
 
   const keys: HTMLButtonElement[] = [];
   const key = (content: string | SVGElement, onClick: () => void, cls = '', label?: string) => {
@@ -93,6 +103,7 @@ export function openGate(ctx: AppContext, onPass: (flow: GateFlow) => void, onCa
     display,
     keypad,
     status,
+    countdown,
   );
 
   // ---- rendering ----
@@ -103,7 +114,7 @@ export function openGate(ctx: AppContext, onPass: (flow: GateFlow) => void, onCa
   const renderInput = () => {
     setText(displayValue, input || '?');
     display.classList.toggle('is-empty', !input);
-    const locked = cooldownSeconds(lock, ctx.now()) > 0;
+    const locked = cooldownSeconds(lock, now()) > 0;
     ok.disabled = locked || !input;
     del.disabled = locked || !input;
     // A key that just became disabled loses focus: keep it on the pad (TV remotes have no pointer).
@@ -118,7 +129,7 @@ export function openGate(ctx: AppContext, onPass: (flow: GateFlow) => void, onCa
 
   // ---- actions ----
   const press = (digit: string) => {
-    if (passed || cooldownSeconds(lock, ctx.now()) > 0) return;
+    if (passed || cooldownSeconds(lock, now()) > 0) return;
     input = typeDigit(input, digit);
     renderInput();
   };
@@ -129,7 +140,9 @@ export function openGate(ctx: AppContext, onPass: (flow: GateFlow) => void, onCa
   };
   const submit = () => {
     if (passed || !input) return;
-    const result = submitAnswer(lock, problem, input, ctx.now());
+    // Another window of the app may have used attempts or locked the gate meanwhile.
+    lock = strictestLock(lock, storedLock());
+    const result = submitAnswer(lock, problem, input, now());
     lock = result.lock;
     saveLock();
     if (result.outcome === 'correct') {
@@ -148,26 +161,36 @@ export function openGate(ctx: AppContext, onPass: (flow: GateFlow) => void, onCa
     }
   };
 
+  /** Show the visual countdown (seconds left) or hide it (null); the status line stays for screen readers. */
+  const showCountdown = (seconds: number | null) => {
+    countdown.hidden = seconds === null;
+    status.classList.toggle('visually-hidden', seconds !== null);
+    if (seconds !== null) setText(countdown, t('kids.gate.locked', seconds));
+  };
   const tickCooldown = () => {
-    const s = cooldownSeconds(lock, ctx.now());
+    const s = cooldownSeconds(lock, now());
     if (s > 0) {
-      setText(status, t('kids.gate.locked', s));
+      setText(countdown, t('kids.gate.locked', s));
       return;
     }
     clearInterval(timer);
     timer = undefined;
-    lock = settleLock(lock, ctx.now());
+    lock = settleLock(lock, now());
     saveLock();
+    showCountdown(null);
     setLocked(false);
     setText(status, t('kids.gate.unlocked'));
     keys[0]?.focus();
   };
   const startCooldown = () => {
+    const s = cooldownSeconds(lock, now());
     setLocked(true);
+    // One announcement for the whole lockout.
+    setText(status, t('kids.gate.locked', s));
+    showCountdown(s);
     question.focus();
     clearInterval(timer);
     timer = setInterval(tickCooldown, 1000);
-    tickCooldown();
   };
 
   // Physical keyboard and remote: digits, Backspace, Enter; arrows move inside the pad.
@@ -202,7 +225,7 @@ export function openGate(ctx: AppContext, onPass: (flow: GateFlow) => void, onCa
 
   renderQuestion();
   renderInput();
-  const startsLocked = cooldownSeconds(lock, ctx.now()) > 0;
+  const startsLocked = cooldownSeconds(lock, now()) > 0;
 
   const sheet = openSheet({
     title: t('kids.gate.title'),

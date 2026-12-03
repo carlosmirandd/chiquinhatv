@@ -207,3 +207,22 @@ export function kidsWindow(
     to: zonedToEpoch(date.year, date.month, date.day, wake + forward(wake, end), timeZone),
   };
 }
+
+/**
+ * Date (the sheet's header) and window of a printed agenda, `dayOffset` days from today.
+ *
+ * Normal sheet: one calendar date of the channel, in the channel's zone (no window). Kids sheet: waking up to bedtime
+ * on the viewer's wall clock (`kidsWindow`), so its date is the viewer's date too. Counting it in the channel's zone
+ * would print yesterday's programs for a family east of Brasília (Tokyo before noon, Lisbon before 03:00). The labels
+ * stay on the channel's clock either way (buildAgenda).
+ */
+export function agendaSpan(
+  now: number,
+  dayOffset: number,
+  channelZone: string,
+  kids: { bedtime: Partial<BedtimeSettings> | null | undefined; timeZone: string } | null,
+): { date: AgendaDate; window: AgendaWindow | null } {
+  if (!kids) return { date: agendaDate(now, dayOffset, channelZone), window: null };
+  const date = agendaDate(now, dayOffset, kids.timeZone);
+  return { date, window: kidsWindow(date, kids.bedtime, kids.timeZone) };
+}

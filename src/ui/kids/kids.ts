@@ -9,7 +9,9 @@
  *   gate opens; on success kids mode ends and `?modo=kids` / `/kids/` is removed from the address bar;
  * - only kids channels: when kids mode starts on a non-kids channel, tune the default kids channel;
  * - bedtime (wind-down channel → TV off → wake), daily screen-time limit and "tap between programs", all through
- *   `ctx.player.powerOff(reason)` / `powerOn()` — the player module renders the off screens;
+ *   `ctx.player.powerOff(reason)` / `powerOn()` — the player module renders the off screens. They run on the kids
+ *   clock (kidsClock.ts: real time in the zone the grown-up saved; no `?t=`, no device clock or zone changes) and
+ *   follow the other windows of the app (shared counter, pause and gate lockout in localStorage);
  * - the "Agora → Depois" strip under the stage, and the parent sheets (`ui:open` 'parental' / 'kids-settings').
  *
  * Nothing is collected: every setting and counter stays in this browser's localStorage.
@@ -20,7 +22,7 @@ import './kids.css';
 import { defaultChannelId, type AppContext } from '../../app/context';
 import { appRoot, isKidsEntry } from '../../app/paths';
 import { CONFIG } from '../../config';
-import { formatClock } from '../../core/time';
+import { formatClock, localTimeZone } from '../../core/time';
 import { isKidsChannel } from '../../data/grade';
 import { locale, onLangChange, t } from '../../i18n';
 import type { PlayerStatus } from '../../state/events';
@@ -28,6 +30,7 @@ import { toast } from '../overlay';
 import type { KidsApi } from './api';
 import { BedtimeController } from './bedtime';
 import { openGate, type GateFlow } from './gate';
+import { isTimeZone, kidsNow } from './kidsClock';
 import { showParentMenu } from './parentMenu';
 import { desiredOffReason, isProgramChange, powerAction, type AiringRef } from './powerLogic';
 import { ScreenTimeController } from './screenTime';
@@ -69,6 +72,13 @@ export function mountKids(ctx: AppContext): void {
   // Before anything subscribes: the URL locks kids mode on.
   if (kidsRequestedByUrl()) store.set({ kids: true, kidsFromUrl: true });
 
+  // Bedtime and the daily limit follow the zone they were set up in (kidsClock.ts). Settings saved before that zone
+  // was kept with them take the device's zone now, once; saving the kids settings updates it.
+  const initial = store.get();
+  if ((initial.bedtime.enabled || initial.kidsSettings.dailyLimitMin > 0) && !isTimeZone(initial.kidsSettings.timeZone)) {
+    store.set({ kidsSettings: { ...initial.kidsSettings, timeZone: localTimeZone() } });
+  }
+
   const bedtime = new BedtimeController(ctx);
   const screenTime = new ScreenTimeController(ctx);
   const strip = new KidsStrip(ctx, bedtime);
@@ -82,7 +92,7 @@ export function mountKids(ctx: AppContext): void {
     if (enforcing) return;
     enforcing = true;
     try {
-      const now = ctx.now();
+      const now = kidsNow(ctx);
       const s = store.get();
       const desired = desiredOffReason({
         kids: s.kids,
@@ -151,7 +161,7 @@ export function mountKids(ctx: AppContext): void {
   };
 
   const powerOnNow = (): void => {
-    const now = ctx.now();
+    const now = kidsNow(ctx);
     let message: string | null = null;
     if (bedtime.status(now).effective === 'off') {
       const until = bedtime.pause(now);
@@ -201,7 +211,9 @@ export function mountKids(ctx: AppContext): void {
   // ---------------------------------------------------------------------------
   // Clock, player and data events
   // ---------------------------------------------------------------------------
-  bus.on('tick', ({ now }) => {
+  bus.on('tick', () => {
+    // The kids clock, not the tick's schedule time (which `?t=` may shift outside kids mode).
+    const now = kidsNow(ctx);
     screenTime.tick(now);
     // Channel effects first (wake → back to the morning channel), then power (wake → load that channel).
     bedtime.update(now);
@@ -234,6 +246,10 @@ export function mountKids(ctx: AppContext): void {
   });
   store.select((s) => s.bedtime, enforce);
   store.select((s) => s.kidsSettings, enforce);
+  // Another window of the app saved the counter, paused or resumed bedtime: apply it now, not at the next tick.
+  window.addEventListener('storage', (e: StorageEvent) => {
+    if (e.key === null || e.key.startsWith('chiquinhatv:kids:')) enforce();
+  });
   onLangChange(() => strip.relabel());
 
   // Parent sheets.

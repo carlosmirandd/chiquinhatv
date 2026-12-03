@@ -560,6 +560,17 @@ html.tv .settings__row--switch:focus-within {
   gap: var(--sp-2);
 }
 
+/* Kids mode: the documents by name (no links), and their links past the parental gate. */
+.privacy__docs,
+.privacy-adult {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.privacy__docs .privacy__item svg {
+  color: var(--text-3);
+}
+
 .privacy__erase {
   padding-top: var(--sp-3);
   border-top: 1px solid var(--border);

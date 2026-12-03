@@ -753,13 +753,21 @@ export class Wizard implements BuilderView {
     this.scheduleListRefresh();
   }
 
+  /**
+   * The viewer is moving a row (keyboard grab, or a pointer drag: reorder.ts marks the list `is-sorting`). Re-rendering
+   * then would steal focus, or replace the dragged row and lose the move.
+   */
+  private isReordering(): boolean {
+    return this.grabbed !== null || !!this.els.list?.classList.contains('is-sorting');
+  }
+
+  /** Re-render the list soon, keeping focus; while a row is being moved, only once it is let go. */
   private scheduleListRefresh(): void {
     if (this.listTimer !== undefined) return;
     this.listTimer = setTimeout(() => {
       this.listTimer = undefined;
       if (this.step !== 2 || !this.els.list) return;
-      // Re-rendering while the viewer is reordering with the keyboard would steal focus.
-      if (this.grabbed !== null || this.els.list.classList.contains('is-sorting')) return this.scheduleListRefresh();
+      if (this.isReordering()) return this.scheduleListRefresh();
       const focused = document.activeElement;
       const row = focused instanceof HTMLElement ? focused.closest<HTMLElement>('.builder-video') : null;
       const index = row?.dataset.index;
@@ -1075,7 +1083,8 @@ export class Wizard implements BuilderView {
           });
         }
         this.previewCache = null;
-        this.renderList();
+        // Links resolve in the background, maybe while the viewer drags a row: never re-render under the pointer.
+        this.scheduleListRefresh();
       }
     } catch (err) {
       if (!isAbort(err)) {
@@ -1098,7 +1107,7 @@ export class Wizard implements BuilderView {
     if (this.els.paste) this.els.paste.value = this.pasteValue;
     this.syncBusy();
     this.renderStatus();
-    this.renderList();
+    this.scheduleListRefresh();
   }
 
   /** Check video ids: Worker (titles + durations) when available, otherwise (or if it fails) oEmbed. */

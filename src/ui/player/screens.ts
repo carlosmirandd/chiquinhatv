@@ -5,6 +5,12 @@
  * (consent · off · blocked · error · config-error · idle · standby · intermission, and "tuning" before the
  * player exists). In those states CSS hides the iframe (visibility: hidden); in every other state CSS removes
  * these screens, so nothing can ever be drawn over a visible player — even for the instant before JS re-renders.
+ *
+ * Kids mode: no outbound links on these screens (attribution is text: video title, "Vídeo do YouTube", creator);
+ * the grown-up's way out is the parental gate ("Sou um adulto").
+ *
+ * Focus: when the focused button goes away with its screen ("Ligar a TV" → loading → video), the focus moves to
+ * #screen itself (tabindex=-1), never to <body>, so screen readers keep their place and the keys keep working.
  */
 import type { AppContext } from '../../app/context';
 import { appUrl } from '../../app/paths';
@@ -14,6 +20,7 @@ import { getLang, onLangChange, t, tx } from '../../i18n';
 import type { Channel, Episode, LiveSlot, Program } from '../../types';
 import { h, setText } from '../dom';
 import { icon } from '../icons';
+import { privacyAccess } from '../settings/policyLinks';
 import { goLive, powerOnAndPlay, tunedChannel } from './actions';
 import {
   countdown,
@@ -132,15 +139,25 @@ export function mountScreens(screen: HTMLElement, deps: ScreensDeps): Screens {
     const cta = button('btn btn--primary btn--lg player-own__cta', 'power', t('player.consent.button'), () =>
       store.set({ consented: true, hadGesture: true }),
     );
+    // Kids mode (same rule as the privacy sheet): the documents are named in plain text, and their links open only
+    // past the parental gate, from the privacy summary ("Ver os documentos").
+    const direct = privacyAccess(forKids) === 'direct';
+    const doc = (url: string, label: string) =>
+      direct ? externalLink(url, label) : h('strong', { class: 'player-own__doc', text: label });
     const legal = h(
       'p',
       { class: 'player-own__legal' },
       fillTemplate(t(forKids ? 'player.consent.kidsLegal' : 'player.consent.legal'), {
-        yt: externalLink(YT_TERMS_URL, t('player.consent.ytTerms')),
-        privacy: externalLink(appUrl('privacidade.html'), t('player.consent.privacy')),
-        google: externalLink(GOOGLE_PRIVACY_URL, t('player.consent.google')),
+        yt: doc(YT_TERMS_URL, t('player.consent.ytTerms')),
+        privacy: doc(appUrl('privacidade.html'), t('player.consent.privacy')),
+        google: doc(GOOGLE_PRIVACY_URL, t('player.consent.google')),
       }),
     );
+    const docs = direct
+      ? null
+      : button('btn btn--ghost btn--sm player-own__adult', 'lock', t('player.consent.kidsDocs'), () =>
+          ctx.bus.emit('ui:open', { sheet: 'privacy' }),
+        );
     return {
       el: card(
         h('img', {
@@ -156,6 +173,7 @@ export function mountScreens(screen: HTMLElement, deps: ScreensDeps): Screens {
         forKids ? null : text(t('player.consent.linear'), 'player-own__note'),
         cta,
         legal,
+        docs,
       ),
       focus: cta,
     };
@@ -213,6 +231,8 @@ export function mountScreens(screen: HTMLElement, deps: ScreensDeps): Screens {
         eyebrow(t('player.hold.eyebrow')),
         next?.episode ? thumbnail(next.episode.id, 'player-own__thumb') : null,
         title(next ? tx(next.program.title) : t('player.hold.button'), 'player-own__title--friendly'),
+        // The video's own title next to its thumbnail (YouTube attribution, text only in kids mode).
+        next?.episode ? text(next.episode.title, 'player-own__text player-own__text--dim') : null,
         next ? attribution(next.program) : null,
         cta,
       ),
@@ -319,11 +339,14 @@ export function mountScreens(screen: HTMLElement, deps: ScreensDeps): Screens {
 
   function configErrorView(): View {
     const slot = ctx.player.slot;
-    const docs = externalLink(
-      repoFileUrl(CONFIG.repoUrl, 'docs/SETUP.md'),
-      [icon('info'), h('span', { text: t('player.config.docs') })],
-      'btn btn--outline player-own__btn-light',
-    );
+    // Kids mode: no link out (GitHub, YouTube); the grown-up goes through the parental gate.
+    const main = kids()
+      ? adultButton()
+      : externalLink(
+          repoFileUrl(CONFIG.repoUrl, 'docs/SETUP.md'),
+          [icon('info'), h('span', { text: t('player.config.docs') })],
+          'btn btn--outline player-own__btn-light',
+        );
     const watch =
       slot && !kids()
         ? externalLink(
@@ -337,9 +360,9 @@ export function mountScreens(screen: HTMLElement, deps: ScreensDeps): Screens {
         h('span', { class: 'player-own__halo player-own__halo--warn' }, icon('alert')),
         title(t('player.config.title')),
         text(t('player.config.body')),
-        h('div', { class: 'player-own__actions' }, docs, watch),
+        h('div', { class: 'player-own__actions' }, main, watch),
       ),
-      focus: docs,
+      focus: main,
       announce: t('player.config.title'),
     };
   }
@@ -423,8 +446,20 @@ export function mountScreens(screen: HTMLElement, deps: ScreensDeps): Screens {
     }
   }
 
+  /**
+   * The focused button left with its screen: keep the focus in the player area (#screen, tabindex=-1, never in the
+   * Tab order) instead of letting it fall to <body> (WCAG 2.4.3).
+   */
+  function keepFocusInPlayer(): void {
+    const active = document.activeElement;
+    if (active && active !== document.body && !host.contains(active) && active.isConnected) return;
+    if (!screen.hasAttribute('tabindex')) screen.tabIndex = -1;
+    screen.focus({ preventScroll: true });
+  }
+
   function render(): void {
     const kind = screenFor(status.get(), status.hasPlayer(), ctx.player.offReason);
+    const hadFocus = host.contains(document.activeElement);
     if (!kind) {
       if (currentKind) {
         host.hidden = true;
@@ -433,13 +468,13 @@ export function mountScreens(screen: HTMLElement, deps: ScreensDeps): Screens {
         currentKind = null;
         currentKey = '';
         ticker = null;
+        if (hadFocus) keepFocusInPlayer();
       }
       return;
     }
     const key = keyFor(kind);
     if (key === currentKey) return;
 
-    const hadFocus = host.contains(document.activeElement);
     const isNewKind = kind !== currentKind;
     const view = build(kind);
     currentKind = kind;
@@ -455,6 +490,9 @@ export function mountScreens(screen: HTMLElement, deps: ScreensDeps): Screens {
     const idle = !document.activeElement || document.activeElement === document.body;
     if (view.focus && (hadFocus || (idle && document.documentElement.classList.contains('tv')))) {
       view.focus.focus({ preventScroll: true });
+    } else if (hadFocus) {
+      // e.g. "Ligar a TV" → the loading card, which has no button.
+      keepFocusInPlayer();
     }
   }
 

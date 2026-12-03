@@ -2,9 +2,11 @@
  * Parental gate logic (DOM-free, unit tested).
  *
  * The gate asks a grown-up question that a 2–8-year-old is very unlikely to answer ("Quanto é 7 × 8 + 3?"),
- * typed on a number pad. Three wrong answers lock it for 30 seconds, so random tapping cannot brute-force it,
- * and every attempt gets a fresh problem. It is a speed bump for small hands (the usual parental-gate pattern for
- * child-directed apps), not a security boundary against adults.
+ * typed on a number pad, and every attempt gets a fresh problem. Three wrong answers lock it; each new lockout
+ * doubles the wait (30 s, 1 min, 2 min… up to 15 min) until somebody answers right, so a child repeating one
+ * likely guess gets a couple of dozen tries an hour instead of hundreds. It is a speed bump for small hands (the usual
+ * parental-gate pattern for child-directed apps), not a security boundary against adults: a grown-up who answers
+ * right is never slowed down by the earlier lockouts.
  */
 
 /** Source of randomness in [0, 1). Injected so tests are deterministic. */
@@ -20,8 +22,12 @@ export interface GateProblem {
 
 /** Wrong answers allowed before the cooldown. */
 export const MAX_ATTEMPTS = 3;
-/** Cooldown after MAX_ATTEMPTS wrong answers. */
+/** Cooldown after the first MAX_ATTEMPTS wrong answers; it doubles with every further lockout. */
 export const COOLDOWN_MS = 30_000;
+/** Longest cooldown. */
+export const MAX_COOLDOWN_MS = 15 * 60_000;
+/** Strikes kept at most (the cooldown stopped growing long before). */
+const MAX_STRIKES = 20;
 /** Answers are at most 9 × 9 + 9 = 90, so three digits are plenty (and stop endless typing). */
 export const MAX_DIGITS = 3;
 
@@ -64,23 +70,34 @@ export function isCorrect(problem: GateProblem, input: string): boolean {
   return digits.length > 0 && Number(digits) === problem.answer;
 }
 
-/** Attempts and cooldown, persisted so closing and reopening the sheet does not reset them. */
+/** Attempts and cooldown, persisted so closing and reopening the sheet (or the app) does not reset them. */
 export interface GateLock {
   attempts: number;
   /** Epoch ms; 0 = not locked. */
   lockedUntil: number;
+  /** Lockouts since the last right answer: each one doubles the next cooldown. */
+  strikes: number;
 }
 
-export const UNLOCKED: GateLock = { attempts: 0, lockedUntil: 0 };
+export const UNLOCKED: GateLock = { attempts: 0, lockedUntil: 0, strikes: 0 };
+
+/** Cooldown of the n-th lockout since the last right answer (n ≥ 1): 30 s, 1 min, 2 min… at most 15 min. */
+export function cooldownFor(strikes: number): number {
+  const n = Math.min(Math.max(1, Math.floor(strikes) || 1), MAX_STRIKES);
+  return Math.min(COOLDOWN_MS * 2 ** (n - 1), MAX_COOLDOWN_MS);
+}
 
 /**
- * Normalize a lock against the clock: an expired cooldown starts over, and a cooldown that ends implausibly far
- * in the future (the device clock moved backwards) is capped to one cooldown from now.
+ * Normalize a lock against the clock: an expired cooldown gives fresh attempts (the strikes stay until a right
+ * answer), and a cooldown that ends implausibly far in the future (the device clock moved backwards) is capped to
+ * that lockout's cooldown from now.
  */
 export function settleLock(lock: GateLock, now: number): GateLock {
-  if (lock.lockedUntil <= 0) return lock.attempts >= MAX_ATTEMPTS ? { attempts: 0, lockedUntil: 0 } : lock;
-  if (now >= lock.lockedUntil) return { ...UNLOCKED };
-  if (lock.lockedUntil - now > COOLDOWN_MS) return { attempts: MAX_ATTEMPTS, lockedUntil: now + COOLDOWN_MS };
+  const strikes = lock.strikes;
+  if (lock.lockedUntil <= 0) return lock.attempts >= MAX_ATTEMPTS ? { attempts: 0, lockedUntil: 0, strikes } : lock;
+  if (now >= lock.lockedUntil) return { attempts: 0, lockedUntil: 0, strikes };
+  const max = cooldownFor(strikes);
+  if (lock.lockedUntil - now > max) return { attempts: MAX_ATTEMPTS, lockedUntil: now + max, strikes };
   return lock;
 }
 
@@ -115,8 +132,23 @@ export function submitAnswer(lock: GateLock, problem: GateProblem, input: string
   if (current.lockedUntil > now) return { outcome: 'locked', lock: current };
   if (isCorrect(problem, input)) return { outcome: 'correct', lock: { ...UNLOCKED } };
   const attempts = current.attempts + 1;
-  if (attempts >= MAX_ATTEMPTS) return { outcome: 'locked', lock: { attempts, lockedUntil: now + COOLDOWN_MS } };
-  return { outcome: 'wrong', lock: { attempts, lockedUntil: 0 } };
+  if (attempts >= MAX_ATTEMPTS) {
+    const strikes = Math.min(current.strikes + 1, MAX_STRIKES);
+    return { outcome: 'locked', lock: { attempts, lockedUntil: now + cooldownFor(strikes), strikes } };
+  }
+  return { outcome: 'wrong', lock: { attempts, lockedUntil: 0, strikes: current.strikes } };
+}
+
+/**
+ * The stricter of two locks (this window's and the stored one, which another window of the app may have changed):
+ * gates open in two windows share their attempts and lockouts.
+ */
+export function strictestLock(a: GateLock, b: GateLock): GateLock {
+  return {
+    attempts: Math.max(a.attempts, b.attempts),
+    lockedUntil: Math.max(a.lockedUntil, b.lockedUntil),
+    strikes: Math.max(a.strikes, b.strikes),
+  };
 }
 
 /** Validate data read back from localStorage. */
@@ -125,5 +157,6 @@ export function sanitizeLock(raw: unknown): GateLock {
   const r = raw as Partial<Record<keyof GateLock, unknown>>;
   const attempts = typeof r.attempts === 'number' && Number.isFinite(r.attempts) ? Math.max(0, Math.floor(r.attempts)) : 0;
   const lockedUntil = typeof r.lockedUntil === 'number' && Number.isFinite(r.lockedUntil) ? Math.max(0, r.lockedUntil) : 0;
-  return { attempts: Math.min(attempts, MAX_ATTEMPTS), lockedUntil };
+  const strikes = typeof r.strikes === 'number' && Number.isFinite(r.strikes) ? Math.max(0, Math.floor(r.strikes)) : 0;
+  return { attempts: Math.min(attempts, MAX_ATTEMPTS), lockedUntil, strikes: Math.min(strikes, MAX_STRIKES) };
 }

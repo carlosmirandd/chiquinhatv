@@ -6,11 +6,13 @@ import {
   REMINDER_LEAD,
   canRemind,
   dueReminders,
+  firedKeys,
   hasReminder,
   nextAlertAt,
   parseReminder,
   pruneFired,
   pruneReminders,
+  reminderAlert,
   reminderKey,
   toggleReminder,
 } from './reminders';
@@ -91,5 +93,50 @@ describe('nextAlertAt', () => {
     expect(nextAlertAt([k(T)], T, new Set())).toBe(T);
     expect(nextAlertAt([k(T)], T, new Set([k(T)]))).toBeNull();
     expect(nextAlertAt([], T, new Set())).toBeNull();
+  });
+});
+
+describe('reminderAlert', () => {
+  it('toasts in a visible tab and notifies in a hidden one only when notifications are on', () => {
+    expect(reminderAlert('ok', false, false)).toBe('toast');
+    expect(reminderAlert('ok', false, true)).toBe('toast');
+    expect(reminderAlert('ok', true, true)).toBe('notify');
+    // Hidden, no notifications: nobody would see it, so it waits (unfired) for the tab to come back.
+    expect(reminderAlert('ok', true, false)).toBe('wait');
+  });
+
+  it('stays silent and pending for a channel not allowed here (kids mode, grown-up channel)', () => {
+    // No toast and no notification in kids mode, visible or not, and the reminder is not used up:
+    // it can still alert in normal mode inside the grace period.
+    expect(reminderAlert('blocked', false, false)).toBe('wait');
+    expect(reminderAlert('blocked', false, true)).toBe('wait');
+    expect(reminderAlert('blocked', true, true)).toBe('wait');
+  });
+
+  it('drops reminders of channels that no longer exist', () => {
+    expect(reminderAlert('missing', false, true)).toBe('drop');
+    expect(reminderAlert('missing', true, false)).toBe('drop');
+  });
+
+  it('a waiting reminder is kept until its grace period ends (never deleted early)', () => {
+    // Not fired: pruneReminders keeps it after the start, until start + grace.
+    expect(pruneReminders([k(T)], T + MINUTE, new Set())).toEqual([k(T)]);
+    expect(dueReminders([k(T)], T + MINUTE, new Set()).map((r) => r.key)).toEqual([k(T)]);
+    expect(pruneReminders([k(T)], T + REMINDER_GRACE, new Set())).toEqual([]);
+  });
+});
+
+describe('firedKeys', () => {
+  it('reads the fired keys another window stored, ignoring anything else', () => {
+    expect(firedKeys([k(T), k(T + 1)])).toEqual([k(T), k(T + 1)]);
+    expect(firedKeys([k(T), 3, null, { x: 1 }])).toEqual([k(T)]);
+    expect(firedKeys(null)).toEqual([]);
+    expect(firedKeys({ 0: k(T) })).toEqual([]);
+    expect(firedKeys('k')).toEqual([]);
+  });
+
+  it('a claim from another window means the reminder is not due here', () => {
+    const fired = new Set(firedKeys([k(T)]));
+    expect(dueReminders([k(T)], T - REMINDER_LEAD, fired)).toEqual([]);
   });
 });

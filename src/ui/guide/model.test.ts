@@ -7,6 +7,7 @@ import {
   DEFAULT_ZOOM,
   HOUR,
   MINUTE,
+  ZOOM_LEVELS,
   airingAtTime,
   airingKey,
   airingNear,
@@ -18,6 +19,7 @@ import {
   dayRanges,
   findChannel,
   guideChannels,
+  guideOffers,
   hasActiveFilters,
   isVideoId,
   layoutCells,
@@ -41,6 +43,7 @@ import {
   scrollLeftFor,
   shareUrl,
   thumbUrl,
+  ticksUnderPill,
   timeAtX,
   toWindow,
   trackWidth,
@@ -191,6 +194,54 @@ describe('geometry', () => {
     expect(ticks[1]).toEqual({ t: day.from + 30 * MINUTE, x: 100, major: false });
   });
 
+  it('asks for a re-render when the window gets wider (grid ResizeObserver)', () => {
+    // 1× zoom, mid-day: the cells were rendered for a 505 px track, then the window is maximized (1224 px).
+    const scrollLeft = 12 * 200;
+    const rendered = renderWindow(visibleWindow(scrollLeft, 505, day, 200), day);
+    expect(needsRerender(rendered, visibleWindow(scrollLeft, 505, day, 200), day)).toBe(false);
+    expect(needsRerender(rendered, visibleWindow(scrollLeft, 1224, day, 200), day)).toBe(true);
+    // Re-rendered for the new width, the visible track is covered again.
+    const again = renderWindow(visibleWindow(scrollLeft, 1224, day, 200), day);
+    expect(again.to).toBeGreaterThanOrEqual(visibleWindow(scrollLeft, 1224, day, 200).to);
+    expect(needsRerender(again, visibleWindow(scrollLeft, 1224, day, 200), day)).toBe(false);
+  });
+
+  describe('labels under the now pill', () => {
+    // Measured in the app: the pill ("07:36") is ~52 px wide, a tick label ("07:30", 7 px inset) ~42 px.
+    const PILL = 52;
+    const LABEL = 42;
+    const under = (now: number, hourPx: number) => {
+      const ticks = rulerTicks(day, hourPx);
+      return ticksUnderPill(ticks, nowX(now, day, hourPx)!, PILL, LABEL).map((i) => ticks[i]!.t);
+    };
+    // Every zoom level, plus the wider TV mode (×1.25).
+    const widths = [...ZOOM_LEVELS, ...ZOOM_LEVELS.map((z) => Math.round(z * 1.25))];
+
+    it.each(widths)('hides the half-hour label the pill sits on (%i px/h)', (hourPx) => {
+      // The screenshot: the pill at 07:36 over "07:30".
+      expect(under(at(7, 36), hourPx)).toEqual([at(7, 30)]);
+      expect(under(at(7, 30), hourPx)).toEqual([at(7, 30)]);
+      expect(under(at(7, 31), hourPx)).toEqual([at(7, 30)]);
+    });
+
+    it.each(widths)('hides the next label when the pill reaches it (%i px/h)', (hourPx) => {
+      // One minute before the hour, the pill's right half is over "08:00".
+      expect(under(at(7, 59), hourPx)).toEqual([at(8)]);
+    });
+
+    it('leaves the labels alone when the pill is between them', () => {
+      expect(under(at(7, 45), 300)).toEqual([]);
+      expect(under(at(7, 45), 400)).toEqual([]);
+      // Never more than the one or two labels around the pill.
+      for (const hourPx of widths) for (let m = 0; m < 60; m++) expect(under(at(10, m), hourPx).length).toBeLessThanOrEqual(2);
+    });
+
+    it('works at the edges of the day', () => {
+      expect(under(at(0), 200)).toEqual([at(0)]);
+      expect(under(at(23, 59), 200)).toEqual([]);
+    });
+  });
+
   it('picks what a cell can show from its width', () => {
     expect(cellDensity(20)).toBe('min');
     expect(cellDensity(60)).toBe('xs');
@@ -331,6 +382,19 @@ describe('channels and filters', () => {
     expect(resolveView('grid', true, false)).toBe('grid');
     expect(resolveView('grid', false, true)).toBe('list');
   });
+
+  it('kids mode: no outbound links, no sharing, no reminders (attribution is text only)', () => {
+    expect(guideOffers(true)).toEqual({
+      youtubeLinks: false,
+      creatorLink: false,
+      calendar: false,
+      share: false,
+      reminders: false,
+      print: false,
+      editChannel: false,
+    });
+    expect(Object.values(guideOffers(false)).every(Boolean)).toBe(true);
+  });
 });
 
 describe('deep links', () => {
@@ -341,6 +405,29 @@ describe('deep links', () => {
     expect(parseInstant('')).toBeNull();
     expect(parseInstant('amanhã')).toBeNull();
     expect(parseInstant('12')).toBeNull();
+  });
+
+  it('reads ISO dates without an offset in the channel zone, whatever the device zone', () => {
+    // Date only: 00:00 of that date on the channel's wall clock (not UTC midnight = 21:00 of the day before).
+    expect(parseInstant('2026-12-05')).toBe(at(0, 0, 5));
+    expect(parseInstant('2026-12-05T10:00')).toBe(at(10, 0, 5));
+    expect(parseInstant('2026-12-05T10:00:30')).toBe(at(10, 0, 5) + 30_000);
+    expect(parseInstant('2026-12-05 10:00')).toBe(at(10, 0, 5));
+    // Another channel zone.
+    expect(parseInstant('2026-12-05T10:00', 'Asia/Tokyo')).toBe(zonedToEpoch(2026, 12, 5, 600, 'Asia/Tokyo'));
+    // An explicit offset or Z still wins.
+    expect(parseInstant('2026-12-05T10:00Z')).toBe(Date.UTC(2026, 11, 5, 10));
+    expect(parseInstant('2026-12-05T10:00:00+09:00', 'America/Sao_Paulo')).toBe(Date.UTC(2026, 11, 5, 1));
+    expect(parseInstant('2026-12-05 10:00-0300')).toBe(at(10, 0, 5));
+    // Not a date.
+    expect(parseInstant('2026-13-45')).toBeNull();
+    expect(parseInstant('2026-12-05T25:00')).toBeNull();
+    expect(parseInstant('2026-12-05Tlater')).toBeNull();
+  });
+
+  it('passes the channel zone through ?em=', () => {
+    expect(parseDeepLink('?canal=101&em=2026-12-05')).toEqual({ at: at(0, 0, 5), channel: '101' });
+    expect(parseDeepLink('?em=2026-12-05T10:00', 'Asia/Tokyo')?.at).toBe(zonedToEpoch(2026, 12, 5, 600, 'Asia/Tokyo'));
   });
 
   it('reads ?em= and ?canal=', () => {

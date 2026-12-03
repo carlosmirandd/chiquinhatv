@@ -530,14 +530,14 @@ html.kids .badge--live::before {
 }
 
 .kids-gate__key--ok {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--text-on-brand);
   font-size: var(--fs-lg);
   font-weight: 800;
 }
 
 .kids-gate__key--ok:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 88%, var(--text) 12%);
+  background: color-mix(in srgb, var(--accent-fill) 88%, #000 12%);
 }
 
 .kids-gate__status {

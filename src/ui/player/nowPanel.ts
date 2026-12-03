@@ -5,7 +5,10 @@
  * - full  (desktop ≥ 1024 px, and TV mode): channel header, program, attribution, progress, next, controls;
  * - strip (phones/tablets): a compact strip under the sticky player — header + contextual actions + a one-line
  *         YouTube attribution — with a disclosure button that expands the full details;
- * - bar   (fullscreen): the strip below the squeezed video, with the clock and an exit button.
+ * - bar   (fullscreen): the strip below the squeezed video, with the clock, Pause and an exit button.
+ *
+ * Kids mode: attribution is text only (video title, "Vídeo do YouTube", creator), never a link; the one way out is
+ * "Assistir no YouTube", which opens only after the parental gate.
  *
  * Static content is rebuilt only when the slot changes; the per-second tick only writes text, one transform
  * and a few attributes.
@@ -16,6 +19,7 @@ import { storage } from '../../state/store';
 import type { LiveSlot } from '../../types';
 import { h, setAttr, setText } from '../dom';
 import { icon } from '../icons';
+import { parentalGate } from '../kids/gate';
 import { tunedChannel } from './actions';
 import {
   captionsToggle,
@@ -27,6 +31,7 @@ import {
   goLiveButton,
   guideButton,
   muteToggle,
+  pauseButton,
   randomButton,
   reportButton,
   resyncButton,
@@ -38,7 +43,7 @@ import {
 } from './controls';
 import { livePosition, progressRatio, remainingTime, safeHttpUrl, youtubeWatchUrl } from './links';
 import { createOsdHead, type OsdHead } from './osd';
-import { externalLink, fillTemplate, iconButton, srOnly } from './widgets';
+import { externalLink, fillTemplate, i18nText, iconButton, srOnly } from './widgets';
 import './strings';
 
 export type PanelLayout = 'full' | 'strip' | 'bar';
@@ -90,15 +95,23 @@ export function mountNowPanel(
   const stripFullscreen = fullscreenButton(d);
   stripFullscreen.classList.add('now-panel__strip-only', 'now-panel__strip-fs');
 
+  // Pause (fullscreen bar, roomy strips) and "Voltar ao vivo" take each other's place: the focus follows.
+  let stripLive: HTMLButtonElement | null = null;
+  const compactPause = pauseButton(d, 'compact', () => stripLive);
+  stripLive = goLiveButton(d, 'strip', () => compactPause);
+  // The media row's Pause/Continue (full panel, expanded strip) receives the focus when the callout's button goes.
+  const mediaPause = pauseButton(d, 'media');
+
   const actions = h(
     'div',
     { class: 'now-panel__actions' },
     favoriteButton(d),
     clock.el,
+    compactPause,
     h(
       'span',
       { class: 'now-panel__compact-only now-panel__actions-ctx' },
-      goLiveButton(d, 'strip'),
+      stripLive,
       unmuteButton(d, 'strip'),
     ),
     h(
@@ -130,7 +143,7 @@ export function mountNowPanel(
     'div',
     { class: 'now-panel__callout now-panel__callout--paused', hidden: true },
     h('p', { class: 'now-panel__callout-text', text: '' }),
-    goLiveButton(d, 'callout'),
+    goLiveButton(d, 'callout', () => mediaPause),
   );
   const pausedText = pausedCallout.firstElementChild as HTMLElement;
   const callouts = h(
@@ -161,6 +174,21 @@ export function mountNowPanel(
     h('span', { dataset: { i18n: 'player.watchYt' }, text: t('player.watchYt') }),
     srOnly(` ${t('player.newTab')}`),
   );
+  // Kids mode: no outbound link; the same action behind the parental gate (the full YouTube is one adult step away).
+  const watchKids = h(
+    'button',
+    {
+      class: 'btn btn--outline btn--sm now-panel__watch now-panel__watch--kids',
+      type: 'button',
+      attrs: { title: t('player.watchYt.kids'), 'data-i18n-title': 'player.watchYt.kids' },
+      on: { click: () => openWatchForAdults() },
+    },
+    icon('lock'),
+    i18nText('player.watchYt'),
+    ' ',
+    srOnly(t('player.watchYt.kids'), 'player.watchYt.kids'),
+  );
+  watchKids.hidden = true;
   const program = h(
     'section',
     { class: 'now-panel__program', attrs: { 'aria-labelledby': 'now-panel-title' } },
@@ -169,6 +197,7 @@ export function mountNowPanel(
     standIn,
     credit,
     watch,
+    watchKids,
   );
   title.id = 'now-panel-title';
 
@@ -206,6 +235,7 @@ export function mountNowPanel(
     h(
       'div',
       { class: 'now-panel__row now-panel__row--media' },
+      mediaPause,
       muteToggle(d),
       volumeSlider(d),
       captionsToggle(d),
@@ -311,12 +341,18 @@ export function mountNowPanel(
     }
     const creator = s.airing.program.creator;
     if (kids()) {
-      // Kids: attribution as text only — no outbound links.
+      // Kids: attribution as text only (no outbound link): the video's title, then "Vídeo do YouTube · creator",
+      // each on its own line so a long title never pushes the attribution out of view.
       mini.replaceChildren(
-        h('span', {
-          class: 'now-panel__mini-text',
-          text: `${t('player.ytVideo')}${creator ? ` · ${creator}` : ''}`,
-        }),
+        h(
+          'span',
+          { class: 'now-panel__mini-text' },
+          h('span', { class: 'now-panel__mini-kids-title', text: s.episode.title }),
+          h('span', {
+            class: 'now-panel__mini-kids-by',
+            text: `${t('player.ytVideo')}${creator ? ` · ${creator}` : ''}`,
+          }),
+        ),
       );
       return;
     }
@@ -346,6 +382,7 @@ export function mountNowPanel(
       standIn.hidden = true;
       credit.replaceChildren();
       watch.hidden = true;
+      watchKids.hidden = true;
       progress.hidden = true;
       next.hidden = true;
       return;
@@ -359,7 +396,8 @@ export function mountNowPanel(
     standIn.hidden = !slot.replaced;
     setText(standIn.lastElementChild as HTMLElement, t('player.standIn'));
     renderCredit(credit, slot);
-    watch.hidden = false;
+    watch.hidden = kids();
+    watchKids.hidden = !kids();
     progress.hidden = false;
     setText(startTime, formatClock(slot.airing.start, locale()));
 
@@ -413,15 +451,31 @@ export function mountNowPanel(
     setText(endTime, end);
     setAttr(bar, 'aria-valuetext', end);
 
-    // "Assistir no YouTube" opens the video at the second the TV shows (or where the viewer paused).
+    // Kids mode: the (hidden) link carries no address at all; "Assistir no YouTube" goes through the gate there.
+    const href = kids() ? null : watchHref(s, now);
+    setAttr(watch, 'href', href);
+    if (miniLink) setAttr(miniLink, 'href', href);
+  }
+
+  /** "Assistir no YouTube" opens the video at the second the TV shows (or where the viewer paused). */
+  function watchHref(s: LiveSlot, now: number): string {
     const seconds = s.episode.live
       ? null
       : status.get() === 'paused'
         ? ctx.player.currentTime()
         : livePosition(s, now);
-    const href = youtubeWatchUrl(s.episode.id, seconds);
-    setAttr(watch, 'href', href);
-    if (miniLink) setAttr(miniLink, 'href', href);
+    return youtubeWatchUrl(s.episode.id, seconds);
+  }
+
+  /** Kids mode: the YouTube video opens in a new tab only after a grown-up solved the parental gate. */
+  function openWatchForAdults(): void {
+    const s = ctx.player.slot ?? slot;
+    if (!s || !kids()) return;
+    // Taken now: the gate's sheet stops the player (standby), which would lose the paused position.
+    const href = watchHref(s, ctx.now());
+    void parentalGate(ctx).then((passed) => {
+      if (passed) window.open(href, '_blank', 'noopener');
+    });
   }
 
   // Refresh the link right before it is followed (the tick may be up to a second old).

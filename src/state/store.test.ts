@@ -118,3 +118,46 @@ describe('createAppStore persistence across windows', () => {
     expect(pwa.get().favorites).toEqual(['ch-1']);
   });
 });
+
+describe('single-key shortcuts preference', () => {
+  it('is on by default, saved, and follows the other windows', async () => {
+    const tab = createAppStore();
+    const pwa = createAppStore();
+    expect(tab.get().singleKeyShortcuts).toBe(true);
+    tab.set({ singleKeyShortcuts: false });
+    await vi.advanceTimersByTimeAsync(200);
+    expect(stored().singleKeyShortcuts).toBe(false);
+    notify(1);
+    expect(pwa.get().singleKeyShortcuts).toBe(false);
+    expect(createAppStore().get().singleKeyShortcuts).toBe(false);
+  });
+});
+
+describe('after "Apagar meus dados" (stopPersistence)', () => {
+  // The switch is module state: each test gets a fresh copy of the module.
+  const fresh = async () => {
+    vi.resetModules();
+    return import('./store');
+  };
+
+  it('writes nothing back: no pending or later preference save, no module data', async () => {
+    const mod = await fresh();
+    const pwa = mod.createAppStore();
+    pwa.set({ favorites: ['ch-1'] }); // pending (debounced) save
+    data.clear(); // another window erased everything
+    mod.stopPersistence();
+    await vi.advanceTimersByTimeAsync(200);
+    pwa.set({ channelId: 'news-2', recent: ['news-2'] });
+    await vi.advanceTimersByTimeAsync(200);
+    mod.storage.write('chiquinhatv:kids:screen-time', { day: 'x', seconds: 10 });
+    expect([...data.keys()]).toEqual([]);
+    expect(mod.persistenceStopped()).toBe(true);
+  });
+
+  it('persists normally until then', async () => {
+    const mod = await fresh();
+    expect(mod.persistenceStopped()).toBe(false);
+    mod.storage.write('chiquinhatv:x', 1);
+    expect(data.get('chiquinhatv:x')).toBe('1');
+  });
+});

@@ -86,6 +86,9 @@ class FakeYTPlayer {
   playVideo(): void {
     this.calls.push('play');
   }
+  pauseVideo(): void {
+    this.calls.push('pause');
+  }
   seekTo(s: number): void {
     this.time = s;
   }
@@ -740,5 +743,65 @@ describe('LivePlayer: captions preference', () => {
     await h.run(25);
     expect(h.player.playerStatus).toBe('error');
     expect(h.player.iframe).toBeNull();
+  });
+});
+
+describe('LivePlayer: the viewer pauses (Pause key, Pause button)', () => {
+  it('pauses what is playing and "Voltar ao vivo" rejoins the schedule at the live position', async () => {
+    const h = setup({ programs: { a: program('a', [600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+    await h.start();
+    h.yt.emitState(PlayerState.PLAYING);
+    expect(h.player.playerStatus).toBe('playing');
+
+    expect(h.player.pause()).toBe(true);
+    expect(h.yt.calls.at(-1)).toBe('pause');
+    h.yt.emitState(PlayerState.PAUSED);
+    expect(h.player.playerStatus).toBe('paused');
+
+    // A pause is never taken for a stall: no reload, no skip, no seek while it lasts.
+    await h.run(60);
+    expect(h.player.playerStatus).toBe('paused');
+    expect(h.yt.loads).toHaveLength(1);
+    expect(h.skipped).toHaveLength(0);
+    expect(h.yt.calls.at(-1)).toBe('pause');
+
+    // Back to live: the schedule moved on meanwhile.
+    h.player.goLive();
+    expect(h.yt.calls.at(-1)).toBe('play');
+    expect(h.yt.time).toBeGreaterThanOrEqual(60);
+    h.yt.emitState(PlayerState.PLAYING);
+    expect(h.player.playerStatus).toBe('playing');
+  });
+
+  it('can pause a video that is still tuning in, and that pause is the viewer\'s (no "tap to watch", no skip)', async () => {
+    const h = setup({
+      programs: { a: program('a', [600, 600]) },
+      channels: [channel('a', 'a')],
+      channelId: 'a',
+    });
+    await h.start();
+    expect(h.player.playerStatus).toBe('tuning');
+    expect(h.player.pause()).toBe(true);
+    h.yt.emitState(PlayerState.PAUSED);
+    expect(h.player.playerStatus).toBe('paused');
+    await h.run(60);
+    expect(h.player.playerStatus).toBe('paused');
+    expect(h.skipped).toHaveLength(0);
+    expect(h.yt.loads).toHaveLength(1);
+  });
+
+  it('has nothing to pause before the player exists, while a sheet covers it, or with the TV off', async () => {
+    const h = setup({ programs: { a: program('a', [600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+    expect(h.player.pause()).toBe(false);
+    await h.start();
+    h.yt.emitState(PlayerState.PLAYING);
+
+    h.player.suspend('sheet');
+    expect(h.player.pause()).toBe(false);
+    h.player.resume('sheet');
+
+    h.player.powerOff('manual');
+    expect(h.player.pause()).toBe(false);
+    expect(h.yt.calls).not.toContain('pause');
   });
 });

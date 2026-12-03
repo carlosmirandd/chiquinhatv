@@ -10,7 +10,7 @@ import { prefersReducedMotion } from '../dom';
 import { toast } from '../overlay';
 import type { FullscreenController } from './fullscreen';
 import { channelShareUrl } from './links';
-import { soundIsOff } from './state';
+import { pauseIntent, soundIsOff } from './state';
 import './strings';
 
 /** The tuned channel, even before its slot resolves. */
@@ -36,6 +36,16 @@ export function toggleMute(ctx: AppContext): void {
 export function goLive(ctx: AppContext): void {
   ctx.store.set({ hadGesture: true });
   ctx.player.goLive();
+}
+
+/**
+ * Pause / Continue (button beside the player, Pause/Play keys): pausing is never blocked; continuing rejoins the
+ * schedule live, like "Voltar ao vivo". Must run inside the user gesture (continuing may start sound).
+ */
+export function togglePause(ctx: AppContext): void {
+  const intent = pauseIntent(ctx.player.playerStatus, ctx.player.iframe !== null);
+  if (intent === 'resume') goLive(ctx);
+  else if (intent === 'pause') ctx.player.pause();
 }
 
 /** "Ligar a TV" / "Toque para continuar": power on, then start inside the same gesture. */

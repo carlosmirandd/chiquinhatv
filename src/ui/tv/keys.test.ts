@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { describeAction, normalizeKey } from './keys';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  describeAction,
+  normalizeKey,
+  setSingleCharacterShortcuts,
+  singleCharacterShortcuts,
+  singleCharacterShortcutsWanted,
+} from './keys';
 
 describe('normalizeKey — PC keyboard', () => {
   it('maps arrows, Enter, Escape and Backspace', () => {
@@ -140,5 +146,89 @@ describe('describeAction', () => {
     expect(describeAction({ type: 'channel', delta: -1, dedicated: false })).toBe('channel:-1 (page)');
     expect(describeAction({ type: 'color', color: 'yellow' })).toBe('color:yellow');
     expect(describeAction({ type: 'mute' })).toBe('mute');
+  });
+});
+
+describe('normalizeKey — single-character shortcuts off (WCAG 2.1.4)', () => {
+  const off = { singleCharacter: false };
+
+  afterEach(() => setSingleCharacterShortcuts(true));
+
+  it('ignores letters, digits and "?" so dictation and stray keys do nothing', () => {
+    for (const key of ['m', 'M', 'c', 'f', 'i', 'g', 'r', '?', '0', '7']) {
+      expect(normalizeKey({ key }, off)).toBeNull();
+    }
+    expect(normalizeKey({ key: '7', code: 'Digit7', keyCode: 55 }, off)).toBeNull();
+    expect(normalizeKey({ key: '?', ctrlKey: true, altKey: true }, off)).toBeNull();
+  });
+
+  it('also ignores them on browsers that only give a keyCode', () => {
+    expect(normalizeKey({ keyCode: 52 }, off)).toBeNull();
+    expect(normalizeKey({ keyCode: 101 }, off)).toBeNull();
+    expect(normalizeKey({ key: 'Unidentified', code: 'Digit9' }, off)).toBeNull();
+    expect(normalizeKey({ which: 77 }, off)).toBeNull();
+    expect(normalizeKey({ keyCode: 82 }, off)).toBeNull();
+    expect(normalizeKey({ keyCode: 191, shiftKey: true }, off)).toBeNull();
+  });
+
+  it('keeps arrows, Enter, Escape, Backspace, PageUp/PageDown, media and remote keys', () => {
+    expect(normalizeKey({ key: 'ArrowUp', keyCode: 38 }, off)).toEqual({ type: 'arrow', dir: 'up' });
+    expect(normalizeKey({ key: 'Enter', keyCode: 13 }, off)).toEqual({ type: 'enter' });
+    expect(normalizeKey({ key: 'Escape', keyCode: 27 }, off)).toEqual({ type: 'back' });
+    expect(normalizeKey({ key: 'Backspace', keyCode: 8 }, off)).toEqual({ type: 'backspace' });
+    expect(normalizeKey({ key: 'PageUp', keyCode: 33 }, off)).toEqual({
+      type: 'channel',
+      delta: 1,
+      dedicated: false,
+    });
+    expect(normalizeKey({ key: '', keyCode: 34 }, off)).toEqual({
+      type: 'channel',
+      delta: -1,
+      dedicated: false,
+    });
+    expect(normalizeKey({ keyCode: 38 }, off)).toEqual({ type: 'arrow', dir: 'up' });
+    expect(normalizeKey({ key: 'MediaPlayPause', keyCode: 179 }, off)).toEqual({ type: 'playPause' });
+    expect(normalizeKey({ key: 'ChannelUp' }, off)).toEqual({ type: 'channel', delta: 1, dedicated: true });
+    expect(normalizeKey({ keyCode: 10009 }, off)).toEqual({ type: 'back' });
+    expect(normalizeKey({ keyCode: 457 }, off)).toEqual({ type: 'info' });
+    expect(normalizeKey({ keyCode: 403 }, off)).toEqual({ type: 'color', color: 'red' });
+    expect(normalizeKey({ key: 'Guide' }, off)).toEqual({ type: 'guide' });
+  });
+
+  it('follows the app-wide switch when no option is passed', () => {
+    expect(singleCharacterShortcuts()).toBe(true);
+    setSingleCharacterShortcuts(false);
+    expect(singleCharacterShortcuts()).toBe(false);
+    expect(normalizeKey({ key: 'm' })).toBeNull();
+    expect(normalizeKey({ key: '5' })).toBeNull();
+    expect(normalizeKey({ key: 'ArrowDown' })).toEqual({ type: 'arrow', dir: 'down' });
+    // An explicit option wins over the switch.
+    expect(normalizeKey({ key: 'm' }, { singleCharacter: true })).toEqual({ type: 'mute' });
+    setSingleCharacterShortcuts(true);
+    expect(normalizeKey({ key: 'm' })).toEqual({ type: 'mute' });
+  });
+
+  it('is on by default, and always on in TV mode (remote number keys arrive as plain digits)', () => {
+    expect(singleCharacterShortcutsWanted({ singleKeyShortcuts: true, tvMode: false })).toBe(true);
+    expect(singleCharacterShortcutsWanted({ singleKeyShortcuts: false, tvMode: false })).toBe(false);
+    expect(singleCharacterShortcutsWanted({ singleKeyShortcuts: false, tvMode: true })).toBe(true);
+  });
+});
+
+describe('normalizeKey — Play and Pause keys', () => {
+  it('tells a Play-only or Pause-only key from the Play/Pause toggle', () => {
+    expect(normalizeKey({ key: 'MediaPause', keyCode: 19 })).toEqual({ type: 'playPause', only: 'pause' });
+    expect(normalizeKey({ key: 'Pause', keyCode: 19 })).toEqual({ type: 'playPause', only: 'pause' });
+    expect(normalizeKey({ keyCode: 19 })).toEqual({ type: 'playPause', only: 'pause' });
+    expect(normalizeKey({ key: 'XF86AudioPause' })).toEqual({ type: 'playPause', only: 'pause' });
+    expect(normalizeKey({ key: 'MediaPlay', keyCode: 415 })).toEqual({ type: 'playPause', only: 'play' });
+    expect(normalizeKey({ keyCode: 415 })).toEqual({ type: 'playPause', only: 'play' });
+    expect(normalizeKey({ key: 'MediaPlayPause' })).toEqual({ type: 'playPause' });
+    expect(normalizeKey({ keyCode: 10252 })).toEqual({ type: 'playPause' });
+  });
+
+  it('labels them for the key tester', () => {
+    expect(describeAction({ type: 'playPause' })).toBe('playPause');
+    expect(describeAction({ type: 'playPause', only: 'pause' })).toBe('playPause:pause');
   });
 });

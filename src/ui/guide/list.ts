@@ -74,12 +74,10 @@ export class ListView {
     const input = this.input;
     if (!input) return;
     input.now = now;
-    for (const card of this.cards.values()) {
+    for (const card of [...this.cards.values()]) {
       if (now >= card.boundary) {
-        keepFocus(card.el, () => {
-          const next = this.card(card.channel);
-          card.el.replaceWith(next);
-        });
+        // The list survives the swap (the old card does not): the focused control's twin in the new card gets the focus.
+        keepFocus(this.el, () => card.el.replaceWith(this.card(card.channel)));
         continue;
       }
       if (card.airing && card.fill) card.fill.style.setProperty('--progress', M.progressOf(card.airing, now).toFixed(4));
@@ -294,9 +292,14 @@ export class ListView {
     );
   }
 
-  /** Attribution: the video comes from YouTube (title + creator, with a link at the current second). */
+  /**
+   * Attribution: the video comes from YouTube (title + creator, with a link at the current second). Kids mode: text
+   * only, no outbound link (the video's title is on the card already).
+   */
   private credit(slot: LiveSlot): HTMLElement | null {
     const creator = slot.airing.program.creator?.trim();
+    const by = h('span', { class: 'guide-card__by', text: creator ? t('guide.yt.videoBy', creator) : t('guide.yt.video') });
+    if (!M.guideOffers(this.ctx.store.get().kids).youtubeLinks) return h('p', { class: 'guide-card__credit' }, by);
     const link = h('a', {
       class: 'guide-card__yt',
       href: M.watchUrl(slot.episode.id) ?? 'https://www.youtube.com/',
@@ -313,12 +316,7 @@ export class ListView {
       if (url) link.href = url;
     });
     link.append(icon('external'));
-    return h(
-      'p',
-      { class: 'guide-card__credit' },
-      h('span', { class: 'guide-card__by', text: creator ? t('guide.yt.videoBy', creator) : t('guide.yt.video') }),
-      link,
-    );
+    return h('p', { class: 'guide-card__credit' }, by, link);
   }
 
   private fillDay(list: HTMLElement, channel: Channel, airings: Airing[]): void {

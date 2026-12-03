@@ -50,10 +50,13 @@ registerStrings({
     'tv.shortcuts.yellow': 'Canais recentes',
     'tv.shortcuts.blue': 'Modo infantil',
     'tv.shortcuts.backRemote': 'Fechar, sair da tela cheia ou voltar para a TV',
+    'tv.shortcuts.pause': 'Pausar o vídeo',
+    'tv.shortcuts.singleKeysOff':
+      'Os atalhos de uma tecla (letras, números e ?) estão desligados nas Configurações. Setas, PgUp/PgDn, Enter e Esc continuam valendo.',
     'tv.shortcuts.plainRemote':
       'Controle só com setas, OK e Voltar? Tudo funciona do mesmo jeito: as setas andam pela tela, OK escolhe e Voltar volta para a TV.',
     'tv.shortcuts.linear':
-      'A ChiquinhaTV é TV ao vivo: não dá para pausar ou voltar. Para ver um vídeo com todos os controles, use "Assistir no YouTube".',
+      'A ChiquinhaTV é TV ao vivo: você pode pausar quando quiser, e "Voltar ao vivo" retoma a programação no ponto em que ela está agora. Para ver um vídeo com todos os controles, use "Assistir no YouTube".',
 
     // Key labels
     'tv.key.up': 'seta para cima',
@@ -136,10 +139,13 @@ registerStrings({
     'tv.shortcuts.yellow': 'Recent channels',
     'tv.shortcuts.blue': 'Kids mode',
     'tv.shortcuts.backRemote': 'Close, leave full screen or go back to the TV',
+    'tv.shortcuts.pause': 'Pause the video',
+    'tv.shortcuts.singleKeysOff':
+      'Single-key shortcuts (letters, numbers and ?) are turned off in Settings. Arrows, PgUp/PgDn, Enter and Esc still work.',
     'tv.shortcuts.plainRemote':
       'Remote with only arrows, OK and Back? Everything still works: arrows move around the screen, OK picks, Back returns to the TV.',
     'tv.shortcuts.linear':
-      'ChiquinhaTV is live TV: there is no pause or rewind. To watch a video with all the controls, use "Watch on YouTube".',
+      'ChiquinhaTV is live TV: you can pause any time, and "Back to live" picks the schedule up where it is now. To watch a video with all the controls, use "Watch on YouTube".',
 
     'tv.key.up': 'up arrow',
     'tv.key.down': 'down arrow',

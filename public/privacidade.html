@@ -29,6 +29,8 @@
         --brand-soft: #ffe4e4;
         --mint-soft: #e3f8ee;
         --mint-strong: #23855a;
+        /* Links: the brand red a shade deeper, ≥ 4.5:1 on every background of this page (as the app's --accent). */
+        --link: #c72b3a;
         --focus: #0a84ff;
         font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
         -webkit-text-size-adjust: 100%;
@@ -44,6 +46,7 @@
           --brand-soft: #3a1418;
           --mint-soft: #10291e;
           --mint-strong: #6fd6a4;
+          --link: #ff5a66;
         }
       }
       * {
@@ -67,7 +70,7 @@
         -webkit-font-smoothing: antialiased;
       }
       a {
-        color: var(--brand);
+        color: var(--link);
         text-underline-offset: 2px;
       }
       a:focus-visible {
@@ -279,14 +282,29 @@
           <li>o canal atual, os últimos canais assistidos e os favoritos;</li>
           <li>os lembretes de programas e os canais que você criar;</li>
           <li>as configurações do modo infantil (hora de dormir, limite de tempo de tela e controle dos pais);</li>
-          <li>um pequeno ajuste do relógio, para todos verem a mesma programação na mesma hora.</li>
+          <li>um pequeno ajuste do relógio, para todos verem a mesma programação na mesma hora;</li>
+          <li>
+            uma cópia do app e da programação, para abrir rápido e continuar funcionando com a conexão instável. Os títulos
+            e as durações dos vídeos que vêm dos Serviços de API do YouTube (na programação e nos canais que você criar) são
+            renovados ou apagados em até 30 dias.
+          </li>
         </ul>
         <p>
           Esses dados não saem do aparelho e não são enviados para nós. Você pode apagá-los quando quiser em
-          <strong>Configurações › Apagar meus dados</strong>, ou limpando os dados do site no seu navegador.
+          <strong>Configurações › Apagar meus dados</strong> (isso vale também para as outras janelas do app abertas no
+          mesmo aparelho), ou limpando os dados do site no seu navegador.
         </p>
 
-        <h2>O player do YouTube</h2>
+        <h2>O YouTube e os Serviços de API do YouTube</h2>
+        <p>
+          A ChiquinhaTV usa os <strong>Serviços de API do YouTube</strong>: a YouTube IFrame Player API, que toca os vídeos,
+          e a YouTube Data API, que a atualização semanal da programação e o nosso serviço auxiliar usam para buscar o título
+          e a duração de vídeos públicos. Ao usar a ChiquinhaTV, você concorda com os
+          <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">Termos de Serviço do YouTube</a>,
+          e o tratamento de dados pelo Google segue a
+          <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Política de Privacidade do Google</a>.
+          A ChiquinhaTV não pede acesso à sua conta do YouTube ou do Google.
+        </p>
         <p>
           Os vídeos tocam no player oficial do YouTube, carregado do domínio <strong>youtube-nocookie.com</strong> (modo de
           privacidade aprimorada), e as miniaturas da programação vêm de <strong>i.ytimg.com</strong>. Quando o player carrega
@@ -386,14 +404,29 @@
           <li>the current channel, recently watched channels and favorites;</li>
           <li>program reminders and the channels you create;</li>
           <li>kids mode settings (bedtime, screen-time limit and parental controls);</li>
-          <li>a small clock correction, so everyone sees the same program at the same time.</li>
+          <li>a small clock correction, so everyone sees the same program at the same time;</li>
+          <li>
+            a copy of the app and of the schedule, so it opens fast and keeps working on a flaky connection. Video titles and
+            durations that come from YouTube API Services (in the schedule and in the channels you create) are refreshed or
+            deleted within 30 days.
+          </li>
         </ul>
         <p>
           This data never leaves the device and is never sent to us. You can erase it at any time in
-          <strong>Settings › Erase my data</strong>, or by clearing the site's data in your browser.
+          <strong>Settings › Erase my data</strong> (this also covers the app's other open windows on the same device),
+          or by clearing the site's data in your browser.
         </p>
 
-        <h2>The YouTube player</h2>
+        <h2>YouTube and YouTube API Services</h2>
+        <p>
+          ChiquinhaTV uses <strong>YouTube API Services</strong>: the YouTube IFrame Player API, which plays the videos, and
+          the YouTube Data API, which the weekly schedule update and our helper service use to fetch the title and length of
+          public videos. By using ChiquinhaTV you agree to be bound by the
+          <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">YouTube Terms of Service</a>,
+          and Google's processing of data follows the
+          <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a>.
+          ChiquinhaTV never asks for access to your YouTube or Google account.
+        </p>
         <p>
           Videos play in the official YouTube player, loaded from <strong>youtube-nocookie.com</strong> (privacy-enhanced
           mode), and the guide thumbnails come from <strong>i.ytimg.com</strong>. When the player loads and while you watch,

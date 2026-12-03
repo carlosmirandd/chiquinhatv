@@ -1,13 +1,14 @@
 /**
  * "Keyboard & remote shortcuts" sheet (bus `ui:open {sheet: 'shortcuts'}` or the `?` key).
  * Grouped tables (Watch, Channels, Guide, Remote control); in TV mode the remote group comes first.
+ * When single-character shortcuts are turned off in the settings, a note says so above the tables.
  */
 import './strings';
 import { onLangChange, t } from '../../i18n';
 import { h, replace } from '../dom';
 import { icon, type IconName } from '../icons';
 import { openSheet, type SheetHandle } from '../overlay';
-import type { ColorKey } from './keys';
+import { singleCharacterShortcuts, type ColorKey } from './keys';
 
 /** One key cap: what is printed on it, plus a spoken name when the glyph alone is not clear. */
 interface KeyCap {
@@ -85,6 +86,8 @@ function groups(): Group[] {
         { keys: [[cap('CH +'), cap('CH −')]], action: t('tv.shortcuts.chZap') },
         { keys: [[cap('0–9')]], action: t('tv.shortcuts.goTo') },
         { keys: [[cap('PRE-CH')]], action: t('tv.shortcuts.last') },
+        { keys: [[cap('PAUSE')]], action: t('tv.shortcuts.pause') },
+        { keys: [[cap('PLAY')]], action: t('tv.shortcuts.live') },
         { keys: [[cap('INFO')]], action: t('tv.shortcuts.info') },
         { keys: [[cap('GUIDE')]], action: t('tv.shortcuts.green') },
         { keys: [[colorCap('red')]], action: t('tv.shortcuts.red') },
@@ -174,6 +177,14 @@ function renderBody(root: HTMLElement, tvFirst: boolean): void {
   replace(
     root,
     h('p', { class: 'tv-shortcuts__intro', text: t('tv.shortcuts.intro') }),
+    singleCharacterShortcuts()
+      ? null
+      : h(
+          'p',
+          { class: 'tv-shortcuts__note' },
+          icon('info'),
+          h('span', { text: t('tv.shortcuts.singleKeysOff') }),
+        ),
     h('div', { class: 'tv-shortcuts__groups' }, list.map(renderGroup)),
     h('p', { class: 'tv-shortcuts__linear' }, icon('radio'), h('span', { text: t('tv.shortcuts.linear') })),
   );

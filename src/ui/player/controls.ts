@@ -16,13 +16,14 @@ import {
   showGuide,
   toggleFavorite,
   toggleMute,
+  togglePause,
   tunedChannel,
   unmute,
 } from './actions';
 import type { FullscreenController } from './fullscreen';
 import { minutesUntil } from './links';
 import { openReportSheet } from './report';
-import { offersGoLive, offersUnmute, soundIsOff } from './state';
+import { offersGoLive, offersUnmute, pauseIntent, soundIsOff, type PauseIntent } from './state';
 import type { StatusSource } from './status';
 import { iconButton, i18nText, labeledButton, setHidden } from './widgets';
 import './strings';
@@ -48,25 +49,52 @@ function adultOnly<E extends HTMLElement>(el: E): E {
   return el;
 }
 
+/** A control that is rendered (not hidden by an attribute, a layout class or a kids-mode rule). */
+const isShown = (el: HTMLElement | null | undefined): el is HTMLElement =>
+  !!el?.isConnected && el.offsetParent !== null;
+
 /**
- * Show/hide a contextual button. If it had the focus, hand it to the nearest visible control so keyboard and
- * remote users are not dropped on <body> (e.g. after pressing "Ativar som", which then disappears).
+ * Show/hide a contextual button. If it had the focus, hand it on so keyboard and remote users are not dropped on
+ * <body> (e.g. after pressing "Ativar som", which then disappears): to `partner` when it is shown (the control that
+ * takes this one's place, e.g. Pause ↔ "Voltar ao vivo"), else to the first visible control of `scope`. The hand-off
+ * waits for a microtask, so every control has reacted to the same status change before one is picked.
  */
-function toggleKeepingFocus(el: HTMLElement, hidden: boolean, scope: HTMLElement): void {
+function toggleKeepingFocus(
+  el: HTMLElement,
+  hidden: boolean,
+  scope: HTMLElement,
+  partner?: () => HTMLElement | null,
+): void {
   if (el.hidden === hidden) return;
   const hadFocus = hidden && el.contains(document.activeElement);
   setHidden(el, hidden);
   if (!hadFocus) return;
-  const next = [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].find(
-    (c) => c !== el && c.offsetParent !== null,
-  );
-  next?.focus({ preventScroll: true });
+  queueMicrotask(() => {
+    if (
+      document.activeElement &&
+      document.activeElement !== document.body &&
+      !el.contains(document.activeElement)
+    )
+      return; // someone else already placed the focus
+    const preferred = partner?.();
+    const next = isShown(preferred)
+      ? preferred
+      : [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].find((c) => c !== el && isShown(c));
+    next?.focus({ preventScroll: true });
+  });
 }
 
 // ---------------------------------------------------------------------------------------------- contextual
 
-/** "Voltar ao vivo": only while the viewer paused inside the player. */
-export function goLiveButton(d: PanelDeps, variant: 'strip' | 'callout'): HTMLButtonElement {
+/**
+ * "Voltar ao vivo": only while the viewer paused. `partner`: the control that takes its place when it goes away
+ * (the Pause button), so the focus follows.
+ */
+export function goLiveButton(
+  d: PanelDeps,
+  variant: 'strip' | 'callout',
+  partner?: () => HTMLElement | null,
+): HTMLButtonElement {
   const btn = labeledButton({
     className: `btn btn--primary now-panel__golive${variant === 'strip' ? ' btn--sm' : ''}`,
     iconName: 'radio',
@@ -74,7 +102,44 @@ export function goLiveButton(d: PanelDeps, variant: 'strip' | 'callout'): HTMLBu
     shortKey: variant === 'strip' ? 'player.goLive.short' : undefined,
     onClick: () => goLive(d.ctx),
   });
-  const update = () => toggleKeepingFocus(btn, !offersGoLive(d.status.get()), d.panel);
+  const update = () => toggleKeepingFocus(btn, !offersGoLive(d.status.get()), d.panel, partner);
+  btn.hidden = true;
+  d.status.subscribe(update);
+  update();
+  return btn;
+}
+
+/**
+ * Pause / Continue, outside the player: the viewer can always pause, and continuing rejoins the schedule live.
+ * Never adult-only (kids can pause too).
+ * - 'media': in the panel's media row, one button that swaps between Pause and "Continuar ao vivo";
+ * - 'compact': in the fullscreen bar (and strips with room), Pause only: after a pause the strip's "Voltar ao vivo"
+ *   button takes its place, and `partner` (that button) receives the focus.
+ */
+export function pauseButton(
+  d: PanelDeps,
+  variant: 'media' | 'compact',
+  partner?: () => HTMLElement | null,
+): HTMLButtonElement {
+  const btn = iconButton(
+    'pause',
+    'player.pause',
+    () => togglePause(d.ctx),
+    `icon-btn now-panel__icon now-panel__pause${variant === 'compact' ? ' now-panel__pause--compact' : ''}`,
+  );
+  let shown: PauseIntent = 'pause';
+  const update = () => {
+    const intent = pauseIntent(d.status.get(), d.status.hasPlayer());
+    toggleKeepingFocus(btn, variant === 'media' ? intent === null : intent !== 'pause', d.panel, partner);
+    if (!intent || intent === shown) return;
+    shown = intent;
+    const key = intent === 'pause' ? 'player.pause' : 'player.resume';
+    setIcon(btn, intent === 'pause' ? 'pause' : 'play');
+    for (const attr of ['aria-label', 'title']) {
+      setAttr(btn, attr, t(key));
+      setAttr(btn, `data-i18n-${attr}`, key);
+    }
+  };
   btn.hidden = true;
   d.status.subscribe(update);
   update();

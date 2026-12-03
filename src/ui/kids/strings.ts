@@ -55,10 +55,11 @@ registerStrings({
     'kids.gate.keypad': 'Teclado numérico',
     'kids.gate.delete': 'Apagar',
     'kids.gate.ok': 'OK',
-    'kids.gate.okAria': 'Confirmar resposta',
+    'kids.gate.okAria': 'OK, confirmar resposta',
     'kids.gate.wrong': (left: number) =>
       `Não é isso. Tente esta nova conta — ${plural(left, 'resta 1 tentativa', `restam ${left} tentativas`)}.`,
-    'kids.gate.locked': (s: number) => `Muitas tentativas. Tente de novo em ${s} s.`,
+    'kids.gate.locked': (s: number) =>
+      `Muitas tentativas. Tente de novo em ${s < 60 ? `${s} s` : `${Math.ceil(s / 60)} min`}.`,
     'kids.gate.unlocked': 'Pronto, pode tentar de novo.',
 
     // Parent menu
@@ -114,6 +115,8 @@ registerStrings({
     'kids.settings.guidance': 'Sobre as recomendações',
     'kids.settings.guidanceText':
       'A Sociedade Brasileira de Pediatria (manual “Menos Telas, Mais Saúde”) orienta evitar telas antes dos 2 anos, limitar a até 1 hora por dia dos 2 aos 5 anos e a 1–2 horas dos 6 aos 10 anos, sempre com supervisão, e desligar as telas 1 a 2 horas antes de dormir. Estes ajustes ajudam a seguir essas orientações, mas não substituem a conversa com o pediatra.',
+    'kids.settings.zoneChanged': (saved: string, device: string) =>
+      `Os horários e o tempo de TV seguem o fuso ${saved}, mas este aparelho está em ${device}. Ao salvar, eles passam a seguir o fuso deste aparelho.`,
     'kids.settings.privacy': 'Estas configurações ficam salvas só neste aparelho.',
     'kids.settings.saved': 'Configurações infantis salvas.',
 
@@ -170,9 +173,9 @@ registerStrings({
     'kids.gate.keypad': 'Number pad',
     'kids.gate.delete': 'Delete',
     'kids.gate.ok': 'OK',
-    'kids.gate.okAria': 'Confirm answer',
+    'kids.gate.okAria': 'OK, confirm answer',
     'kids.gate.wrong': (left: number) => `Not quite. Try this new one — ${plural(left, '1 attempt left', `${left} attempts left`)}.`,
-    'kids.gate.locked': (s: number) => `Too many attempts. Try again in ${s} s.`,
+    'kids.gate.locked': (s: number) => `Too many attempts. Try again in ${s < 60 ? `${s} s` : `${Math.ceil(s / 60)} min`}.`,
     'kids.gate.unlocked': 'All set, you can try again.',
 
     'kids.menu.title': "Parents' area",
@@ -225,6 +228,8 @@ registerStrings({
     'kids.settings.guidance': 'About the guidance',
     'kids.settings.guidanceText':
       'The Brazilian Society of Pediatrics (SBP, “Menos Telas, Mais Saúde”) advises avoiding screens before age 2, up to 1 hour a day from 2 to 5 and 1–2 hours from 6 to 10, always with supervision, and switching screens off 1 to 2 hours before sleep. These settings help you follow that guidance; they do not replace your pediatrician’s advice.',
+    'kids.settings.zoneChanged': (saved: string, device: string) =>
+      `Bedtime and TV time follow ${saved}, but this device is set to ${device}. Saving makes them follow this device's time zone.`,
     'kids.settings.privacy': 'These settings are saved on this device only.',
     'kids.settings.saved': 'Kids settings saved.',
 

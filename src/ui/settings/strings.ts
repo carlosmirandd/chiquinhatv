@@ -23,6 +23,9 @@ registerStrings({
     'settings.kidsHint': 'Hora de dormir, limite de tempo de tela e controle dos pais.',
     'settings.shortcuts': 'Atalhos de teclado',
     'settings.shortcutsHint': 'Teclado e controle remoto.',
+    'settings.singleKeys': 'Atalhos de uma tecla',
+    'settings.singleKeysHint':
+      'Letras e números (M, F, 0–9…) agem sozinhos. Desligue se usa ditado por voz; as setas continuam valendo. No modo TV ficam sempre ligados.',
     'settings.install': 'Instalar app',
     'settings.installHint': 'Abre em janela própria, direto da tela inicial.',
     'settings.installIos': 'Adicionar à Tela de Início',
@@ -51,7 +54,7 @@ registerStrings({
     'about.noAlgorithm': 'Sem algoritmo',
     'about.noTracking': 'Sem rastreamento',
     'about.liveOnly':
-      'Como na TV, não dá para pausar a programação nem voltar. Quer todos os controles? “Assistir no YouTube” abre o vídeo no segundo em que ele está passando.',
+      'Como na TV, a programação segue no relógio. Você pode pausar quando quiser, e “Voltar ao vivo” retoma o que está passando agora. Quer todos os controles? “Assistir no YouTube” abre o vídeo no segundo em que ele está passando.',
     'about.howTitle': 'Como funciona',
     'about.step1Title': 'A grade',
     'about.step1': 'Cada canal tem uma programação semanal, montada por gente, não por algoritmo.',
@@ -80,6 +83,11 @@ registerStrings({
     'privacy.full': 'Ler a política completa',
     'privacy.ytTerms': 'Termos de Serviço do YouTube',
     'privacy.googlePrivacy': 'Política de Privacidade do Google',
+    'privacy.ownPolicy': 'Política de Privacidade da ChiquinhaTV',
+    'privacy.kidsDocs': 'Os documentos completos ficam com os adultos:',
+    'privacy.openForAdults': 'Abrir os links (adultos)',
+    'privacy.adultTitle': 'Links para adultos',
+    'privacy.adultLead': 'Cada documento abre em uma nova aba.',
 
     // Footer
     'footer.nav': 'Links do rodapé',
@@ -110,6 +118,9 @@ registerStrings({
     'settings.kidsHint': 'Bedtime, screen-time limit and parental controls.',
     'settings.shortcuts': 'Keyboard shortcuts',
     'settings.shortcutsHint': 'Keyboard and remote control.',
+    'settings.singleKeys': 'Single-key shortcuts',
+    'settings.singleKeysHint':
+      'Letters and numbers (M, F, 0–9…) act on their own. Turn off if you use voice dictation; the arrow keys keep working. Always on in TV mode.',
     'settings.install': 'Install app',
     'settings.installHint': 'Opens in its own window, right from your home screen.',
     'settings.installIos': 'Add to Home Screen',
@@ -138,7 +149,7 @@ registerStrings({
     'about.noAlgorithm': 'No algorithm',
     'about.noTracking': 'No tracking',
     'about.liveOnly':
-      'Like TV, you cannot pause or rewind the schedule. Want every control? “Watch on YouTube” opens the video at the very second it is airing.',
+      'Like TV, the schedule runs on the clock. You can pause whenever you want, and “Back to live” picks up what is on now. Want every control? “Watch on YouTube” opens the video at the very second it is airing.',
     'about.howTitle': 'How it works',
     'about.step1Title': 'The schedule',
     'about.step1': 'Each channel has a weekly line-up, put together by people, not by an algorithm.',
@@ -166,6 +177,11 @@ registerStrings({
     'privacy.full': 'Read the full policy',
     'privacy.ytTerms': 'YouTube Terms of Service',
     'privacy.googlePrivacy': 'Google Privacy Policy',
+    'privacy.ownPolicy': 'ChiquinhaTV Privacy Policy',
+    'privacy.kidsDocs': 'The full documents are kept for grown-ups:',
+    'privacy.openForAdults': 'Open the links (grown-ups)',
+    'privacy.adultTitle': 'Links for grown-ups',
+    'privacy.adultLead': 'Each document opens in a new tab.',
 
     // Footer
     'footer.nav': 'Footer links',

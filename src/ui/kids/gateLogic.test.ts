@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   COOLDOWN_MS,
   MAX_ATTEMPTS,
+  MAX_COOLDOWN_MS,
   UNLOCKED,
   attemptsLeft,
+  cooldownFor,
   cleanInput,
   cooldownSeconds,
   createProblem,
@@ -11,8 +13,10 @@ import {
   isLocked,
   sanitizeLock,
   settleLock,
+  strictestLock,
   submitAnswer,
   typeDigit,
+  type GateLock,
   type GateProblem,
 } from './gateLogic';
 
@@ -96,7 +100,7 @@ describe('attempts and cooldown', () => {
   const t0 = 1_000_000;
 
   it('accepts the right answer and resets the attempts', () => {
-    const r = submitAnswer({ attempts: 2, lockedUntil: 0 }, P, '59', t0);
+    const r = submitAnswer({ attempts: 2, lockedUntil: 0, strikes: 2 }, P, '59', t0);
     expect(r.outcome).toBe('correct');
     expect(r.lock).toEqual(UNLOCKED);
   });
@@ -121,30 +125,112 @@ describe('attempts and cooldown', () => {
     expect(cooldownSeconds(lock, t0 + 3000)).toBe(29);
     expect(submitAnswer(lock, P, '59', t0 + 3000).outcome).toBe('locked');
 
-    // After the cooldown the gate opens again with fresh attempts.
+    // After the cooldown the gate opens again with fresh attempts (the lockout is remembered until a right answer).
     const later = t0 + 2000 + COOLDOWN_MS;
     expect(isLocked(lock, later)).toBe(false);
     expect(cooldownSeconds(lock, later)).toBe(0);
-    expect(settleLock(lock, later)).toEqual(UNLOCKED);
+    expect(settleLock(lock, later)).toEqual({ ...UNLOCKED, strikes: 1 });
     expect(submitAnswer(lock, P, '59', later).outcome).toBe('correct');
   });
 
   it('rounds the countdown up so it never shows 0 while locked', () => {
-    const lock = { attempts: MAX_ATTEMPTS, lockedUntil: t0 + 200 };
+    const lock = { attempts: MAX_ATTEMPTS, lockedUntil: t0 + 200, strikes: 1 };
     expect(cooldownSeconds(lock, t0)).toBe(1);
   });
 
   it('caps a cooldown pushed into the future by a clock change', () => {
-    const lock = { attempts: MAX_ATTEMPTS, lockedUntil: t0 + 10 * 60_000 };
+    const lock = { attempts: MAX_ATTEMPTS, lockedUntil: t0 + 10 * 60_000, strikes: 1 };
     const s = settleLock(lock, t0);
     expect(s.lockedUntil).toBe(t0 + COOLDOWN_MS);
+    // The cap follows the escalated cooldown of that lock.
+    const third = { attempts: MAX_ATTEMPTS, lockedUntil: t0 + 60 * 60_000, strikes: 3 };
+    expect(settleLock(third, t0).lockedUntil).toBe(t0 + cooldownFor(3));
   });
 
   it('sanitizes stored data', () => {
     expect(sanitizeLock(null)).toEqual(UNLOCKED);
     expect(sanitizeLock('x')).toEqual(UNLOCKED);
-    expect(sanitizeLock({ attempts: 99, lockedUntil: 5 })).toEqual({ attempts: MAX_ATTEMPTS, lockedUntil: 5 });
+    expect(sanitizeLock({ attempts: 99, lockedUntil: 5 })).toEqual({ attempts: MAX_ATTEMPTS, lockedUntil: 5, strikes: 0 });
     expect(sanitizeLock({ attempts: -1, lockedUntil: Number.NaN })).toEqual(UNLOCKED);
-    expect(sanitizeLock({ attempts: 1.7, lockedUntil: 0 })).toEqual({ attempts: 1, lockedUntil: 0 });
+    expect(sanitizeLock({ attempts: 1.7, lockedUntil: 0 })).toEqual({ attempts: 1, lockedUntil: 0, strikes: 0 });
+    expect(sanitizeLock({ attempts: 0, lockedUntil: 0, strikes: 2.6 })).toEqual({ attempts: 0, lockedUntil: 0, strikes: 2 });
+    expect(sanitizeLock({ attempts: 0, lockedUntil: 0, strikes: 1e9 }).strikes).toBeLessThanOrEqual(20);
+    expect(sanitizeLock({ attempts: 0, lockedUntil: 0, strikes: -3 }).strikes).toBe(0);
+  });
+});
+
+describe('escalating lockout (a constant guess must not get through in minutes)', () => {
+  const t0 = 5_000_000;
+
+  /** Three wrong answers from `lock` at `now`: the lock that results. */
+  function lockOut(lock: GateLock, now: number): GateLock {
+    let current = lock;
+    for (let i = 0; i < MAX_ATTEMPTS; i++) current = submitAnswer(current, P, '1', now + i).lock;
+    return current;
+  }
+
+  it('doubles the cooldown with every lockout, up to the maximum', () => {
+    expect(cooldownFor(1)).toBe(COOLDOWN_MS);
+    expect(cooldownFor(2)).toBe(2 * COOLDOWN_MS);
+    expect(cooldownFor(3)).toBe(4 * COOLDOWN_MS);
+    expect(cooldownFor(99)).toBe(MAX_COOLDOWN_MS);
+    for (let s = 1; s < 30; s++) expect(cooldownFor(s + 1)).toBeGreaterThanOrEqual(cooldownFor(s));
+
+    let lock: GateLock = { ...UNLOCKED };
+    let now = t0;
+    const waits: number[] = [];
+    for (let round = 0; round < 8; round++) {
+      lock = lockOut(lock, now);
+      expect(lock.lockedUntil).toBeGreaterThan(now);
+      waits.push(lock.lockedUntil - (now + MAX_ATTEMPTS - 1));
+      now = lock.lockedUntil;
+      // The cooldown ends: fresh attempts, but the strikes stay.
+      lock = settleLock(lock, now);
+      expect(lock.attempts).toBe(0);
+      expect(lock.lockedUntil).toBe(0);
+      expect(lock.strikes).toBe(round + 1);
+    }
+    expect(waits.slice(0, 4)).toEqual([COOLDOWN_MS, 2 * COOLDOWN_MS, 4 * COOLDOWN_MS, 8 * COOLDOWN_MS]);
+    expect(Math.max(...waits)).toBe(MAX_COOLDOWN_MS);
+  });
+
+  it('keeps the guessing rate low: two dozen guesses in the first hour (it was over 300)', () => {
+    let lock: GateLock = { ...UNLOCKED };
+    let now = t0;
+    let guesses = 0;
+    while (now < t0 + 3_600_000) {
+      const r = submitAnswer(lock, P, '1', now);
+      expect(r.outcome).not.toBe('correct');
+      guesses++;
+      lock = r.lock;
+      // Guess again one second later, or as soon as the lockout ends.
+      now = Math.max(now + 1000, lock.lockedUntil);
+      lock = settleLock(lock, now);
+    }
+    expect(guesses).toBeLessThanOrEqual(24);
+  });
+
+  it('only a right answer clears the strikes', () => {
+    let lock = lockOut({ ...UNLOCKED }, t0);
+    lock = settleLock(lock, lock.lockedUntil);
+    lock = lockOut(lock, t0 + 10 * 60_000);
+    expect(lock.strikes).toBe(2);
+    const later = lock.lockedUntil;
+    const r = submitAnswer(settleLock(lock, later), P, '59', later);
+    expect(r.outcome).toBe('correct');
+    expect(r.lock).toEqual(UNLOCKED);
+    // A grown-up who answers right is never slowed down by the child's earlier lockouts.
+    expect(lockOut(r.lock, later + 1000).lockedUntil - (later + 1000 + MAX_ATTEMPTS - 1)).toBe(COOLDOWN_MS);
+  });
+});
+
+describe('two windows', () => {
+  it('a gate open in another window cannot hand out fresh attempts or shorter lockouts', () => {
+    const here = { attempts: 1, lockedUntil: 0, strikes: 0 };
+    const there = { attempts: 2, lockedUntil: 9_000, strikes: 3 };
+    expect(strictestLock(here, there)).toEqual({ attempts: 2, lockedUntil: 9_000, strikes: 3 });
+    expect(strictestLock(there, here)).toEqual({ attempts: 2, lockedUntil: 9_000, strikes: 3 });
+    // Storage unavailable (reads back nothing): what this window knows still holds.
+    expect(strictestLock(there, sanitizeLock(null))).toEqual(there);
   });
 });

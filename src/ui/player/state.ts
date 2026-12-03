@@ -121,6 +121,32 @@ export function offersGoLive(status: PlayerStatus): boolean {
   return status === 'paused';
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Pause / Continue
+
+/** What the Pause/Continue control does now: pause the video on screen, or rejoin live after a pause. */
+export type PauseIntent = 'pause' | 'resume' | null;
+
+/**
+ * The viewer can always pause (YouTube rule, and the owner's): any visible video can be paused, and after a pause
+ * (or a refused autoplay) "Continuar" rejoins the schedule live. Null while one of our own screens replaces it.
+ */
+export function pauseIntent(status: PlayerStatus, hasPlayer: boolean): PauseIntent {
+  if (status === 'playing' || (status === 'tuning' && hasPlayer)) return 'pause';
+  if (status === 'paused' || status === 'blocked') return 'resume';
+  return null;
+}
+
+/** A media key: Pause-only, Play-only, or a Play/Pause toggle (keys.ts tells them apart). */
+export type MediaKeyKind = 'play' | 'pause' | 'toggle';
+
+/** Pause pauses, Play rejoins live after a pause, Play/Pause toggles; a key with nothing to do shows what's on. */
+export function mediaKeyResult(kind: MediaKeyKind, intent: PauseIntent): 'pause' | 'resume' | 'info' {
+  if (intent === 'pause' && kind !== 'play') return 'pause';
+  if (intent === 'resume' && kind !== 'pause') return 'resume';
+  return 'info';
+}
+
 /**
  * Statuses in which the player box may stick to the top on phones while the guide scrolls (video-like states).
  * Tall own screens (consent, off, errors) scroll normally.

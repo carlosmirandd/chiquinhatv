@@ -5,6 +5,9 @@
  * System notifications are strictly opt-in: only after the viewer presses the button in the program sheet
  * (the permission request happens inside that click). Only then, and only while the tab is in the
  * background, a slow timer delivers them (the app clock does not tick in hidden tabs).
+ *
+ * Kids mode: reminders of grown-up channels stay silent (no toast, no notification) and pending; they are not deleted.
+ * Fired keys are shared with the other windows of the app through storage, so one reminder alerts once.
  */
 import type { AppContext } from '../../app/context';
 import { appUrl } from '../../app/paths';
@@ -14,7 +17,7 @@ import type { Channel } from '../../types';
 import { toast } from '../overlay';
 import * as L from './labels';
 import { airingAtTime } from './model';
-import { dueReminders, parseReminder, pruneFired, pruneReminders, type Reminder } from './reminders';
+import { dueReminders, firedKeys, parseReminder, pruneFired, pruneReminders, reminderAlert, type Reminder } from './reminders';
 
 const NOTIFY_KEY = 'chiquinhatv:reminders:notify';
 /** System notification tag: `chiquinhatv-reminder:<channelId>|<start>` (public/sw.js relies on it). */
@@ -66,7 +69,7 @@ export class ReminderEngine {
     /** Tune a channel from the reminder ("Assistir"). */
     private readonly watch: (channelId: string) => void,
   ) {
-    this.fired = new Set(storage.read<string[]>(FIRED_KEY, []));
+    this.fired = new Set(firedKeys(storage.read<unknown>(FIRED_KEY, [])));
     window.setInterval(() => {
       if (document.hidden) this.check(ctx.now());
     }, HIDDEN_CHECK_MS);
@@ -89,21 +92,24 @@ export class ReminderEngine {
     const list = ctx.store.get().reminders;
     if (!list.length && !this.fired.size) return;
 
+    // Another window of the app (/ and /kids/ share this storage) may have fired some already: never alert twice.
+    const stored = firedKeys(storage.read<unknown>(FIRED_KEY, []));
+    for (const key of stored) this.fired.add(key);
+
     let firedChanged = false;
     for (const r of dueReminders(list, now, this.fired)) {
       const channel = ctx.grade.channel(r.channelId);
-      if (channel) {
-        if (document.hidden) {
-          // In the background only a system notification (if enabled) can reach the viewer; otherwise
-          // wait until the tab is visible again (still inside the grace period).
-          if (!systemNotificationsOn()) continue;
-          this.notify(channel, r, now);
-        } else {
-          this.toast(channel, r, now);
-        }
-      }
+      // Kids mode: a grown-up channel's reminder stays silent and pending (no toast, no notification).
+      const target = !channel ? 'missing' : ctx.canTune(channel) ? 'ok' : 'blocked';
+      const alert = reminderAlert(target, document.hidden, systemNotificationsOn());
+      if (alert === 'wait') continue;
+      // Claim it before alerting, so a window checking right after this one sees it as fired.
       this.fired.add(r.key);
+      storage.write(FIRED_KEY, [...this.fired]);
       firedChanged = true;
+      if (!channel) continue;
+      if (alert === 'notify') this.notify(channel, r, now);
+      else if (alert === 'toast') this.toast(channel, r, now);
     }
 
     // Over, fired-and-started, malformed, or of a channel that no longer exists (deleted user channel).
@@ -113,7 +119,7 @@ export class ReminderEngine {
     });
     if (kept.length !== list.length) ctx.store.set({ reminders: kept });
     const fired = pruneFired(this.fired, kept);
-    if (firedChanged || fired.length !== this.fired.size) {
+    if (firedChanged || fired.length !== this.fired.size || fired.length !== stored.length) {
       this.fired = new Set(fired);
       storage.write(FIRED_KEY, fired);
     }

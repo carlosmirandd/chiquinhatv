@@ -6,6 +6,9 @@
  * - Wide screens: inline navigation + tools. Narrow screens: logo, clock and a menu button that opens a sheet.
  * - Kids mode: only the logo, the clock and a small lock button that opens the parents' gate.
  * - Updates in place: the clock re-renders once per minute (driven by the app tick), labels follow the language.
+ * - Entering or leaving kids mode swaps the whole header. If that leaves keyboard focus nowhere (the control that
+ *   was used is gone or hidden), focus goes to the matching control of the new header: "Sair" after entering,
+ *   "Infantil" (or the menu button on narrow screens) after leaving.
  */
 import './header.css';
 import type { AppContext } from '../../app/context';
@@ -16,7 +19,7 @@ import type { AppEvents } from '../../state/events';
 import type { ThemePref } from '../../state/store';
 import { h, prefersReducedMotion, replace, setAttr, setText } from '../dom';
 import { icon, setIcon, type IconName } from '../icons';
-import { openSheet, type SheetHandle } from '../overlay';
+import { hasOpenSheet, openSheet, type SheetHandle } from '../overlay';
 import { i18nText, languageControl, rowIcon, themeControl } from '../settings/controls';
 import { currentSection, hasUserChannels, minuteKey, nextTheme, THEME_ICON, type HeaderSection } from './logic';
 
@@ -76,6 +79,19 @@ interface HeaderView {
   sync(): void;
   /** Update the clock; it only touches the DOM when the minute changes (or when forced). */
   clock(now: number, force?: boolean): void;
+  /** Where keyboard focus goes after this view replaced the other one, if focus was left nowhere. */
+  focusTarget(): HTMLElement | null;
+}
+
+/** Keyboard focus is nowhere useful: on the page itself, or on an element that was removed or hidden. */
+function focusLost(): boolean {
+  const a = document.activeElement;
+  return !a || a === document.body || !a.isConnected || (a instanceof HTMLElement && a.getClientRects().length === 0);
+}
+
+/** The first of the candidates that is rendered (CSS hides some controls on narrow screens or in kids mode). */
+function firstRendered(...candidates: (HTMLElement | null | undefined)[]): HTMLElement | null {
+  return candidates.find((el): el is HTMLElement => !!el && el.isConnected && el.getClientRects().length > 0) ?? null;
 }
 
 export function mountHeader(root: HTMLElement, ctx: AppContext): void {
@@ -92,7 +108,19 @@ export function mountHeader(root: HTMLElement, ctx: AppContext): void {
     view.clock(ctx.now(), true);
   };
 
-  store.select((s) => s.kids, render);
+  store.select(
+    (s) => s.kids,
+    () => {
+      render();
+      // After every listener of the change ran (the kids strip hides, html.kids applies): if the control that was
+      // used went away with the old header or got hidden, continue from the matching control of the new one.
+      const current = view;
+      queueMicrotask(() => {
+        if (view !== current || hasOpenSheet() || !focusLost()) return;
+        current?.focusTarget()?.focus({ preventScroll: true });
+      });
+    },
+  );
   store.select((s) => s.theme, () => view?.sync());
   onLangChange(() => {
     applyI18n(root);
@@ -181,6 +209,7 @@ function regularView(ctx: AppContext, state: HeaderState): HeaderView {
   return {
     el,
     clock: clock.update,
+    focusTarget: () => firstRendered(kids, menu, el.querySelector<HTMLElement>('.header__brand')),
     sync() {
       const s = store.get();
       lang.set(s.lang);
@@ -233,7 +262,7 @@ function kidsView(ctx: AppContext): HeaderView {
     clock.el,
     exit,
   );
-  return { el, clock: clock.update, sync() {} };
+  return { el, clock: clock.update, focusTarget: () => firstRendered(exit, el.querySelector<HTMLElement>('.header__brand')), sync() {} };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

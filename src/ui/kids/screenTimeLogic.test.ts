@@ -3,6 +3,7 @@ import {
   BONUS_MINUTES,
   addWatched,
   allowanceSeconds,
+  combineForDay,
   forDay,
   grantBonus,
   isOverLimit,
@@ -78,5 +79,14 @@ describe('screen time', () => {
     expect(sanitizeRecord({ day: 'yesterday', seconds: 5 })).toBeNull();
     expect(sanitizeRecord({ day: '2026-12-03', seconds: -4, bonusMin: 'x' })).toEqual({ day: '2026-12-03', seconds: 0, bonusMin: 0 });
     expect(sanitizeRecord({ day: '2026-12-03', seconds: 60, bonusMin: 15.5 })).toEqual({ day: '2026-12-03', seconds: 60, bonusMin: 15 });
+  });
+
+  it('combines copies of the counter for one day: the highest wins, other days are ignored', () => {
+    const stored = { day: '2026-12-03', seconds: 3600, bonusMin: 0 };
+    const mine = { day: '2026-12-03', seconds: 600, bonusMin: 15 };
+    expect(combineForDay('2026-12-03', stored, mine)).toEqual({ day: '2026-12-03', seconds: 3600, bonusMin: 15 });
+    // A record of another day (yesterday's, or one written while the clock was wrong) counts for nothing today.
+    expect(combineForDay('2026-12-03', { day: '2026-12-04', seconds: 9, bonusMin: 0 }, mine)).toEqual(mine);
+    expect(combineForDay('2026-12-03', null, undefined)).toEqual({ day: '2026-12-03', seconds: 0, bonusMin: 0 });
   });
 });

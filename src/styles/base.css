@@ -209,13 +209,14 @@ p {
   flex: none;
 }
 
+/* White text on the accent: --accent-fill keeps it ≥ 4.5:1 in every theme (plain --accent is for text and icons). */
 .btn--primary {
-  --btn-bg: var(--accent);
+  --btn-bg: var(--accent-fill);
   --btn-fg: var(--text-on-brand);
 }
 
 .btn--primary:hover {
-  background: color-mix(in srgb, var(--accent) 88%, #000 12%);
+  background: color-mix(in srgb, var(--accent-fill) 88%, #000 12%);
 }
 
 .btn--ghost {
@@ -380,9 +381,10 @@ p {
   white-space: nowrap;
 }
 
+/* The tint comes from --live; the text (and the dot, currentColor) from --live-ink, readable on that tint. */
 .badge--live {
   background: color-mix(in srgb, var(--live) 14%, transparent);
-  color: var(--live);
+  color: var(--live-ink);
 }
 
 .badge--live::before {
@@ -406,6 +408,13 @@ p {
   }
   50% {
     opacity: 0.35;
+  }
+}
+
+/* The LIVE dot blinks forever: keep it still for viewers who asked for less motion (every badge, every module). */
+@media (prefers-reduced-motion: reduce) {
+  .badge--live::before {
+    animation: none;
   }
 }
 

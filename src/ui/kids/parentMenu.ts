@@ -16,6 +16,7 @@ import { toast } from '../overlay';
 import { printAgenda } from '../print/agenda';
 import type { KidsApi } from './api';
 import type { GateFlow } from './gate';
+import { kidsNow } from './kidsClock';
 import { agendaChannelId, lockHelpUrl } from './parentMenuLogic';
 import { watchedMinutes } from './screenTimeLogic';
 import { showKidsSettings } from './settingsSheet';
@@ -47,7 +48,7 @@ function powerHint(api: KidsApi): string {
 export function buildParentMenu(api: KidsApi, flow: GateFlow): HTMLElement {
   const { ctx } = api;
   const { player, store } = ctx;
-  const now = ctx.now();
+  const now = kidsNow(ctx);
   const s = store.get();
   const rerender = () => showParentMenu(api, flow);
 
@@ -86,7 +87,7 @@ export function buildParentMenu(api: KidsApi, flow: GateFlow): HTMLElement {
       text: t('kids.menu.pause', s.bedtime.wakeAt),
       on: {
         click: () => {
-          const until = api.bedtime.pause(now);
+          const until = api.bedtime.pause();
           api.enforce();
           toast(t('kids.toast.bedtimePaused', formatClock(until, locale())), { icon: 'check' });
           rerender();

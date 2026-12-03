@@ -368,6 +368,23 @@ export class LivePlayer {
     } catch {}
   }
 
+  /**
+   * The viewer's Pause (remote/keyboard Pause key, the Pause button beside the player): pausing is never blocked.
+   * The status turns 'paused' when the iframe confirms it; goLive() ("Voltar ao vivo") rejoins the schedule live.
+   * Returns false when nothing of ours is playing or tuning in (TV off, a sheet over the player, no player yet).
+   */
+  pause(): boolean {
+    const p = this.player;
+    if (!p || !this.ready || !this.powered || this.holds.size || !this.loadedKey) return false;
+    if (this.status !== 'playing' && this.status !== 'tuning') return false;
+    try {
+      p.pauseVideo();
+    } catch {
+      return false;
+    }
+    return true;
+  }
+
   /** The TV goes dark (bedtime, sleep timer, screen-time limit). */
   powerOff(reason: PowerReason = 'manual'): void {
     if (!this.powered) {

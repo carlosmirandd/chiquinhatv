@@ -56,13 +56,19 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* brand */
+  /*
+   * brand. --brand is the logo red (wordmark, live dot, decorations). Text and filled controls use the slightly
+   * deeper shades below so they reach WCAG AA (4.5:1), checked for every look by contrast.test.ts.
+   */
   --brand: #e03141;
   --brand-2: #ff6b6b;
   --brand-soft: #ffe4e4;
   --mint: #a8e6c9;
   --mint-soft: #e3f8ee;
-  --mint-strong: #23855a;
+  /* Mint text and icons: ≥ 4.5:1 on --mint-soft and on every surface. */
+  --mint-strong: #1f744f;
+  /* Background of a hovered mint pill (the "Infantil" link). */
+  --mint-hover: color-mix(in srgb, var(--mint) 40%, var(--mint-soft));
   --hair: #5b3a29;
   --gradient-brand: linear-gradient(135deg, var(--brand-2), var(--brand));
 
@@ -77,10 +83,16 @@
   --border-strong: rgba(0, 0, 0, 0.16);
   --text: #1d1d1f;
   --text-2: #5f5f66;
-  --text-3: #8e8e95;
+  /* Informative text too (hints, footer attribution, guide times): ≥ 4.5:1, never for disabled-only styling. */
+  --text-3: #6e6e75;
   --text-on-brand: #ffffff;
-  --accent: var(--brand);
+  /* Accent as text, icons and lines (links, bells, the creator credit): the brand red, a shade deeper. */
+  --accent: #c72b3a;
+  /* Accent filled behind --text-on-brand (primary buttons, step numbers): white on it stays ≥ 4.5:1. */
+  --accent-fill: var(--accent);
   --live: #e03141;
+  /* "Ao vivo" text (badges, durations): ≥ 4.5:1 on the badge's own --live tint. --live stays for dots and lines. */
+  --live-ink: #bb2936;
   --success: #23855a;
   --warning: #b25e00;
   --danger: #d70015;
@@ -102,7 +114,13 @@
   --ui-scale: 1;
 }
 
+/* A chosen theme also sets the browser-drawn parts (scrollbars, pickers, form controls), whatever the system uses. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --bg: #000000;
   --bg-elevated: #161618;
   --surface: #161618;
@@ -113,12 +131,16 @@
   --border-strong: rgba(255, 255, 255, 0.18);
   --text: #f5f5f7;
   --text-2: #a8a8b0;
-  --text-3: #6e6e76;
+  --text-3: #88888f;
   --accent: #ff5a66;
+  /* White on #ff5a66 is only 3:1: filled controls use a deeper red in dark mode. */
+  --accent-fill: #d63a46;
   --brand-soft: #3a1418;
   --mint-soft: #10291e;
   --mint-strong: #6fd6a4;
+  --mint-hover: color-mix(in srgb, var(--mint-strong) 16%, var(--mint-soft));
   --live: #ff453a;
+  --live-ink: #ff554a;
   --now-line: #ff453a;
   --success: #32d74b;
   --warning: #ffb340;
@@ -142,12 +164,15 @@
     --border-strong: rgba(255, 255, 255, 0.18);
     --text: #f5f5f7;
     --text-2: #a8a8b0;
-    --text-3: #6e6e76;
+    --text-3: #88888f;
     --accent: #ff5a66;
+    --accent-fill: #d63a46;
     --brand-soft: #3a1418;
     --mint-soft: #10291e;
     --mint-strong: #6fd6a4;
+    --mint-hover: color-mix(in srgb, var(--mint-strong) 16%, var(--mint-soft));
     --live: #ff453a;
+    --live-ink: #ff554a;
     --now-line: #ff453a;
     --success: #32d74b;
     --warning: #ffb340;
@@ -163,9 +188,29 @@
 /* Kids mode: bigger targets, softer contrast, calmer accent. */
 :root.kids {
   --ui-scale: 1.12;
-  --accent: #23855a;
+  --accent: var(--mint-strong);
+  --accent-fill: var(--accent);
   --live: #23855a;
+  --live-ink: #1e704c;
   --now-line: #23855a;
+}
+
+/*
+ * Kids + dark: mint text on the dark surfaces (like the light kids palette), and a deeper green behind white text
+ * on the filled controls, which all paint --text-on-brand on --accent-fill.
+ */
+:root.kids[data-theme='dark'] {
+  --accent: var(--mint-strong);
+  --accent-fill: #23855a;
+  --live-ink: var(--mint-strong);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root.kids:not([data-theme='light']) {
+    --accent: var(--mint-strong);
+    --accent-fill: #23855a;
+    --live-ink: var(--mint-strong);
+  }
 }
 
 /* TV mode (10-foot UI): everything larger, strong focus. */

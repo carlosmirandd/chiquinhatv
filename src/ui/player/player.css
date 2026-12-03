@@ -26,20 +26,37 @@
   align-items: start;
 }
 
-/* Desktop: player ≈ 2/3, panel ≈ 1/3, same height (the panel scrolls inside if it needs more). */
+/*
+ * Desktop: player ≈ 2/3, panel ≈ 1/3. The panel is at least as tall as the player and grows when its content needs
+ * more (the page scrolls), so its controls are never clipped; the player keeps its 16:9 height at the top.
+ * The player column never gets narrower than 200 px of video plus the bezels (YouTube's minimum player size).
+ */
 @media (min-width: 1024px) {
   .stage.player-stage {
-    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    grid-template-columns: minmax(calc(200px + 2 * var(--player-bezel)), 2fr) minmax(320px, 1fr);
     gap: var(--sp-4);
-    align-items: stretch;
+    align-items: start;
+  }
+
+  .stage.player-stage > .now-panel {
+    align-self: stretch;
   }
 }
 
-/* TV mode always uses the side-by-side layout (the panel is in its full layout there). */
-html.tv .stage.player-stage {
-  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
-  gap: var(--sp-5);
-  align-items: stretch;
+/*
+ * TV mode: side by side from 900 px (TV browsers are 960 px wide or more); a narrower window with TV mode on stacks
+ * like a phone, so the video never drops below 200 px wide. The panel keeps its full layout in both cases.
+ */
+@media (min-width: 900px) {
+  html.tv .stage.player-stage {
+    grid-template-columns: minmax(calc(200px + 2 * var(--player-bezel)), 2fr) minmax(320px, 1fr);
+    gap: var(--sp-5);
+    align-items: start;
+  }
+
+  html.tv .stage.player-stage > .now-panel {
+    align-self: stretch;
+  }
 }
 
 /* Phones: the video goes edge to edge, like a TV app. */
@@ -109,6 +126,7 @@ html.tv .stage.player-stage {
   width: 100%;
   aspect-ratio: 16 / 9;
   /* YouTube requires a player viewport of at least 200 × 200 px. */
+  min-width: 200px;
   min-height: 200px;
   background: var(--player-bg);
   visibility: hidden;
@@ -332,7 +350,7 @@ html.tv .stage.player-stage {
   height: 1.8em;
   padding: 0 0.45em;
   border-radius: var(--r-xs);
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--text-on-brand);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -416,7 +434,7 @@ html.tv .stage.player-stage {
   width: clamp(72px, 14cqi, 112px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--text-on-brand);
   box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 22%, transparent);
   transition: transform var(--dur) var(--ease-spring);
@@ -742,29 +760,26 @@ html.tv .stage.player-stage {
   container: now-panel / inline-size;
 }
 
-/* Full layout beside the player: as tall as the screen, scrolling inside when it needs more room. */
+/*
+ * Full layout beside the player: at least as tall as the screen (the stage stretches it) and taller when a long
+ * title or an extra callout needs the room. Never a fixed height with an inner scroll: that clipped the controls
+ * (and, in TV mode, the focused one).
+ */
 @media (min-width: 1024px) {
   .now-panel.now-panel--full {
-    contain: size;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
     padding: var(--sp-5);
   }
 }
 
 html.tv .now-panel.now-panel--full {
-  contain: size;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
   padding: var(--sp-5);
 }
 
 /* Layout-specific parts. */
 .now-panel .now-panel__compact-only,
 .now-panel .now-panel__strip-only,
-.now-panel .now-panel__bar-only {
+.now-panel .now-panel__bar-only,
+.now-panel .now-panel__pause--compact {
   display: none;
 }
 
@@ -781,7 +796,8 @@ html.tv .now-panel.now-panel--full {
 }
 
 .now-panel--strip .now-panel__strip-only,
-.now-panel--bar .now-panel__bar-only {
+.now-panel--bar .now-panel__bar-only,
+.now-panel--bar .now-panel__pause--compact {
   display: inline-grid;
   place-items: center;
 }
@@ -875,7 +891,7 @@ html.tv .now-panel.now-panel--full {
   height: 3rem;
   padding: 0 var(--sp-2);
   border-radius: var(--r-sm);
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--text-on-brand);
   font-size: var(--fs-xl);
   font-weight: 800;
@@ -983,7 +999,7 @@ html.tv .now-panel.now-panel--full {
 }
 
 .now-panel__osd-label {
-  color: var(--live);
+  color: var(--live-ink);
   font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -1105,12 +1121,24 @@ html.tv .now-panel.now-panel--full {
   flex: 0 100 auto;
 }
 
+/* Kids mode: text-only attribution, the video's title on its own line above "Vídeo do YouTube · creator". */
 .now-panel__mini-text {
-  display: block;
-  padding: var(--sp-2) 0;
-  overflow: hidden;
+  display: grid;
+  padding: var(--sp-1) 0;
   font-weight: 600;
+}
+
+.now-panel__mini-kids-title,
+.now-panel__mini-kids-by {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.now-panel__mini-kids-title {
+  color: var(--text);
+  font-size: var(--fs-sm);
 }
 
 .now-panel__mini-bar {
@@ -1506,6 +1534,14 @@ a.now-panel__creator {
   }
 }
 
+/* Pause in the strip too when it has room (tablets); on phones it is in the expanded details and on the video. */
+@container now-panel (min-width: 520px) {
+  .now-panel--strip .now-panel__pause--compact {
+    display: inline-grid;
+    place-items: center;
+  }
+}
+
 @container now-panel (max-width: 359px) {
   .now-panel__tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1594,6 +1630,11 @@ html.player-fs-lock body {
   overflow: hidden;
   scrollbar-gutter: auto;
   overscroll-behavior: none;
+}
+
+/* The page under the pseudo-fullscreen stage is inert (fullscreen.ts); the skip link must not even paint over it. */
+html.player-fs-lock .skip-link {
+  display: none;
 }
 
 /* ======================================================================================= first-visit hint */
@@ -1744,6 +1785,20 @@ html.tv .now-panel__ch-btn {
   min-height: 56px;
 }
 
+/* TV type is too big for four tools in a row ("Compartilhar" would break mid-word): two by two, icon beside label. */
+html.tv .now-panel__tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+html.tv .now-panel__tool {
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-3);
+  text-align: start;
+}
+
 /* ======================================================================================= sheets */
 
 /* Sleep timer. */
@@ -1783,7 +1838,7 @@ html.tv .now-panel__ch-btn {
 
 .player-sleep__option[aria-pressed='true'] {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--text-on-brand);
 }
 
@@ -1907,12 +1962,7 @@ html.tv .now-panel__ch-btn {
   }
 }
 
-/* The shared LIVE dot pulses; keep it still for viewers who asked for less motion. */
-@media (prefers-reduced-motion: reduce) {
-  .now-panel .badge--live::before {
-    animation: none;
-  }
-}
+/* The LIVE dot stays still for viewers who asked for less motion: one rule for every badge, in base.css. */
 
 @keyframes player-fade-in {
   from {

@@ -3,11 +3,13 @@
  *
  * - One global key handler: every remote (Tizen, webOS, Android TV / Fire TV, HbbTV) and the PC keyboard are
  *   normalized by keys.ts, then dispatched here (mute, captions, full screen, info, guide, CH±, number entry,
- *   last channel, colour keys, help…). Shortcuts never fire while the viewer types in a field.
+ *   last channel, colour keys, help, Pause/Play…). Shortcuts never fire while the viewer types in a field.
+ * - Pausing is never blocked: Pause (and Space / OK on the player) pauses, Play rejoins the schedule live.
  *   It listens last (bubble phase, on window) and skips keys another widget already handled (defaultPrevented)
  *   or owns: the guide grid and its day tabs, the parental keypad, form fields (see `ownsNavigation`).
  * - TV mode (html.tv, 10-foot UI): detected once from the user agent (or `?tv=1`), strong focus ring, spatial
- *   navigation with the arrows, Back never leaves the app, focus recovered when the YouTube iframe steals it.
+ *   navigation with the arrows, Back never leaves the app, focus recovered when the YouTube iframe steals it, and a
+ *   focused control of the player area is always scrolled fully into view.
  * - Screen Wake Lock while a program is playing.
  * - Sheets: keyboard/remote shortcuts and recent channels; `?debug=keys` opens a key tester.
  *
@@ -23,7 +25,9 @@ import type { PlayerStatus } from '../../state/events';
 import { storage } from '../../state/store';
 import { isTypingTarget } from '../dom';
 import { closeTopSheet, hasOpenSheet, toast } from '../overlay';
+import { goLive } from '../player/actions';
 import { isPlayerFullscreen, toggleFullscreen } from '../player/panel';
+import { mediaKeyResult, pauseIntent } from '../player/state';
 import { createBackGuard } from './backGuard';
 import { decideTvMode } from './detect';
 import {
@@ -356,11 +360,31 @@ export function mountTv(ctx: AppContext): void {
   const openShortcuts = () => openShortcutsSheet({ tvMode: tvMode() });
   const openRecent = () => openRecentSheet(ctx);
 
-  /** Play / Pause on a linear TV: "back to live" when stopped by the viewer, otherwise show what's on. */
-  const playPause = () => {
-    const status = ctx.player.playerStatus;
-    if (status === 'paused' || status === 'blocked') ctx.player.goLive();
+  /** What Pause/Continue would do now (null while one of our own screens replaces the video). */
+  const currentPauseIntent = () => pauseIntent(ctx.player.playerStatus, ctx.player.iframe !== null);
+
+  /**
+   * Media keys: Pause pauses (never blocked), Play rejoins the schedule live after a pause ("Voltar ao vivo"),
+   * Play/Pause toggles. A key with nothing to do shows what's on.
+   */
+  const playPause = (only: 'play' | 'pause' | undefined) => {
+    const result = mediaKeyResult(only ?? 'toggle', currentPauseIntent());
+    if (result === 'pause') ctx.player.pause();
+    else if (result === 'resume') goLive(ctx);
     else bus.emit('osd:info', { reason: 'info' });
+  };
+
+  /** Space / OK on the player itself: pause, or rejoin live after a pause; elsewhere OK keeps "back to live". */
+  const togglePlayer = () => {
+    if (currentPauseIntent() === 'pause') ctx.player.pause();
+    else goLive(ctx);
+  };
+
+  /** The key is meant for the player: it is focused (or the iframe), or nothing is and the player is in view. */
+  const aimsAtPlayer = (target: Element | null, tv: boolean): boolean => {
+    if (!isPlayerArea(target)) return false;
+    const nothingFocused = !target || target === document.body || target === document.documentElement;
+    return !nothingFocused || tv || playerInView();
   };
 
   /**
@@ -442,6 +466,7 @@ export function mountTv(ctx: AppContext): void {
   // ----- The key handler --------------------------------------------------------------------------------------
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.isComposing) return;
+    if (spaceOnPlayer(e)) return;
     const action = normalizeKey(e);
     if (!action) return;
     const tv = tvMode();
@@ -485,6 +510,20 @@ export function mountTv(ctx: AppContext): void {
     dispatch(action, e, target, tv);
   };
 
+  /**
+   * Space on the focused player pauses / continues (like YouTube). Only there: elsewhere Space keeps its job
+   * (buttons, page scroll), and a shortcut active only on its own focused element stays clear of WCAG 2.1.4.
+   */
+  const spaceOnPlayer = (e: KeyboardEvent): boolean => {
+    if (e.key !== ' ' || e.altKey || e.ctrlKey || e.metaKey || hasOpenSheet()) return false;
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target || target === document.body || target === document.documentElement || !isPlayerArea(target))
+      return false;
+    e.preventDefault();
+    if (!e.repeat) togglePlayer();
+    return true;
+  };
+
   const dispatch = (action: KeyAction, e: KeyboardEvent, target: Element | null, tv: boolean) => {
     const inPlayerArea = isPlayerArea(target);
     const inGrid = !!target?.closest('[role="grid"]');
@@ -503,7 +542,10 @@ export function mountTv(ctx: AppContext): void {
           applyDigits(pressEnter(entry));
         } else if (inPlayerArea) {
           handled();
-          ctx.player.goLive();
+          // OK on the player toggles the pause (remotes without a Pause key); with nothing focused and the player
+          // out of view it only rejoins live, as before.
+          if (!aimsAtPlayer(target, tv)) ctx.player.goLive();
+          else if (!e.repeat) togglePlayer();
         } else if (tv) {
           activateWithOk(target, e);
         }
@@ -603,7 +645,7 @@ export function mountTv(ctx: AppContext): void {
         return;
       case 'playPause':
         handled();
-        playPause();
+        playPause(action.only);
         return;
     }
   };
@@ -627,8 +669,30 @@ export function mountTv(ctx: AppContext): void {
   let lastFocus: HTMLElement | null = null;
   document.addEventListener('focusin', (e) => {
     const el = e.target;
-    if (el instanceof HTMLElement && el.tagName !== 'IFRAME' && el !== document.body) lastFocus = el;
+    if (el instanceof HTMLElement && el.tagName !== 'IFRAME' && el !== document.body) {
+      lastFocus = el;
+      if (tvMode()) requestAnimationFrame(() => revealFocused(el));
+    }
   });
+
+  /**
+   * TV mode: a control of the player area focused without scrolling (a button that replaced another, an own screen
+   * appearing, the initial focus) must still be seen from the sofa: scroll it fully into view (the sticky header is
+   * cleared by `scroll-padding`). Arrow moves already scroll (spatial.ts); the guide manages its own scrolling.
+   */
+  const revealFocused = (el: HTMLElement) => {
+    if (!tvMode() || el !== document.activeElement || el.hasAttribute(HOME_ATTR) || !el.closest('#stage'))
+      return;
+    const r = el.getBoundingClientRect();
+    const top = document.getElementById('app-header')?.getBoundingClientRect().bottom ?? 0;
+    const margin = 8; // room for the focus ring
+    if (r.top >= Math.max(0, top) + margin && r.bottom <= window.innerHeight - margin) return;
+    try {
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior() });
+    } catch {
+      el.scrollIntoView(false);
+    }
+  };
   window.addEventListener('blur', () => {
     window.setTimeout(() => {
       if (document.hidden || !document.hasFocus()) return; // another tab/app took the focus: leave it alone

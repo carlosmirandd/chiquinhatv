@@ -67,6 +67,11 @@ export interface AppState {
    * Day tabs and the live position always follow the channel zone; only the labels change.
    */
   guideTimeZone: 'channel' | 'device';
+  /**
+   * Letters, digits and "?" act as shortcuts (M mute, 0-9 channel number…). Can be turned off (WCAG 2.1.4); TV mode
+   * keeps them on, since remotes send their number buttons as plain digits.
+   */
+  singleKeyShortcuts: boolean;
 }
 
 export interface KidsSettings {
@@ -76,6 +81,11 @@ export interface KidsSettings {
   tapBetweenPrograms: boolean;
   /** Gentle on-screen cues 5 and 1 minutes before a program change and before bedtime. */
   transitionCues: boolean;
+  /**
+   * IANA zone of the kids routine (bedtime times and the screen-time day), taken from the device when a grown-up
+   * saves the kids settings. Changing the device's zone afterwards does not move bedtime (src/ui/kids/kidsClock.ts).
+   */
+  timeZone?: string;
 }
 
 const STORAGE_KEY = 'chiquinhatv:prefs:v1';
@@ -102,6 +112,7 @@ const PERSISTED: (keyof AppState)[] = [
   'recent',
   'guideView',
   'guideTimeZone',
+  'singleKeyShortcuts',
 ];
 
 /**
@@ -117,6 +128,7 @@ const SHARED: (keyof AppState)[] = [
   'bedtime',
   'kidsSettings',
   'consented',
+  'singleKeyShortcuts',
 ];
 
 export function defaultLang(): Lang {
@@ -149,6 +161,7 @@ export const DEFAULT_STATE: AppState = {
   recent: [],
   guideView: 'auto',
   guideTimeZone: 'channel',
+  singleKeyShortcuts: true,
 };
 
 type Listener<T> = (state: T, prev: T) => void;
@@ -223,6 +236,21 @@ function pickPersisted(data: Record<string, unknown>): Partial<AppState> {
 
 const SAVE_DELAY = 150;
 
+/**
+ * Set once the app's data was erased ("Apagar meus dados", here or in another open window): from then on this window
+ * writes nothing to localStorage (preferences or module data), so its in-memory copy cannot bring the erased data
+ * back before it reloads. A fresh page starts with it off.
+ */
+let stopped = false;
+
+export function stopPersistence(): void {
+  stopped = true;
+}
+
+export function persistenceStopped(): boolean {
+  return stopped;
+}
+
 export function createAppStore(): Store<AppState> {
   const saved = pickPersisted(readStored());
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -244,6 +272,7 @@ export function createAppStore(): Store<AppState> {
   for (const k of PERSISTED) known[k] = store.get()[k];
 
   function save(): void {
+    if (stopped) return;
     const state = store.get() as unknown as Record<string, unknown>;
     const changed = PERSISTED.filter((k) => !same(state[k], known[k]));
     if (!changed.length) return;
@@ -294,6 +323,7 @@ export const storage = {
     }
   },
   write(key: string, value: unknown): void {
+    if (stopped) return;
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {}

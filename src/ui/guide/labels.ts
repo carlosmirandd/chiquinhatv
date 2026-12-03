@@ -107,8 +107,13 @@ export function relativeDay(ms: number, now: number): string {
   return capitalize(f.format(new Date(ms)).replace(/\./g, '').replace(/ de /g, ' '));
 }
 
-/** Absolute, for links that may be opened another day: "quinta-feira, 3 de dezembro às 14:00". */
+/** Absolute, for links that may be opened another day: "quinta-feira, 3 de dezembro às 14:00" (label zone). */
 export function absoluteWhen(ms: number): string {
+  return absoluteWhenIn(ms, labelTimeZone);
+}
+
+/** absoluteWhen() on the wall clock of an explicit zone. */
+export function absoluteWhenIn(ms: number, timeZone: string): string {
   return dateFormat({
     weekday: 'long',
     day: 'numeric',
@@ -116,8 +121,21 @@ export function absoluteWhen(ms: number): string {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-    timeZone: labelTimeZone,
+    timeZone,
   }).format(new Date(ms));
+}
+
+/**
+ * For a message that travels without the guide's "horários em X" note (share): the channel's own wall clock, with
+ * the zone named — "quinta-feira, 3 de dezembro às 14:00 (Horário de Brasília)".
+ */
+export function sharedWhen(ms: number, channelZone: string): string {
+  return `${absoluteWhenIn(ms, channelZone)} (${zoneName(channelZone, ms)})`;
+}
+
+/** Accessible name of a short control that starts with its visible text ("2× — Ampliada"), for voice control. */
+export function namedControl(visible: string, hint: string): string {
+  return t('guide.named', visible, hint);
 }
 
 /** Name of a channel zone: "Horário de Brasília", else Intl's ("Eastern Time"). */

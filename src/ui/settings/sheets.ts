@@ -4,6 +4,9 @@
  * Everything is built with h() and bound to i18n keys (data-i18n), so switching the language from inside the
  * settings sheet relabels it in place. Preference controls stay in sync with the store while a sheet is open
  * (e.g. TV mode toggled with a remote key).
+ *
+ * Kids mode has no outbound links: the privacy sheet names the policies in plain text and shows their links only after
+ * the parental gate, and the settings' privacy row opens that sheet instead of leaving for the policy page.
  */
 import type { AppContext } from '../../app/context';
 import { appUrl } from '../../app/paths';
@@ -12,10 +15,12 @@ import { getLang, t } from '../../i18n';
 import type { AppEvents } from '../../state/events';
 import { h } from '../dom';
 import { icon, type IconName } from '../icons';
+import { openGate } from '../kids/gate';
 import { openSheet, type SheetHandle } from '../overlay';
 import { i18nText, languageControl, rowIcon, themeControl } from './controls';
-import { appVersion, eraseAppKeys } from './data';
-import { GOOGLE_PRIVACY_URL, YOUTUBE_TERMS_URL } from './strings';
+import { appVersion } from './data';
+import { eraseAndReload } from './erase';
+import { policyDocs, privacyAccess, type PolicyDoc } from './policyLinks';
 
 export type Installable = AppEvents['pwa:installable'];
 type SheetName = AppEvents['ui:open']['sheet'];
@@ -56,6 +61,14 @@ export function openSettingsSheet(deps: SheetDeps, onClose: () => void): SheetHa
   const calm = switchRow('leaf', 'mint', { labelKey: 'settings.calmOnly', hintKey: 'settings.calmOnlyHint' }, s.calmOnly, (on) =>
     store.set({ calmOnly: on }),
   );
+  // WCAG 2.1.4: letters, digits and "?" can be turned off (speech input, tremor). Harmless, so kids mode keeps it.
+  const singleKeys = switchRow(
+    'keyboard',
+    'neutral',
+    { labelKey: 'settings.singleKeys', hintKey: 'settings.singleKeysHint' },
+    s.singleKeyShortcuts,
+    (on) => store.set({ singleKeyShortcuts: on }),
+  );
 
   let install = installRow(deps);
 
@@ -74,16 +87,18 @@ export function openSettingsSheet(deps: SheetDeps, onClose: () => void): SheetHa
       'settings.group.family',
       actionRow('smile', 'mint', { labelKey: 'settings.kids', hintKey: 'settings.kidsHint' }, open('kids-settings')),
     ),
-    kids
-      ? null
-      : group(
-          'settings.group.app',
-          actionRow('keyboard', 'neutral', { labelKey: 'settings.shortcuts', hintKey: 'settings.shortcutsHint' }, open('shortcuts')),
-          install,
-        ),
+    group(
+      'settings.group.app',
+      kids ? null : actionRow('keyboard', 'neutral', { labelKey: 'settings.shortcuts', hintKey: 'settings.shortcutsHint' }, open('shortcuts')),
+      singleKeys.el,
+      kids ? null : install,
+    ),
     group(
       'settings.group.data',
-      linkRow('lock', 'neutral', { labelKey: 'settings.privacy', hintKey: 'settings.privacyHint' }, privacyPageUrl()),
+      // Kids mode: the summary sheet (its links are behind the parental gate), never the policy page itself.
+      kids
+        ? actionRow('lock', 'neutral', { labelKey: 'settings.privacy', hintKey: 'settings.privacyHint' }, open('privacy'))
+        : linkRow('lock', 'neutral', { labelKey: 'settings.privacy', hintKey: 'settings.privacyHint' }, privacyPageUrl()),
       kids
         ? null
         : actionRow('trash', 'danger', { labelKey: 'settings.erase', hintKey: 'settings.eraseHint' }, confirmErase, { danger: true }),
@@ -102,6 +117,7 @@ export function openSettingsSheet(deps: SheetDeps, onClose: () => void): SheetHa
       captions.set(state.captions);
       tvMode.set(state.tvMode);
       calm.set(state.calmOnly);
+      singleKeys.set(state.singleKeyShortcuts);
     }),
     bus.on('pwa:installable', () => {
       const next = installRow(deps);
@@ -146,7 +162,7 @@ function isIos(): boolean {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Erase my data
+// Erase my data (the wipe itself, and the other open windows: erase.ts)
 
 function confirmErase(): void {
   const textId = nextId('erase-text');
@@ -180,26 +196,6 @@ function confirmErase(): void {
   });
   handle.root.setAttribute('role', 'alertdialog');
   handle.root.setAttribute('aria-describedby', textId);
-}
-
-/**
- * Removes every `chiquinhatv:*` key and starts fresh. Late writers must not bring data back: the preference store
- * saves with a short debounce and other modules may save on pagehide/visibilitychange, so wipe again after them.
- */
-function eraseAndReload(): void {
-  const wipe = () => {
-    try {
-      eraseAppKeys(localStorage, sessionStorage);
-    } catch {}
-  };
-  wipe();
-  window.addEventListener('pagehide', wipe);
-  document.addEventListener('visibilitychange', wipe);
-  setTimeout(() => {
-    wipe();
-    // Same entry page (root or /kids/), without query or hash.
-    location.replace(location.pathname);
-  }, 300);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -292,13 +288,7 @@ export function openPrivacySheet(ctx: AppContext, onClose: () => void): SheetHan
       { class: 'privacy__list', attrs: { role: 'list' } },
       points.map((key) => h('li', { class: 'privacy__item' }, icon('check'), i18nText('span', key))),
     ),
-    h(
-      'div',
-      { class: 'privacy__links' },
-      h('a', { class: 'btn btn--primary', href: privacyPageUrl() }, icon('lock'), i18nText('span', 'privacy.full')),
-      externalLink(YOUTUBE_TERMS_URL, 'external', 'privacy.ytTerms', 'btn btn--outline'),
-      externalLink(GOOGLE_PRIVACY_URL, 'external', 'privacy.googlePrivacy', 'btn btn--outline'),
-    ),
+    privacyAccess(kids) === 'direct' ? policyLinks(policyDocs(privacyPageUrl())) : gatedPolicies(ctx),
   ];
   if (!kids) {
     body.push(
@@ -313,6 +303,57 @@ export function openPrivacySheet(ctx: AppContext, onClose: () => void): SheetHan
   const handle = openSheet({ title: t('privacy.title'), body, className: 'privacy-sheet', onClose });
   bindSheetChrome(handle, 'privacy.title');
   return handle;
+}
+
+/** The policy documents as buttons: the first (our full policy) stands out. */
+function policyLinks(docs: PolicyDoc[], label: 'name' | 'link' = 'link'): HTMLElement {
+  return h(
+    'div',
+    { class: 'privacy__links' },
+    docs.map((doc, i) => {
+      const key = label === 'name' ? doc.nameKey : doc.linkKey;
+      const className = i === 0 ? 'btn btn--primary' : 'btn btn--outline';
+      return doc.newTab
+        ? externalLink(doc.href, i === 0 ? 'lock' : 'external', key, className)
+        : h('a', { class: className, href: doc.href }, icon('lock'), i18nText('span', key));
+    }),
+  );
+}
+
+/**
+ * Kids mode: the documents named in plain text, and a "for grown-ups" button. Past the parental gate, the gate's sheet
+ * shows the real links (new tab, so the kids app stays where it is).
+ */
+function gatedPolicies(ctx: AppContext): HTMLElement {
+  const docs = policyDocs(privacyPageUrl(), { kids: true });
+  const open = h(
+    'button',
+    {
+      class: 'btn btn--outline',
+      type: 'button',
+      attrs: { 'aria-haspopup': 'dialog' },
+      on: {
+        click: () =>
+          openGate(ctx, (flow) => {
+            const links = policyLinks(docs, 'name');
+            flow.show(t('privacy.adultTitle'), h('div', { class: 'privacy-adult' }, i18nText('p', 'privacy.adultLead', 'privacy__lead'), links));
+          }),
+      },
+    },
+    icon('lock'),
+    i18nText('span', 'privacy.openForAdults'),
+  );
+  return h(
+    'div',
+    { class: 'privacy__docs' },
+    i18nText('p', 'privacy.kidsDocs', 'privacy__lead'),
+    h(
+      'ul',
+      { class: 'privacy__list', attrs: { role: 'list' } },
+      docs.map((doc) => h('li', { class: 'privacy__item' }, icon('lock'), i18nText('span', doc.nameKey))),
+    ),
+    h('div', { class: 'privacy__links' }, open),
+  );
 }
 
 /** The standalone policy page (bilingual; English readers land on its English half). */

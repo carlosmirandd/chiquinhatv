@@ -56,6 +56,8 @@ class FakeCacheStorage {
 function device() {
   const env = {
     online: true,
+    /** When set, the host answers every request with this HTTP status (a 5xx during an incident or a deploy). */
+    status: null as number | null,
     /** Days added to the real clock. */
     shiftDays: 0,
     /** When the grade.json the server answers with was generated. */
@@ -64,6 +66,7 @@ function device() {
   };
   const network: Fetch = async (input) => {
     if (!env.online) throw new TypeError('Failed to fetch');
+    if (env.status !== null) return new Response(`HTTP ${env.status}`, { status: env.status });
     const url = urlOf(input).split('?')[0]!;
     if (url.endsWith('/grade.json')) {
       return new Response(JSON.stringify({ version: 1, generatedAt: env.generatedAt, programs: {}, channels: [] }), {
@@ -121,6 +124,17 @@ function device() {
         let response: Promise<Response> | undefined;
         dispatch('fetch', {
           request: new Request(new URL(path, scope)),
+          waitUntil: () => undefined,
+          respondWith: (p: Promise<Response>) => (response = Promise.resolve(p)),
+        });
+        return response;
+      },
+      /** What the worker answers for a navigation to `path` (a page load). */
+      async navigate(path: string): Promise<Response | undefined> {
+        let response: Promise<Response> | undefined;
+        dispatch('fetch', {
+          request: { url: new URL(path, scope).href, method: 'GET', mode: 'navigate' },
+          preloadResponse: Promise.resolve(undefined),
           waitUntil: () => undefined,
           respondWith: (p: Promise<Response>) => (response = Promise.resolve(p)),
         });
@@ -207,5 +221,59 @@ describe('service worker: cache names belong to one deployment', () => {
     for (const n of v1) expect(names).not.toContain(n);
     expect(names).toContain('other-app-cache');
     expect(names).toHaveLength(4);
+  });
+});
+
+describe('service worker: a server error from the host falls back to the cached copy', () => {
+  it('serves the cached grade.json instead of a 503', async () => {
+    const { env, worker } = device();
+    const sw = worker(PROD, 'v1');
+    await sw.install();
+    env.status = 503;
+    const res = await sw.fetch('grade.json?t=1');
+    expect(res!.ok).toBe(true);
+    expect(((await res!.json()) as { generatedAt: string }).generatedAt).toBe(env.generatedAt);
+  });
+
+  it('serves the cached app shell, kids page and privacy page instead of a 502', async () => {
+    const { env, worker } = device();
+    const sw = worker(PROD, 'v1');
+    await sw.install();
+    env.status = 502;
+    for (const path of ['./', '?canal=101', 'kids/', 'privacidade.html']) {
+      const res = await sw.navigate(path);
+      expect(res!.status, path).toBe(200);
+    }
+    expect(await (await sw.navigate('./'))!.text()).toContain('app');
+  });
+
+  it('never stores the error: once the host recovers, the copies are the good ones', async () => {
+    const { env, worker } = device();
+    const sw = worker(PROD, 'v1');
+    await sw.install();
+    env.status = 500;
+    await sw.navigate('./');
+    await sw.fetch('grade.json');
+    env.status = null;
+    env.online = false;
+    expect((await sw.navigate('./'))!.status).toBe(200);
+    expect((await sw.fetch('grade.json'))!.ok).toBe(true);
+  });
+
+  it('passes the error through when there is nothing cached to show instead', async () => {
+    const { env, worker } = device();
+    const sw = worker(PROD, 'v1'); // never installed: empty caches
+    env.status = 503;
+    expect((await sw.navigate('./'))!.status).toBe(503);
+    expect((await sw.fetch('grade.json'))!.status).toBe(503);
+  });
+
+  it('keeps answers that are not server errors: a 404 page stays a 404', async () => {
+    const { env, worker } = device();
+    const sw = worker(PROD, 'v1');
+    await sw.install();
+    env.status = 404;
+    expect((await sw.navigate('c/999/'))!.status).toBe(404);
+    expect((await sw.navigate('privacidade.html'))!.status).toBe(404);
   });
 });

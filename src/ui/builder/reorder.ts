@@ -18,6 +18,21 @@ export interface DragOptions {
 const EDGE = 56;
 const MAX_SPEED = 14;
 
+/**
+ * What a finished drag does: move the row (from → to), put it back (dragged around, dropped in place: the caller
+ * re-renders), or nothing: a press without a move, or a list rebuilt under the pointer (then `from`/`to` no longer
+ * point at the same rows, and the rebuilt list already shows the real order).
+ */
+export function dropOutcome(d: {
+  moved: boolean;
+  from: number;
+  to: number;
+  attached: boolean;
+}): { from: number; to: number } | null {
+  if (!d.moved || !d.attached || d.from < 0) return null;
+  return { from: d.from, to: d.to >= 0 ? d.to : d.from };
+}
+
 export function enableDrag(opts: DragOptions): void {
   const { list, handleSelector, itemSelector } = opts;
   const items = () => [...list.querySelectorAll<HTMLElement>(itemSelector)];
@@ -69,7 +84,7 @@ export function enableDrag(opts: DragOptions): void {
 
     const autoScroll = () => {
       const scroller = opts.scroller();
-      if (scroller) {
+      if (scroller && list.contains(item)) {
         const r = scroller.getBoundingClientRect();
         let speed = 0;
         if (lastY < r.top + EDGE) speed = -Math.ceil(((r.top + EDGE - lastY) / EDGE) * MAX_SPEED);
@@ -83,24 +98,28 @@ export function enableDrag(opts: DragOptions): void {
     };
     frame = requestAnimationFrame(autoScroll);
 
+    // Listened on window, not on the handle: if the row is re-rendered mid-drag, the handle leaves the document and
+    // loses the pointer capture, and the release would never reach it (the drag would stay "on" forever).
+    const pointerId = e.pointerId;
     const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
       lastY = ev.clientY;
-      place();
+      if (list.contains(item)) place();
     };
-    const finish = () => {
+    const finish = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
       cancelAnimationFrame(frame);
-      handle.removeEventListener('pointermove', onMove);
-      handle.removeEventListener('pointerup', finish);
-      handle.removeEventListener('pointercancel', finish);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
       item.style.transform = '';
       item.classList.remove('is-dragging');
       list.classList.remove('is-sorting');
-      const to = items().indexOf(item);
-      if (moved && to !== from && to >= 0) opts.onDrop(from, to);
-      else if (moved) opts.onDrop(from, from);
+      const drop = dropOutcome({ moved, from, to: items().indexOf(item), attached: list.contains(item) });
+      if (drop) opts.onDrop(drop.from, drop.to);
     };
-    handle.addEventListener('pointermove', onMove);
-    handle.addEventListener('pointerup', finish);
-    handle.addEventListener('pointercancel', finish);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
   });
 }

@@ -60,11 +60,12 @@ export function mountPlayerPanel(screen: HTMLElement, panel: HTMLElement, ctx: A
   mountHint(ctx, stage);
 
   function updateSticky(): void {
-    // Only video-like states stick (tall own screens such as the consent card scroll away), and never while the
-    // strip details are expanded or the stage is in fullscreen.
+    // Only video-like states stick (tall own screens such as the consent card scroll away), only with the compact
+    // strip (TV mode on a narrow window keeps the full panel under the player: far too tall to stick), and never
+    // while the strip details are expanded or the stage is in fullscreen.
     stage.classList.toggle(
       'player-stage--sticky',
-      allowsSticky(status.get()) && !nowPanel.expanded && !fs.active,
+      allowsSticky(status.get()) && nowPanel.layout === 'strip' && !nowPanel.expanded && !fs.active,
     );
     publishStickyHeight();
   }

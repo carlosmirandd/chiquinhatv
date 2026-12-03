@@ -343,7 +343,9 @@ export class KidsStrip {
   private updateCue(now: number): void {
     const v = this.view;
     const s = this.ctx.store.get();
-    const status = this.bedtime.status(now);
+    // Bedtime on its own (kids) clock; `now` is the schedule's, for the program timer.
+    const status = this.bedtime.status();
+    const msToOff = this.bedtime.msToOff();
     const phase = status.active ? status.effective : null;
     let kind: CueKind | null = null;
     let nextTitle = '';
@@ -355,10 +357,10 @@ export class KidsStrip {
         programLeftMs: v.slot.airing.end - now,
         hasNext: !!next && next.airing.programId !== v.slot.airing.programId,
         phase,
-        msToOff: this.bedtime.msToOff(now),
+        msToOff,
       });
     } else if (v.mode === 'empty') {
-      kind = pickCue({ cues: s.kidsSettings.transitionCues, programLeftMs: null, hasNext: false, phase, msToOff: this.bedtime.msToOff(now) });
+      kind = pickCue({ cues: s.kidsSettings.transitionCues, programLeftMs: null, hasNext: false, phase, msToOff });
     }
     const winddown = phase === 'winddown';
     if (this.el.classList.contains('kids-strip--winddown') !== winddown) this.el.classList.toggle('kids-strip--winddown', winddown);

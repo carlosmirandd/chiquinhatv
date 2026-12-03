@@ -43,6 +43,19 @@ export function forDay(record: ScreenTimeRecord | null | undefined, day: string)
   return record && record.day === day ? record : { day, seconds: 0, bonusMin: 0 };
 }
 
+/**
+ * The counter of `day` from several copies of it — the one in localStorage (every window of the app adds to it) and
+ * the one this window wrote last (in case storage reads back nothing): the highest count and bonus win. A copy of
+ * another day counts for nothing.
+ */
+export function combineForDay(day: string, ...records: (ScreenTimeRecord | null | undefined)[]): ScreenTimeRecord {
+  let out: ScreenTimeRecord = { day, seconds: 0, bonusMin: 0 };
+  for (const r of records) {
+    if (r && r.day === day) out = { day, seconds: Math.max(out.seconds, r.seconds), bonusMin: Math.max(out.bonusMin, r.bonusMin) };
+  }
+  return out;
+}
+
 /** Seconds elapsed between two ticks, clamped to [0, MAX_STEP_SECONDS]. */
 export function stepSeconds(prevMs: number, nowMs: number, max = MAX_STEP_SECONDS): number {
   if (!prevMs || !Number.isFinite(prevMs) || !Number.isFinite(nowMs)) return 0;

@@ -141,7 +141,7 @@ html {
 }
 
 .header__link--kids:hover {
-  background: color-mix(in srgb, var(--mint) 40%, var(--mint-soft));
+  background: var(--mint-hover);
   color: var(--mint-strong);
 }
 

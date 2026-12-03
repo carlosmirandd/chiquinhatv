@@ -14,7 +14,7 @@ registerStrings({
     'player.consent.pitch':
       'TV ao vivo com curadoria: ligou, já está passando algo bom. Sem cadastro, sem algoritmo.',
     'player.consent.linear':
-      'É TV linear: aqui não dá para pausar nem voltar. Quer todos os controles? “Assistir no YouTube” abre o vídeo no segundo em que ele está.',
+      'É TV linear: dá para pausar, e “Voltar ao vivo” retoma a programação no ponto em que ela está agora. Quer todos os controles? “Assistir no YouTube” abre o vídeo no segundo em que ele está.',
     'player.consent.kidsEyebrow': 'Pai, mãe ou responsável',
     'player.consent.kidsPitch':
       'Desenhos e programas calmos, escolhidos a dedo, em horários fixos — com hora de dormir e limite de tempo. Nada é coletado.',
@@ -26,6 +26,7 @@ registerStrings({
     'player.consent.ytTerms': 'Termos de Serviço do YouTube',
     'player.consent.privacy': 'Política de Privacidade',
     'player.consent.google': 'Política de Privacidade do Google',
+    'player.consent.kidsDocs': 'Ver os documentos',
     'player.newTab': '(abre em outra aba)',
     'player.loading': 'Sintonizando…',
     'player.loading.channel': (n: number) => `Sintonizando o canal ${n}…`,
@@ -69,6 +70,8 @@ registerStrings({
     'player.goLive': 'Voltar ao vivo',
     'player.goLive.short': 'Ao vivo',
     'player.paused.hint': 'Você pausou o vídeo, mas a programação seguiu em frente.',
+    'player.pause': 'Pausar',
+    'player.resume': 'Continuar ao vivo',
     'player.unmute': 'Ativar som',
     'player.unmute.short': 'Som',
     'player.mute': 'Sem som',
@@ -132,6 +135,7 @@ registerStrings({
     'player.fav.added': 'Canal nos favoritos.',
     'player.fav.removed': 'Canal fora dos favoritos.',
     'player.watchYt': 'Assistir no YouTube',
+    'player.watchYt.kids': 'Para adultos: resolva a conta para abrir o YouTube',
     'player.ytVideo': 'Vídeo do YouTube',
     'player.liveOnYt': 'Ao vivo no YouTube',
     'player.standIn': 'No lugar de um vídeo que saiu do ar.',
@@ -170,7 +174,7 @@ registerStrings({
     'player.consent.pitch':
       'Curated live TV: switch it on and something good is already playing. No sign-up, no algorithm.',
     'player.consent.linear':
-      'It’s linear TV: no pausing or rewinding here. Want every control? “Watch on YouTube” opens the video at the second it’s on.',
+      'It’s linear TV: you can pause, and “Back to live” rejoins the schedule where it is now. Want every control? “Watch on YouTube” opens the video at the second it’s on.',
     'player.consent.kidsEyebrow': 'Parents and guardians',
     'player.consent.kidsPitch':
       'Calm, hand-picked cartoons and shows on a fixed schedule — with bedtime and a screen-time limit. Nothing is collected.',
@@ -182,6 +186,7 @@ registerStrings({
     'player.consent.ytTerms': 'YouTube Terms of Service',
     'player.consent.privacy': 'Privacy Policy',
     'player.consent.google': 'Google Privacy Policy',
+    'player.consent.kidsDocs': 'See the documents',
     'player.newTab': '(opens in a new tab)',
     'player.loading': 'Tuning in…',
     'player.loading.channel': (n: number) => `Tuning in to channel ${n}…`,
@@ -225,6 +230,8 @@ registerStrings({
     'player.goLive': 'Back to live',
     'player.goLive.short': 'Live',
     'player.paused.hint': 'You paused the video, but the schedule kept going.',
+    'player.pause': 'Pause',
+    'player.resume': 'Continue live',
     'player.unmute': 'Turn sound on',
     'player.unmute.short': 'Sound',
     'player.mute': 'Mute',
@@ -288,6 +295,7 @@ registerStrings({
     'player.fav.added': 'Channel added to favorites.',
     'player.fav.removed': 'Channel removed from favorites.',
     'player.watchYt': 'Watch on YouTube',
+    'player.watchYt.kids': 'For grown-ups: solve the sum to open YouTube',
     'player.ytVideo': 'YouTube video',
     'player.liveOnYt': 'Live on YouTube',
     'player.standIn': 'Standing in for a video that is no longer available.',

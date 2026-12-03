@@ -326,6 +326,11 @@
   font-weight: 700;
 }
 
+/* The "now" pill sits over this label: hide its text (the tick line stays), never a half-covered "07:3". */
+.guide-grid__tick.is-covered {
+  color: transparent;
+}
+
 .guide-grid__pill {
   position: absolute;
   top: 50%;
@@ -758,7 +763,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--text-on-brand);
   box-shadow: var(--shadow);
   transition: transform var(--dur) var(--ease-spring);
@@ -1077,7 +1082,7 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--text-on-brand);
   box-shadow: var(--shadow-lg);
   transition: transform var(--dur) var(--ease-spring);
@@ -1489,8 +1494,7 @@
 
 :root.kids .guide-card .icon-btn,
 :root.kids .guide-card__toggle,
-:root.kids .guide-card__item,
-:root.kids .guide-card__yt {
+:root.kids .guide-card__item {
   min-height: 48px;
 }
 

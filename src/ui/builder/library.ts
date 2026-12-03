@@ -41,6 +41,26 @@ export interface Removed {
   index: number;
 }
 
+/**
+ * Where an undone removal goes: back at its old place in `channels`. Null when the list is full again (a channel was
+ * created, duplicated or imported meanwhile): storage keeps only LIMITS.channels, so an extra one would silently be
+ * lost on the next load. A channel that took the same id meanwhile (an imported share link) is never replaced: the
+ * restored one gets a new id. Its number changes only if another channel took it.
+ */
+export function planRestore(
+  channels: readonly UserChannel[],
+  removed: Removed,
+  opts: { limit: number; taken: ReadonlySet<number>; freshId: () => string },
+): { channels: UserChannel[]; channel: UserChannel } | null {
+  if (channels.length >= opts.limit) return null;
+  let channel = removed.channel;
+  if (channels.some((c) => c.id === channel.id)) channel = { ...channel, id: opts.freshId() };
+  if (opts.taken.has(channel.number)) channel = { ...channel, number: nextFreeNumber(opts.taken) };
+  const list = [...channels];
+  list.splice(Math.min(removed.index, list.length), 0, channel);
+  return { channels: list, channel };
+}
+
 export function remoteToInfo(v: RemoteVideo): VideoInfo {
   const info: VideoInfo = { id: v.id, title: v.title };
   if (v.author) info.author = v.author;
@@ -141,17 +161,17 @@ export class ChannelLibrary {
     return { channel, index };
   }
 
-  /** Undo a removal (same place in the list; a new number only if the old one was taken meanwhile). */
-  restore(removed: Removed): UserChannel {
-    const taken = this.takenNumbers(removed.channel.id);
-    const channel = taken.has(removed.channel.number)
-      ? { ...removed.channel, number: nextFreeNumber(taken) }
-      : removed.channel;
-    const list = this.channels.filter((c) => c.id !== channel.id);
-    list.splice(Math.min(removed.index, list.length), 0, channel);
-    this.channels = list;
+  /** Undo a removal (see planRestore). Null when the list is full again: nothing changes. */
+  restore(removed: Removed): UserChannel | null {
+    const plan = planRestore(this.channels, removed, {
+      limit: LIMITS.channels,
+      taken: this.takenNumbers(),
+      freshId: () => this.freshId(),
+    });
+    if (!plan) return null;
+    this.channels = plan.channels;
     this.commit();
-    return channel;
+    return plan.channel;
   }
 
   /** Curated channels may take numbers the viewer was using: move the viewer's channels out of the way. */

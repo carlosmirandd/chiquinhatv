@@ -6,6 +6,7 @@ import type { Channel, Program } from '../../types';
 import {
   DESCRIPTION_MAX,
   agendaDate,
+  agendaSpan,
   buildAgenda,
   dayOffsetOfKey,
   displayUrl,
@@ -176,6 +177,41 @@ describe('kidsWindow', () => {
     const agenda = buildAgenda({ channel: channel(), programs, now: NOW, lang: 'pt', window: span });
     expect(agenda.rows[0]!.startLabel).toBe('08:00');
     expect(agenda.rows[agenda.rows.length - 1]!.endLabel).toBe('21:30');
+  });
+});
+
+describe('agendaSpan', () => {
+  const bedtime = { enabled: false, wakeAt: '07:00', offAt: '20:30' };
+
+  it("normal sheet: one calendar date of the channel, no window", () => {
+    expect(agendaSpan(NOW, 1, TZ, null)).toEqual({ date: { year: 2026, month: 12, day: 4, weekday: 5 }, window: null });
+  });
+
+  it("kids sheet: the viewer's today, from waking up to bedtime (a family east of Brasília)", () => {
+    // Tokyo, 2026-12-04 08:00 local = 2026-12-03 20:00 in São Paulo: the household date is already Dec 4.
+    const tokyo = 'Asia/Tokyo';
+    const now = zonedToEpoch(2026, 12, 4, 8 * 60, tokyo);
+    const { date, window } = agendaSpan(now, 0, TZ, { bedtime, timeZone: tokyo });
+    expect(date).toEqual({ year: 2026, month: 12, day: 4, weekday: 5 });
+    expect(window).toEqual({ from: zonedToEpoch(2026, 12, 4, 7 * 60, tokyo), to: zonedToEpoch(2026, 12, 4, 20 * 60 + 30, tokyo) });
+    // Today's window, not yesterday's: it has not ended yet.
+    expect(window!.to).toBeGreaterThan(now);
+    // Labels stay on the channel's clock (as designed): Tokyo 07:00 = 19:00 in São Paulo.
+    const agenda = buildAgenda({ channel: channel(), programs, now, lang: 'pt', window });
+    expect(agenda.rows[0]!.startLabel).toBe('19:00');
+  });
+
+  it('kids sheet in Lisbon before 03:00 (Brasília still on the day before)', () => {
+    const lisbon = 'Europe/Lisbon';
+    const now = zonedToEpoch(2026, 12, 4, 60, lisbon);
+    expect(agendaSpan(now, 0, TZ, { bedtime, timeZone: lisbon }).date.day).toBe(4);
+    expect(agendaSpan(now, 0, TZ, null).date.day).toBe(3);
+  });
+
+  it('kids sheet in Brasília is unchanged', () => {
+    const { date, window } = agendaSpan(NOW, 0, TZ, { bedtime, timeZone: TZ });
+    expect(date.day).toBe(3);
+    expect(window).toEqual({ from: at(7), to: at(20, 30) });
   });
 });
 

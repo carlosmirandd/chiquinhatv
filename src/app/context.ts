@@ -17,7 +17,11 @@ export interface AppContext {
   failed: FailedVideos;
   /** Created in main.ts once the player host exists. */
   player: LivePlayer;
-  /** Current time (epoch ms), corrected by the shared clock. `?t=<ISO date>` shifts it for demos/tests. */
+  /**
+   * Current time (epoch ms), corrected by the shared clock. In development builds (or ones made with
+   * VITE_DEMO_CLOCK=1) `?t=<ISO date>` shifts it for demos, except in kids mode. The kids rules read
+   * kidsNow() (src/ui/kids/kidsClock.ts) instead: never shifted, and not movable from the device settings.
+   */
   now(): number;
   /** Shared clock (offset against the server time). */
   clock: Clock;
@@ -32,12 +36,30 @@ export interface AppContext {
   canTune(channel: Channel): boolean;
 }
 
-function clockOffset(): number {
+/**
+ * The `?t=` demo clock exists for development (`npm run dev`) and for builds made on purpose with
+ * VITE_DEMO_CLOCK=1 (a demo deploy). A regular production build ignores the parameter.
+ */
+export function demoClockAllowed(env: { DEV?: boolean; VITE_DEMO_CLOCK?: unknown } = import.meta.env): boolean {
+  return env.DEV === true || env.VITE_DEMO_CLOCK === '1';
+}
+
+/** `?t=<ISO date>` → milliseconds to add to `now` (0 without a valid date). */
+export function demoClockOffset(search: string, now: number): number {
   try {
-    const t = new URLSearchParams(location.search).get('t');
+    const t = new URLSearchParams(search).get('t');
     if (!t) return 0;
     const target = Date.parse(t);
-    return Number.isFinite(target) ? target - Date.now() : 0;
+    return Number.isFinite(target) ? target - now : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function readDemoOffset(): number {
+  if (!demoClockAllowed()) return 0;
+  try {
+    return demoClockOffset(location.search, Date.now());
   } catch {
     return 0;
   }
@@ -46,9 +68,10 @@ function clockOffset(): number {
 export function createContext(): Omit<AppContext, 'player'> & { player: LivePlayer | null } {
   const bus = new EventBus<AppEvents>();
   const store = createAppStore();
-  const offset = clockOffset();
+  const offset = readDemoOffset();
   const clock = new Clock(CONFIG.workerUrl);
-  const now = () => clock.now() + offset;
+  // Never in kids mode: what a child sees and what the kids rules enforce follow the real time.
+  const now = () => (offset && !store.get().kids ? clock.now() + offset : clock.now());
   // Failure expiries count real elapsed time (they are saved for later visits): never the ?t= demo shift.
   const failed = new FailedVideos(() => clock.now());
   const grade = new GradeService(bus);

@@ -73,6 +73,8 @@ export class Clock {
   /** A step of the device clock was seen and not re-measured yet. */
   private jumpPending = false;
   private lastJumpSync = -Infinity;
+  /** performance.now() when the last measurement that got an answer from a server started. */
+  private lastMeasuredStart = -Infinity;
 
   constructor(private readonly workerUrl: string) {
     try {
@@ -90,6 +92,15 @@ export class Clock {
 
   get isSynced(): boolean {
     return this.synced;
+  }
+
+  /**
+   * performance.now() when the last successful measurement (one that got a server answer) started, -Infinity before
+   * the first one on this page. A measurement that started after a step of the device clock vouches for now() after
+   * that step (the kids rules use it, see src/ui/kids/kidsClock.ts).
+   */
+  get measuredSince(): number {
+    return this.lastMeasuredStart;
   }
 
   /**
@@ -134,6 +145,7 @@ export class Clock {
   }
 
   private async measure(): Promise<number> {
+    const started = performance.now();
     const samples: ClockSample[] = [];
     let useWorker = !!this.workerUrl;
     // A sample that straddles a step of the device clock has a negative round trip: worthless (and "lowest").
@@ -157,6 +169,7 @@ export class Clock {
     const next = Math.abs(measured) < MIN_CHANGE ? 0 : Math.round(measured);
     if (!this.synced || Math.abs(next - this.offset) >= MIN_CHANGE) this.offset = next;
     this.synced = true;
+    this.lastMeasuredStart = Math.max(this.lastMeasuredStart, started);
     this.save();
     return this.offset;
   }

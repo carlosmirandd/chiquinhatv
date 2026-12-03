@@ -60,6 +60,9 @@ interface Row {
 
 /** Wait for a possible second click before opening the details of an on-air cell. */
 const DOUBLE_CLICK_MS = 240;
+/** Widths used until the now pill and a ruler label can be measured (px; "07:36" pill, "07:30" label). */
+const PILL_W_FALLBACK = 52;
+const LABEL_W_FALLBACK = 44;
 
 interface LiveCell {
   el: HTMLElement;
@@ -94,6 +97,12 @@ export class GridView {
   /** A single click on an on-air cell waits a moment in case it is a double click (tune). */
   private clickTimer = 0;
   private pillMinute = -1;
+  /** Ruler ticks (element + x) and the ones whose label the now pill currently hides. */
+  private ticks: { el: HTMLElement; x: number }[] = [];
+  private covered: HTMLElement[] = [];
+  /** Measured widths of the now pill and of a ruler label (null = measure again). */
+  private pillW: number | null = null;
+  private labelW: number | null = null;
 
   constructor(
     private readonly ctx: AppContext,
@@ -116,6 +125,8 @@ export class GridView {
     this.el = h('div', { class: 'guide-grid' }, this.scroller);
 
     this.scroller.addEventListener('scroll', () => this.onScroll(), { passive: true });
+    // A wider window shows more of the track than the cells rendered so far (± 3 h): render the newly visible part.
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => this.onResize()).observe(this.scroller);
     this.canvas.addEventListener('click', (e) => this.onClick(e));
     this.canvas.addEventListener('dblclick', (e) => this.onDoubleClick(e));
     this.canvas.addEventListener('keydown', (e) => this.onKey(e));
@@ -250,10 +261,13 @@ export class GridView {
 
   private renderRuler(): void {
     const input = this.input!;
-    const ticks = M.rulerTicks(M.toWindow(input.day), input.hourPx).map((tk) =>
-      h('span', { class: ['guide-grid__tick', tk.major && 'is-major'], style: { left: `${tk.x}px` }, text: L.clock(tk.t) }),
-    );
-    this.ruler.replaceChildren(...ticks, this.nowPill);
+    this.ticks = M.rulerTicks(M.toWindow(input.day), input.hourPx).map((tk) => ({
+      x: tk.x,
+      el: h('span', { class: ['guide-grid__tick', tk.major && 'is-major'], style: { left: `${tk.x}px` }, text: L.clock(tk.t) }),
+    }));
+    this.covered = [];
+    this.labelW = null;
+    this.ruler.replaceChildren(...this.ticks.map((tk) => tk.el), this.nowPill);
   }
 
   private renderRows(): void {
@@ -448,7 +462,10 @@ export class GridView {
     const x = M.nowX(now, M.toWindow(input.day), input.hourPx);
     this.nowLine.hidden = x === null;
     this.nowPill.hidden = x === null;
-    if (x === null) return;
+    if (x === null) {
+      this.coverTicks([]);
+      return;
+    }
     const px = `${x.toFixed(1)}px`;
     this.nowLine.style.transform = `translateX(${px})`;
     this.nowPill.style.transform = `translateX(${px}) translateX(-50%)`;
@@ -456,7 +473,23 @@ export class GridView {
     if (minute !== this.pillMinute) {
       this.pillMinute = minute;
       setText(this.nowPill, L.clock(now));
+      // Measured again (once a minute at most): the text, the font or the TV mode may have changed its size.
+      this.pillW = null;
+      this.labelW = null;
     }
+    // The pill hides the ruler label(s) it overlaps, so no half-covered "07:3" shows around it, at any zoom.
+    this.pillW ??= this.nowPill.offsetWidth;
+    // The widest label: an hour mark (bold) or a half hour.
+    this.labelW ??= Math.max(0, ...this.ticks.slice(0, 2).map((tk) => tk.el.offsetWidth));
+    const under = M.ticksUnderPill(this.ticks, x, this.pillW || PILL_W_FALLBACK, this.labelW || LABEL_W_FALLBACK);
+    this.coverTicks(under.map((i) => this.ticks[i]!.el));
+  }
+
+  /** Hide the text of these ruler ticks (their tick line stays), show the others again. */
+  private coverTicks(els: HTMLElement[]): void {
+    for (const el of this.covered) if (!els.includes(el)) el.classList.remove('is-covered');
+    for (const el of els) el.classList.add('is-covered');
+    this.covered = els;
   }
 
   // ------------------------------------------------------------------------------------------------ geometry
@@ -483,6 +516,11 @@ export class GridView {
     const input = this.input;
     if (!input || !this.scroller.isConnected) return;
     this.viewTime = M.timeAtX(this.scroller.scrollLeft, input.day.start, input.hourPx);
+  }
+
+  private onResize(): void {
+    if (!this.input || !this.scroller.isConnected || !this.scroller.clientWidth) return;
+    this.renderIfNeeded();
   }
 
   private onScroll(): void {

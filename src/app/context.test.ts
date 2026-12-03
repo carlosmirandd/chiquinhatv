@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Channel, Grade } from '../types';
-import { createContext } from './context';
+import { createContext, demoClockAllowed, demoClockOffset } from './context';
 
 const WEEK = 7 * 86_400_000;
 
@@ -30,13 +30,48 @@ function setup(search = '') {
   vi.stubGlobal('location', { href: `https://tv.example.test/${search}`, search });
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe('?t= demo clock: development builds only', () => {
+  it('is allowed in development or with VITE_DEMO_CLOCK=1, never in a regular production build', () => {
+    expect(demoClockAllowed({ DEV: true })).toBe(true);
+    expect(demoClockAllowed({ DEV: false })).toBe(false);
+    expect(demoClockAllowed({ DEV: false, VITE_DEMO_CLOCK: '1' })).toBe(true);
+    expect(demoClockAllowed({ DEV: false, VITE_DEMO_CLOCK: '0' })).toBe(false);
+    expect(demoClockAllowed({ DEV: false, VITE_DEMO_CLOCK: 'true' })).toBe(false);
+  });
+
+  it('reads ?t=<ISO date> as an offset from now', () => {
+    const now = Date.parse('2026-12-03T12:00:00Z');
+    expect(demoClockOffset('?t=2026-12-03T13:00:00Z', now)).toBe(3_600_000);
+    expect(demoClockOffset('?canal=101', now)).toBe(0);
+    expect(demoClockOffset('?t=not-a-date', now)).toBe(0);
+  });
+
+  it('a production build ignores ?t= (the shipped app cannot be moved to another time)', () => {
+    vi.stubEnv('DEV', false);
+    setup('?t=2027-12-01T20:00:00Z');
+    const ctx = createContext();
+    expect(Math.abs(ctx.now() - Date.now())).toBeLessThan(5_000);
+  });
+});
 
 describe('createContext: ?t= demo time', () => {
   beforeEach(() => setup('?t=2027-12-01T20:00:00Z'));
 
   it('shifts the schedule clock only', () => {
     const ctx = createContext();
+    expect(Math.abs(ctx.now() - Date.parse('2027-12-01T20:00:00Z'))).toBeLessThan(5_000);
+  });
+
+  it('never applies in kids mode: bedtime, the daily limit and the gate follow the real time', () => {
+    const ctx = createContext();
+    ctx.store.set({ kids: true });
+    expect(Math.abs(ctx.now() - Date.now())).toBeLessThan(5_000);
+    ctx.store.set({ kids: false });
     expect(Math.abs(ctx.now() - Date.parse('2027-12-01T20:00:00Z'))).toBeLessThan(5_000);
   });
 

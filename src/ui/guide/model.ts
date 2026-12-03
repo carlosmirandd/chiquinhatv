@@ -10,6 +10,7 @@ import { addDays, zonedParts, zonedToEpoch } from '../../core/time';
 import { visibleChannels } from '../../data/grade';
 import type { AppState } from '../../state/store';
 import type { Airing, Category, Channel, Program } from '../../types';
+import { DEFAULT_CHANNEL_ZONE } from './timeZoneLogic';
 
 export const MINUTE = 60_000;
 export const HOUR = 3_600_000;
@@ -196,6 +197,33 @@ export function nowX(now: number, day: TimeWindow, hourPx: number): number | nul
   return now >= day.from && now < day.to ? xAt(now, day.from, hourPx) : null;
 }
 
+/** Where a ruler label's text starts, after its tick line (CSS padding-left of .guide-grid__tick). */
+export const RULER_LABEL_INSET = 7;
+/** Space kept clear between the "now" pill and a ruler label. */
+export const PILL_GAP = 4;
+
+/**
+ * Indexes of the ruler ticks whose label the "now" pill (centered on `pillX`) covers, even partly: their text is
+ * hidden meanwhile, so no half-covered "07:3" shows around the pill. A label's text runs from `x + inset` to
+ * `x + labelWidth`. Works at any zoom: everything is in pixels of the track.
+ */
+export function ticksUnderPill(
+  ticks: readonly Pick<RulerTick, 'x'>[],
+  pillX: number,
+  pillWidth: number,
+  labelWidth: number,
+  inset = RULER_LABEL_INSET,
+  gap = PILL_GAP,
+): number[] {
+  const left = pillX - pillWidth / 2 - gap;
+  const right = pillX + pillWidth / 2 + gap;
+  const out: number[] = [];
+  ticks.forEach((tick, i) => {
+    if (tick.x + inset < right && tick.x + labelWidth > left) out.push(i);
+  });
+  return out;
+}
+
 /** How much a cell can show at a given width. */
 export type Density = 'min' | 'xs' | 'sm' | 'md' | 'lg';
 
@@ -318,18 +346,70 @@ export function resolveView(pref: 'auto' | GuideView, narrow: boolean, kids: boo
   return pref;
 }
 
+/** What the guide (cards and program sheet) may offer besides watching. */
+export interface GuideOffers {
+  /** "Assistir no YouTube" on the cards, "Ver no YouTube" on each episode of the line-up. */
+  youtubeLinks: boolean;
+  /** The creator's name links to their channel. */
+  creatorLink: boolean;
+  /** "Adicionar ao calendário": .ics download and the Google Agenda link. */
+  calendar: boolean;
+  /** "Compartilhar" (system share sheet or clipboard). */
+  share: boolean;
+  /** "Lembrar-me", the bells and the system notification opt-in. */
+  reminders: boolean;
+  /** "Imprimir programação do dia". */
+  print: boolean;
+  /** "Editar canal" (opens the builder). */
+  editChannel: boolean;
+}
+
+/**
+ * Kids mode: no outbound links and no sharing. Attribution stays, as text only (video title, "Vídeo do YouTube",
+ * creator), like everywhere else in kids mode; the full YouTube is one adult step away (the now panel's parental
+ * gate). No calendar, share, reminders, notification prompts, print or builder either.
+ */
+export function guideOffers(kids: boolean): GuideOffers {
+  const on = !kids;
+  return { youtubeLinks: on, creatorLink: on, calendar: on, share: on, reminders: on, print: on, editChannel: on };
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Deep links and sharing
 
-/** `?em=` value: epoch ms (13 digits), epoch seconds (10 digits) or an ISO date. */
-export function parseInstant(value: string | null | undefined): number | null {
+/** ISO date or date-time without an offset: `2026-12-05`, `2026-12-05T10:00`, `2026-12-05 10:00:30.5`. */
+const LOCAL_ISO = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/i;
+/** ISO date-time with an explicit offset (`Z`, `+09:00`, `-0300`): Date.parse reads it the same everywhere. */
+const OFFSET_ISO = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i;
+
+/**
+ * `?em=` value: epoch ms (13 digits), epoch seconds (10 digits) or an ISO date. An ISO value without an offset is a
+ * wall-clock time of `timeZone` (the schedule's zone), so the same hand-written link opens the same airing for every
+ * viewer; a date alone means 00:00 of that date.
+ */
+export function parseInstant(value: string | null | undefined, timeZone: string = DEFAULT_CHANNEL_ZONE): number | null {
   const v = value?.trim();
   if (!v) return null;
   if (/^\d{9,11}$/.test(v)) return Number(v) * 1000;
   if (/^\d{12,14}$/.test(v)) return Number(v);
-  if (!/^\d{4}-\d{2}-\d{2}/.test(v)) return null;
-  const ms = Date.parse(v);
-  return Number.isFinite(ms) ? ms : null;
+  if (OFFSET_ISO.test(v)) {
+    // The standard form Date.parse must read everywhere: "T" separator, "±hh:mm" offset.
+    const ms = Date.parse(v.replace(' ', 'T').replace(/([+-]\d{2})(\d{2})$/, '$1:$2'));
+    return Number.isFinite(ms) ? ms : null;
+  }
+  const m = LOCAL_ISO.exec(v);
+  if (!m) return null;
+  const part = (i: number): number => Number(m[i] ?? 0);
+  const [year, month, day, hour, minute, second] = [part(1), part(2), part(3), part(4), part(5), part(6)];
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) return null;
+  // Reject impossible dates (2026-02-31) instead of rolling them over.
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+  try {
+    return zonedToEpoch(year, month, day, hour * 60 + minute, timeZone) + second * 1000;
+  } catch {
+    return null;
+  }
 }
 
 export interface DeepLink {
@@ -338,9 +418,10 @@ export interface DeepLink {
   channel: string | null;
 }
 
-export function parseDeepLink(search: string): DeepLink | null {
+/** `?em=` and `?canal=`. ISO values without an offset are read in `timeZone` (the guide's channel zone). */
+export function parseDeepLink(search: string, timeZone: string = DEFAULT_CHANNEL_ZONE): DeepLink | null {
   const q = new URLSearchParams(search);
-  const at = parseInstant(q.get('em'));
+  const at = parseInstant(q.get('em'), timeZone);
   if (at === null) return null;
   const channel = (q.get('canal') ?? q.get('channel'))?.trim() || null;
   return { at, channel };

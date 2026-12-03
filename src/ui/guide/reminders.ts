@@ -66,6 +66,30 @@ export function pruneReminders(list: readonly string[], now: number, fired: Read
   });
 }
 
+/** Where a due reminder's channel stands in this window: allowed, not allowed in this mode (kids), or gone. */
+export type ReminderTarget = 'ok' | 'blocked' | 'missing';
+
+/**
+ * What to do with a due reminder:
+ *   'toast'   visible tab: an in-app toast
+ *   'notify'  hidden tab with system notifications on
+ *   'wait'    stays pending (not fired): nobody would see it (hidden tab, no notifications), or its channel is not
+ *             allowed here (kids mode, a grown-up channel: silent, so a child never sees its title, and not used up,
+ *             so it can still alert in normal mode inside the grace period; it expires as usual after that)
+ *   'drop'    its channel no longer exists: mark it fired, say nothing
+ */
+export function reminderAlert(target: ReminderTarget, hidden: boolean, notify: boolean): 'toast' | 'notify' | 'wait' | 'drop' {
+  if (target === 'missing') return 'drop';
+  if (target === 'blocked') return 'wait';
+  if (!hidden) return 'toast';
+  return notify ? 'notify' : 'wait';
+}
+
+/** Fired keys as stored (by this or another window of the app): strings only, anything else ignored. */
+export function firedKeys(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((k): k is string => typeof k === 'string') : [];
+}
+
 /** Fired keys worth remembering: only those still in the list (bounded by it). */
 export function pruneFired(fired: Iterable<string>, list: readonly string[]): string[] {
   const keep = new Set(list);

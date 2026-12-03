@@ -77,12 +77,18 @@ guardados por mais de 30 dias) e o `grade:build` gera `public/grade.json`.
 2. O workflow roda `grade:sync` com a chave, gera a grade, compila e publica no Pages. Além do app, ele gera
    uma página por canal (para pré-visualização de links), `sitemap.xml` e `guide.xml` (guia XMLTV).
 3. Ele também roda **toda segunda-feira às 10:00 UTC**. Isso mantém os dados do YouTube com menos de 30 dias, como a
-   política da API exige. Não desligue esse agendamento.
-4. Se o deploy avisar `YOUTUBE_API_KEY is not set`, volte ao passo 2.
+   política da API exige. Não desligue esse agendamento. O GitHub desliga agendamentos sozinho depois de 60 dias sem
+   commits; com o token do passo 5, o cron do Worker (segunda, 09:00 UTC) religa e dispara o Deploy, e também o
+   dispara quando a execução agendada da semana anterior falhou. Um workflow desligado à mão é respeitado.
+4. Enquanto faltar o secret ou o Pages, o Deploy **não falha**: ele termina verde, pulado, com um aviso e um resumo
+   dizendo o que falta (`Deploy skipped: YOUTUBE_API_KEY is not set` → passo 2; `GitHub Pages is not enabled` ou
+   `publishes from a branch` → passo 1). Por isso dá para fazer push antes de configurar tudo; depois, é só rodar
+   **Actions → Deploy → Run workflow** de novo.
 
 > **Variável opcional `SITE_URL`:** só é necessária se o site ficar em outro endereço que não
 > `https://<usuário>.github.io/<repo>/` e sem arquivo `public/CNAME`. Ela deixa absolutos os links de
-> pré-visualização (Open Graph) e gera o `sitemap.xml`.
+> pré-visualização (Open Graph) e gera o `sitemap.xml`. Aceita domínio sem `https://` (`tv.exemplo.com`); um valor
+> inválido é ignorado com um aviso, e a URL volta a vir do `CNAME` ou do repositório.
 
 ## 4. Cloudflare Worker
 
@@ -103,7 +109,9 @@ npx wrangler login
    - `GRADE_URL` = `https://carlosmirandd.github.io/chiquinhatv/grade.json`
    - `REGION` = `BR` (vídeos bloqueados no Brasil contam como indisponíveis)
 
-   Os limites por IP (`[[ratelimits]]`) também já vêm configurados. Só mude algo se trocar de usuário, repositório
+   Os limites por IP (`[[ratelimits]]`, por endereço IPv4 ou por bloco /64 no IPv6) e o orçamento diário de cota do
+   YouTube também já vêm configurados: o contador fica num *Durable Object* (`QuotaCounter`, com SQLite, disponível
+   no plano grátis) que o `wrangler` cria sozinho no primeiro deploy. Só mude algo se trocar de usuário, repositório
    ou domínio.
 4. Cadastre a chave do YouTube como *secret* do Worker (ele pergunta o valor; cole a mesma chave do passo 2):
 
@@ -129,6 +137,10 @@ npm run worker:deploy
 Localmente, para usar o Worker no `npm run dev`, coloque `VITE_WORKER_URL=` no `.env`. Para rodar o próprio Worker na
 sua máquina (`npm run worker:dev`), crie `worker/.dev.vars` com `YOUTUBE_API_KEY=...`.
 
+Para uma demonstração com `?t=<data ISO>` (simular outro horário) num build de produção, gere o build com
+`VITE_DEMO_CLOCK=1`. Deixe essa variável de fora nos deploys normais (o deploy do GitHub não a usa); ela nunca vale no
+modo infantil.
+
 > O Worker guarda respostas em cache para economizar cota. Esse cache da Cloudflare só funciona quando o Worker está
 > num **domínio próprio** (rota ou *custom domain*); no `workers.dev` cada pedido consulta a API. Com o tráfego de um
 > projeto pessoal, a cota grátis sobra de qualquer jeito.
@@ -136,12 +148,14 @@ sua máquina (`npm run worker:dev`), crie `worker/.dev.vars` com `YOUTUBE_API_KE
 ## 5. Token do GitHub para o Worker (issues automáticas)
 
 Com ele, o cron semanal do Worker (segunda, 09:00 UTC) abre a issue **"Vídeos indisponíveis na grade"** quando um
-vídeo sai do ar, e os relatos de "Reportar problema" viram issues.
+vídeo sai do ar, religa o Deploy semanal se o GitHub o desligou, e os relatos de "Reportar problema" viram issues.
 
 1. GitHub → foto → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new
    token**.
 2. *Repository access*: **Only select repositories → chiquinhatv**.
-3. *Permissions → Repository permissions → Issues*: **Read and write**. Nada mais.
+3. *Permissions → Repository permissions*: **Issues: Read and write** e **Actions: Read and write** (esta para
+   religar e disparar o Deploy semanal). Nada mais. Sem *Actions*, só essa parte falha, registrada no log do Worker
+   como `site-refresh`.
 4. Gere, copie e cadastre no Worker:
 
 ```powershell
@@ -182,13 +196,16 @@ Para usar um domínio como `chiquinha.tv`:
 
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
-| Deploy falha com "data/metadata.json not found" | Falta o secret `YOUTUBE_API_KEY` | Passo 2 |
-| Deploy falha com "has no playable episodes" | Todos os vídeos de um programa saíram do ar | Troque as fontes do programa em `data/channels/` ([curadoria](CURADORIA.md)) |
+| Deploy verde, mas "skipped: YOUTUBE_API_KEY is not set" | Falta o secret `YOUTUBE_API_KEY` | Passo 2 |
+| Deploy verde, mas "skipped: GitHub Pages is not enabled" (ou "publishes from a branch") | Pages desligado ou com a fonte errada | Passo 1 |
+| Aviso "has no playable episodes" no deploy | Todos os vídeos de um programa saíram do ar. O deploy continua: o `fallback` (ou o primeiro programa do canal que ainda tem vídeos) entra no lugar | Troque as fontes do programa em `data/channels/` ([curadoria](CURADORIA.md)) |
+| Deploy falha com "nothing playable" | Um canal inteiro, `fallback` incluído, ficou sem vídeo tocável | Troque as fontes desse canal em `data/channels/` |
 | `grade:sync` dá `403 quotaExceeded` | Cota diária esgotada | Espere a virada do dia (horário do Pacífico) |
 | `grade:sync` dá `400 keyInvalid` ou `403 accessNotConfigured` | Chave errada ou API não ativada | Passo 2, itens 2–4 |
 | Página do Pages dá 404 | Repositório privado ou fonte do Pages errada | Passo 1 |
 | Player mostra "configuração do site" (erro 153) | O navegador não enviou o `Referer` | Não remova o `<meta name="referrer">` do `index.html` |
 | "Criar canal" não importa playlist | `VITE_WORKER_URL` vazio ou origem não permitida | Passo 4, itens 3 e 7 |
-| Worker responde 403 no navegador | A origem do site não está em `ALLOWED_ORIGINS` | Ajuste e rode `npm run worker:deploy` |
+| Worker responde 403 no navegador | A origem do site não está em `ALLOWED_ORIGINS` (ou o pedido veio de outro site) | Ajuste e rode `npm run worker:deploy` |
+| Worker responde 429 ou 503 com `Retry-After` | Limite por IP ou orçamento diário de cota do YouTube esgotado | Espere: o orçamento renova à meia-noite do horário do Pacífico |
 | Worker responde 501 em `/resolve` | Falta o secret `YOUTUBE_API_KEY` no Worker | Passo 4, item 4 |
 | Relatos não viram issue sozinhos | Worker sem `GITHUB_TOKEN` (o app oferece então uma issue pré-preenchida no GitHub) | Passo 5 |

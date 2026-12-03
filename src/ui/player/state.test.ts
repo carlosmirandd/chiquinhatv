@@ -4,10 +4,12 @@ import {
   allowsSticky,
   badgeFor,
   isVideoStatus,
+  mediaKeyResult,
   offersGoLive,
   offersUnmute,
   padDigits,
   parseStatus,
+  pauseIntent,
   screenFor,
   sleepFadeFactor,
   soundIsOff,
@@ -127,5 +129,52 @@ describe('padDigits', () => {
     expect(padDigits('101')).toBe('101');
     expect(padDigits('9001')).toBe('9001');
     expect(padDigits('4a')).toBe('4––');
+  });
+});
+
+describe('Pause / Continue (the viewer can always pause; continuing rejoins live)', () => {
+  it('pauses whatever video is on screen, and continues after a pause or a refused autoplay', () => {
+    expect(pauseIntent('playing', true)).toBe('pause');
+    expect(pauseIntent('tuning', true)).toBe('pause');
+    expect(pauseIntent('paused', true)).toBe('resume');
+    expect(pauseIntent('blocked', true)).toBe('resume');
+  });
+
+  it('offers nothing while our own screens replace the video', () => {
+    expect(pauseIntent('tuning', false)).toBeNull();
+    for (const status of [
+      'idle',
+      'consent',
+      'off',
+      'standby',
+      'error',
+      'config-error',
+      'intermission',
+    ] as const)
+      expect(pauseIntent(status, true)).toBeNull();
+  });
+
+  it('offers it in every status where the video is visible', () => {
+    for (const status of ALL) {
+      for (const hasPlayer of [true, false]) {
+        if (isVideoStatus(status, hasPlayer)) expect(pauseIntent(status, hasPlayer)).not.toBeNull();
+      }
+    }
+  });
+});
+
+describe('media keys of remotes and keyboards', () => {
+  it('pauses with Pause, rejoins live with Play, and toggles with Play/Pause', () => {
+    expect(mediaKeyResult('pause', 'pause')).toBe('pause');
+    expect(mediaKeyResult('toggle', 'pause')).toBe('pause');
+    expect(mediaKeyResult('play', 'resume')).toBe('resume');
+    expect(mediaKeyResult('toggle', 'resume')).toBe('resume');
+  });
+
+  it('shows what is on when the key has nothing to do (Play while playing, Pause while paused, TV off)', () => {
+    expect(mediaKeyResult('play', 'pause')).toBe('info');
+    expect(mediaKeyResult('pause', 'resume')).toBe('info');
+    expect(mediaKeyResult('pause', null)).toBe('info');
+    expect(mediaKeyResult('toggle', null)).toBe('info');
   });
 });

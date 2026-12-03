@@ -10,7 +10,8 @@
  *
  * The normal variant lists every airing of the day (time range, title, short description, creator). The kids variant
  * is a calm, TEA-friendly visual schedule: one big card per program block between waking up and bedtime, with a
- * hollow square to tick by hand. Both always use the channel's own time zone and say so.
+ * hollow square to tick by hand. Both write their times on the channel's own clock and say so. The kids sheet is for
+ * the viewer's today (its wake-up and bedtime are the viewer's wall clock), the normal one for the channel's date.
  */
 import './print.css';
 import './strings';
@@ -21,7 +22,7 @@ import { getLang, locale, t } from '../../i18n';
 import { h } from '../dom';
 import * as L from '../guide/labels';
 import { toast } from '../overlay';
-import { agendaDate, buildAgenda, displayUrl, kidsWindow, wallClock, type Agenda, type AgendaDate } from './agendaLogic';
+import { agendaSpan, buildAgenda, displayUrl, wallClock, type Agenda, type AgendaDate } from './agendaLogic';
 import { printContext } from './host';
 
 const ROOT_ID = 'print-root';
@@ -48,9 +49,8 @@ export function printAgenda(opts: { channelId: string; dayOffset?: number; kids?
   const now = ctx.now();
   const dayOffset = Number.isFinite(opts.dayOffset) ? Math.trunc(opts.dayOffset as number) : 0;
   const kids = opts.kids === true;
-  const date = agendaDate(now, dayOffset, channel.timezone);
-  // Kids: the bedtime settings are the viewer's wall clock (like the kids bedtime itself).
-  const span = kids ? kidsWindow(date, ctx.store.get().bedtime, localTimeZone()) : null;
+  // Kids: the bedtime settings are the viewer's wall clock (like the kids bedtime itself), and so is the sheet's date.
+  const { date, window: span } = agendaSpan(now, dayOffset, channel.timezone, kids ? { bedtime: ctx.store.get().bedtime, timeZone: localTimeZone() } : null);
   const agenda = buildAgenda({ channel, programs: ctx.grade.programs(), now, dayOffset, lang: getLang(), window: span });
 
   const noon = zonedToEpoch(date.year, date.month, date.day, 12 * 60, agenda.timeZone);

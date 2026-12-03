@@ -1,16 +1,21 @@
 /**
  * Kids settings (parents only, shown after the gate): bedtime, daily screen time, tap between programs and
  * transition cues. Edits are kept in a draft and applied with "Salvar", so half-typed times never take effect.
+ * Saving also keeps the device's current time zone with the settings: bedtime and the screen-time day follow it, even
+ * if the device's zone is changed later (kidsClock.ts). When the device is in another zone by then, a note says so.
  */
+import { localTimeZone } from '../../core/time';
 import { isKidsChannel } from '../../data/grade';
-import { t, tx } from '../../i18n';
+import { locale, t, tx } from '../../i18n';
 import type { BedtimeSettings, KidsSettings } from '../../state/store';
 import { h, setAttr, setText } from '../dom';
 import { icon, type IconName } from '../icons';
+import { zoneOffsetText, zonesDiffer } from '../guide/timeZoneLogic';
 import { toast } from '../overlay';
 import type { KidsApi } from './api';
 import { validateBedtime } from './bedtimeLogic';
 import type { GateFlow } from './gate';
+import { isTimeZone, kidsNow } from './kidsClock';
 import { LIMIT_CHOICES, watchedMinutes } from './screenTimeLogic';
 
 export interface SettingsViewOptions {
@@ -56,6 +61,18 @@ function switchRow(label: string, hint: string, checked: boolean, onChange: (on:
     h('span', { class: 'switch' }, input, h('span', { attrs: { 'aria-hidden': 'true' } })),
   );
   return { row, input };
+}
+
+/** "Horário de Brasília (UTC−3)": the zone's localized name, with its offset now. */
+function zoneLabel(timeZone: string, at: number): string {
+  const offset = zoneOffsetText(timeZone, at);
+  try {
+    const name = new Intl.DateTimeFormat(locale(), { timeZone, timeZoneName: 'longGeneric' })
+      .formatToParts(new Date(at))
+      .find((p) => p.type === 'timeZoneName')?.value;
+    if (name && !/^(?:GMT|UTC)(?:[+−-]|$)/.test(name)) return `${name} (${offset})`;
+  } catch {}
+  return `${timeZone.replace(/_/g, ' ')} (${offset})`;
 }
 
 function timeField(label: string, value: string, onChange: (v: string) => void): HTMLElement {
@@ -134,6 +151,16 @@ export function buildSettingsView(api: KidsApi, opts: SettingsViewOptions): HTML
   );
   const used = watchedMinutes(api.screenTime.today());
 
+  // ---- Time zone ----
+  // The routine follows the zone saved last time; saving now adopts the device's current zone. Say so if they differ.
+  const now = kidsNow(ctx);
+  const deviceZone = localTimeZone();
+  const savedZone = isTimeZone(kids.timeZone) ? kids.timeZone : null;
+  const zoneNote =
+    savedZone && zonesDiffer(savedZone, deviceZone, now, 1)
+      ? h('p', { class: 'field__hint kids-settings__zone', text: t('kids.settings.zoneChanged', zoneLabel(savedZone, now), zoneLabel(deviceZone, now)) })
+      : null;
+
   // ---- Routine ----
   const tap = switchRow(t('kids.settings.tap'), t('kids.settings.tapHint'), kids.tapBetweenPrograms, (on) => (kids.tapBetweenPrograms = on));
   const cues = switchRow(t('kids.settings.cues'), t('kids.settings.cuesHint'), kids.transitionCues, (on) => (kids.transitionCues = on));
@@ -145,7 +172,7 @@ export function buildSettingsView(api: KidsApi, opts: SettingsViewOptions): HTML
     on: {
       click: () => {
         if (validate()) return;
-        ctx.store.set({ bedtime: { ...bedtime }, kidsSettings: { ...kids } });
+        ctx.store.set({ bedtime: { ...bedtime }, kidsSettings: { ...kids, timeZone: deviceZone } });
         api.enforce();
         toast(t('kids.settings.saved'), { icon: 'check' });
         opts.onDone(true);
@@ -180,6 +207,7 @@ export function buildSettingsView(api: KidsApi, opts: SettingsViewOptions): HTML
       h('p', { class: 'field__hint', text: `${t('kids.settings.usedToday', used)} ${t('kids.settings.limitHint')}` }),
     ),
     section(t('kids.settings.routine'), 'leaf', tap.row, cues.row),
+    zoneNote,
     h(
       'details',
       { class: 'kids-settings__guidance' },

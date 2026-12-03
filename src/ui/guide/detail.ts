@@ -1,8 +1,11 @@
 /**
  * Program detail sheet: what, where and when; the episode line-up of that airing (each with "Ver no
  * YouTube"), the next airings of the same program, and the actions — watch now, remind me, add to calendar,
- * print the day's schedule (not in kids mode), share, favorite, and "Editar canal" on the viewer's own channels
- * (opens the builder).
+ * print the day's schedule, share, favorite, and "Editar canal" on the viewer's own channels (opens the builder).
+ *
+ * Kids mode (M.guideOffers): no outbound links and no sharing. The attribution stays as text ("Vídeos do YouTube ·
+ * creator", the episode titles); no "Ver no YouTube", creator link, calendar, share, reminders, notification prompt,
+ * print or builder. Watching (tunes a kids channel) and favorites stay.
  *
  * Opened by the guide (click/Enter on a cell, list items), by the bus (`guide:open`) and by deep links
  * (`?canal=<n>&em=<start>`). Navigating to another airing re-renders the same sheet in place (no
@@ -161,6 +164,8 @@ export class DetailSheet {
     const liveSlot = slot && slot.airing.start === airing.start ? slot : null;
     const timeline = airingTimeline(channel, programs, airing, LINEUP_COUNT_LIMIT);
     const reminderOn = hasReminder(s.reminders, channel.id, airing.start);
+    // Kids mode: no outbound links and no sharing (text-only attribution, no calendar, share, reminders or print).
+    const offers = M.guideOffers(s.kids);
 
     this.phase = phase;
     this.boundary =
@@ -203,19 +208,19 @@ export class DetailSheet {
       meta,
       when,
       description ? h('p', { class: 'guide-detail__desc', text: description }) : null,
-      this.credit(airing),
-      reminderOn && phase === 'upcoming' ? this.reminderBox() : null,
-      this.shareBox(),
+      this.credit(airing, offers.creatorLink),
+      offers.reminders && reminderOn && phase === 'upcoming' ? this.reminderBox() : null,
+      offers.share ? this.shareBox() : null,
     );
 
     // --- side column: line-up, next airings, calendar
     const aside = h(
       'div',
       { class: 'guide-detail__aside' },
-      this.lineup(timeline, now, failed, liveSlot),
-      this.nextAirings(channel, airing, title, now, s.reminders),
-      phase === 'past' ? null : this.calendar(channel, airing, title),
-      s.kids ? null : this.printDay(channel, airing),
+      this.lineup(timeline, now, failed, liveSlot, offers.youtubeLinks),
+      this.nextAirings(channel, airing, title, now, s.reminders, offers.reminders),
+      phase === 'past' || !offers.calendar ? null : this.calendar(channel, airing, title),
+      offers.print ? this.printDay(channel, airing) : null,
     );
     this.content.replaceChildren(main, aside);
 
@@ -233,15 +238,19 @@ export class DetailSheet {
         icon(fav ? 'starFilled' : 'star'),
         t(fav ? 'guide.detail.faved' : 'guide.detail.fav'),
       ),
-      h(
-        'button',
-        { class: 'btn btn--ghost', type: 'button', dataset: { fid: 'share' }, on: { click: () => void this.share() } },
-        icon('share'),
-        t('guide.detail.share'),
-      ),
     ];
+    if (offers.share) {
+      buttons.push(
+        h(
+          'button',
+          { class: 'btn btn--ghost', type: 'button', dataset: { fid: 'share' }, on: { click: () => void this.share() } },
+          icon('share'),
+          t('guide.detail.share'),
+        ),
+      );
+    }
     // The viewer's own channel: edit it in the builder (which has no entry points in kids mode).
-    if (channel.user === true && !s.kids) {
+    if (channel.user === true && offers.editChannel) {
       buttons.push(
         h(
           'button',
@@ -260,7 +269,7 @@ export class DetailSheet {
           t('guide.detail.watchNow'),
         ),
       );
-    } else if (phase === 'upcoming' && canRemind(airing.start, now)) {
+    } else if (offers.reminders && phase === 'upcoming' && canRemind(airing.start, now)) {
       buttons.push(
         h(
           'button',
@@ -297,10 +306,10 @@ export class DetailSheet {
     );
   }
 
-  /** Attribution: the videos come from YouTube, by this creator (linked). */
-  private credit(airing: Airing): HTMLElement {
+  /** Attribution: the videos come from YouTube, by this creator (linked, except in kids mode: text only). */
+  private credit(airing: Airing, link: boolean): HTMLElement {
     const creator = airing.program.creator?.trim();
-    const url = M.safeHttpUrl(airing.program.creatorUrl);
+    const url = link ? M.safeHttpUrl(airing.program.creatorUrl) : null;
     return h(
       'p',
       { class: 'guide-detail__credit' },
@@ -314,7 +323,7 @@ export class DetailSheet {
     );
   }
 
-  private lineup(timeline: TimelineEntry[], now: number, failed: ReadonlySet<string>, live: LiveSlot | null): HTMLElement | null {
+  private lineup(timeline: TimelineEntry[], now: number, failed: ReadonlySet<string>, live: LiveSlot | null, links: boolean): HTMLElement | null {
     if (!timeline.length) return null;
     const shown = timeline.slice(0, LINEUP_MAX);
     const more = timeline.length - shown.length;
@@ -322,17 +331,18 @@ export class DetailSheet {
       'section',
       { class: 'guide-detail__section', attrs: { 'aria-labelledby': 'guide-detail-lineup' } },
       h('h3', { class: 'guide-detail__h', id: 'guide-detail-lineup', text: t('guide.detail.lineup') }),
-      h('ol', { class: 'guide-detail__lineup' }, ...shown.map((entry, i) => this.lineupItem(entry, i, now, failed, live))),
+      h('ol', { class: 'guide-detail__lineup' }, ...shown.map((entry, i) => this.lineupItem(entry, i, now, failed, live, links))),
       more > 0 ? h('p', { class: 'guide-detail__more subtle', text: t('guide.detail.lineupMore', more) }) : null,
     );
   }
 
-  private lineupItem(entry: TimelineEntry, index: number, now: number, failed: ReadonlySet<string>, live: LiveSlot | null): HTMLElement {
+  /** One episode of the line-up, with "Ver no YouTube" (kids mode: the title alone, no outbound link). */
+  private lineupItem(entry: TimelineEntry, index: number, now: number, failed: ReadonlySet<string>, live: LiveSlot | null, links: boolean): HTMLElement {
     const ep = entry.episode;
     const onAir = !!live && entry.start <= now && now < entry.end;
     const broken = failed.has(ep.id);
     const seconds = onAir && !ep.live ? (now - entry.start) / 1000 : undefined;
-    const url = M.watchUrl(ep.id, seconds);
+    const url = links ? M.watchUrl(ep.id, seconds) : null;
     const epTitle = ep.title?.trim() || t('guide.yt.video');
     const length = ep.live ? t('guide.detail.liveStream') : ep.duration > 0 ? formatDuration(ep.duration) : '';
     return h(
@@ -370,7 +380,8 @@ export class DetailSheet {
     );
   }
 
-  private nextAirings(channel: Channel, airing: Airing, title: string, now: number, reminders: readonly string[]): HTMLElement {
+  /** "Próximas exibições", each with a reminder bell when it is upcoming (not in kids mode). */
+  private nextAirings(channel: Channel, airing: Airing, title: string, now: number, reminders: readonly string[], bells: boolean): HTMLElement {
     const list = M.nextAirings(channel, this.ctx.grade.programs(), airing, now);
     return h(
       'section',
@@ -400,7 +411,7 @@ export class DetailSheet {
                   h('span', { class: 'guide-detail__next-when', text: whenText }),
                   phase === 'live' ? h('span', { class: 'badge badge--live', text: t('guide.detail.onAir') }) : null,
                 ),
-                phase === 'upcoming'
+                bells && phase === 'upcoming'
                   ? h(
                       'button',
                       {
@@ -594,10 +605,11 @@ export class DetailSheet {
   private async share(): Promise<void> {
     const channel = this.channel;
     const airing = this.airing;
-    if (!channel || !airing) return;
+    if (!channel || !airing || !M.guideOffers(this.ctx.store.get().kids).share) return;
     const title = L.programTitle(airing);
     const url = M.shareUrl(location.href, channel.number, airing.start);
-    const text = t('guide.detail.shareText', title, L.channelLine(channel), L.absoluteWhen(airing.start));
+    // The message travels without the guide's "horários em X" note: the channel's own clock, with the zone named.
+    const text = t('guide.detail.shareText', title, L.channelLine(channel), L.sharedWhen(airing.start, channel.timezone));
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title, text, url });
@@ -618,6 +630,8 @@ export class DetailSheet {
   }
 
   private async enableNotify(): Promise<void> {
+    // Never a permission prompt in kids mode (the button is not shown there either).
+    if (!M.guideOffers(this.ctx.store.get().kids).reminders) return;
     const result = await enableSystemNotifications();
     if (result === 'granted') toast(t('guide.detail.notifyEnabled'), { icon: 'check' });
     else if (result === 'denied') toast(t('guide.detail.notifyDenied'), { icon: 'alert' });

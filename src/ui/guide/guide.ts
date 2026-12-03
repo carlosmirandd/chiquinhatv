@@ -443,9 +443,12 @@ class Guide {
     else if (this.mode === 'list') this.list?.restoreFocus();
   }
 
-  /** `?em=<ms|ISO>&canal=<n|id>` opens that airing's details once the grade is loaded. */
+  /**
+   * `?em=<ms|ISO>&canal=<n|id>` opens that airing's details once the grade is loaded. An ISO time without an offset is
+   * read on the schedule's clock (the day tabs' zone), so a hand-written link means the same airing for everyone.
+   */
   private openDeepLink(): void {
-    const link = M.parseDeepLink(location.search);
+    const link = M.parseDeepLink(location.search, this.channelZone());
     if (!link) return;
     try {
       history.replaceState(history.state, '', M.withoutInstant(location.href));
@@ -533,7 +536,8 @@ class Guide {
   private toggleReminder(channelId: string, start: number): void {
     const { store } = this.ctx;
     const channel = this.ctx.grade.channel(channelId);
-    if (!channel) return;
+    // Kids mode offers no reminders (the sheet shows no bell); never change them from there.
+    if (!channel || !M.guideOffers(store.get().kids).reminders) return;
     const key = reminderKey(channelId, start);
     const list = store.get().reminders;
     const adding = !list.includes(key);

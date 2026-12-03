@@ -346,7 +346,12 @@ export class Manager implements BuilderView {
       action: {
         label: t('builder.undo'),
         run: () => {
+          // A channel created or duplicated meanwhile may have filled the list again: then nothing comes back.
           const back = lib.restore(removed);
+          if (!back) {
+            toast(t('builder.limitChannels', LIMITS.channels), { icon: 'alert' });
+            return;
+          }
           toast(t('builder.restored', back.number), { icon: 'check' });
         },
       },

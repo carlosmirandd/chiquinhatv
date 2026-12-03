@@ -6,8 +6,9 @@
  * (titles, durations), which may not be kept for more than 30 days: a copy is stored and served only while its
  * `generatedAt` is less than 30 days old, and deleted after that.
  *
- *   navigations (index, /kids/, privacidade, travar-tela)  network first (4 s), cached shell as fallback
- *   grade.json                                 network first (4 s), cached copy (< 30 days old) as fallback
+ *   navigations (index, /kids/, privacidade, travar-tela)  network first (4 s), cached shell as fallback (also on a 5xx)
+ *   grade.json                                 network first (4 s), cached copy (< 30 days old) as fallback (also on an
+ *                                              HTTP error)
  *   /assets/* (hashed, immutable)              cache first
  *   other same-origin files (icons, manifests) stale-while-revalidate
  *
@@ -240,9 +241,12 @@ async function navigation(event) {
   })();
   // Keep the preload / cache update alive even if the cached copy answers first.
   event.waitUntil(network.catch(() => undefined));
+  // On one of our pages, a server error (the host during an incident or a deploy) counts as no answer: the cached
+  // copy is better than the host's error page. Without a cached copy, the error itself is returned (below).
+  const usable = key ? network.then(rejectServerError) : network;
 
   try {
-    return await withTimeout(network, key ? NETWORK_TIMEOUT_MS : 0);
+    return await withTimeout(usable, key ? NETWORK_TIMEOUT_MS : 0);
   } catch {
     if (key) {
       const cached = await cache.match(key);
@@ -255,12 +259,12 @@ async function navigation(event) {
       if (channel) target.searchParams.set('canal', channel[1]);
       if (await cache.match(ROOT_PAGE)) return Response.redirect(target.href, 302);
     }
-    // Still waiting for the network is better than an error when nothing is cached.
+    // Still waiting for the network (or its error page) is better than nothing when no copy is cached.
     return network;
   }
 }
 
-/** grade.json: network first; on a slow or missing network, the cached copy while its data is fresh. */
+/** grade.json: network first; on a slow or missing network, or an HTTP error, the cached copy while its data is fresh. */
 async function gradeNetworkFirst(request) {
   const cache = await caches.open(RUNTIME);
   const network = fetch(request).then(async (res) => {
@@ -268,10 +272,23 @@ async function gradeNetworkFirst(request) {
     return res;
   });
   try {
-    return await withTimeout(network, NETWORK_TIMEOUT_MS);
+    return await withTimeout(
+      network.then((res) => {
+        if (!res.ok) throw res;
+        return res;
+      }),
+      NETWORK_TIMEOUT_MS,
+    );
   } catch {
+    // No fresh copy: the network's own answer, error status included (the page reports it).
     return (await freshCachedGrade(cache)) || network;
   }
+}
+
+/** Passes a response through, or rejects with it when it is a server error (5xx). */
+function rejectServerError(res) {
+  if (res.status >= 500) throw res;
+  return res;
 }
 
 /** True when a grade.json response was generated less than 30 days ago (its YouTube data may still be kept). */

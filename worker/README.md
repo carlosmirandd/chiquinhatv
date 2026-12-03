@@ -9,8 +9,9 @@ ao navegador. O site funciona sem ele. Com ele, quatro recursos são ligados:
 - **"Criar canal"** (`/resolve`, `/videos`): importar playlists, vídeos e canais do YouTube com título, duração e
   disponibilidade;
 - **"Reportar um problema"** (`/report`): o relato vira uma issue no GitHub, sem conta e sem dado pessoal;
-- **revalidação semanal** (cron): toda segunda-feira ele confere a grade publicada e mantém a issue
-  **"Vídeos indisponíveis na grade"** atualizada.
+- **revalidação semanal** (cron): toda segunda-feira ele confere a grade publicada, mantém a issue
+  **"Vídeos indisponíveis na grade"** atualizada e dispara o Deploy do site quando o agendamento semanal não rodou
+  (o GitHub desliga agendamentos depois de 60 dias sem commits).
 
 > **English summary.** A dependency-free Cloudflare Worker that keeps the API keys away from the browser. It serves
 > a shared clock (`GET /time`), YouTube lookups for the channel builder (`GET /resolve`, `GET /videos`, validated,
@@ -28,7 +29,7 @@ ao navegador. O site funciona sem ele. Com ele, quatro recursos são ligados:
 | `GET /resolve?url=…`    | Playlist, vídeo, canal ou @handle → lista de vídeos com disponibilidade | 6 h                    | 120/min, e 20/min que gastam cota |
 | `GET /videos?ids=a,b,c` | Disponibilidade de até 50 vídeos                                        | 6 h                    | 120/min, e 20/min que gastam cota |
 | `POST /report`          | Relato de problema → issue (ou comentário) no GitHub                    | não                    | **5 por hora**                    |
-| cron `0 9 * * MON`      | Revalida a grade publicada e sincroniza a issue                         | não                    | —                                 |
+| cron `0 9 * * MON`      | Revalida a grade publicada, sincroniza a issue e religa o Deploy se preciso | não                | —                                 |
 
 Qualquer outra rota responde `404 {"error":"not-found"}`. Todas as respostas são JSON (menos o `204` do
 `/report` e do preflight), com `X-Content-Type-Options: nosniff` e `Referrer-Policy: no-referrer`.
@@ -61,7 +62,7 @@ Aceita o que uma pessoa costuma copiar do YouTube:
 | `watch?v=ID&list=PL…`                                                                                                        | a **playlist** (para um canal de TV, a playlist é a unidade útil) |
 | `youtube.com/@handle`, `@handle`, `youtube.com/channel/UC…`, `UC…` solto                                                     | os envios do canal (playlist `UU…`)                               |
 | `youtube.com/shorts/…`                                                                                                       | recusado: `shorts`                                                |
-| mixes (`RD…`), "Gostei" (`LL`), "Assistir mais tarde" (`WL`)                                                                 | recusado: `unsupported-playlist` (a API não lê)                   |
+| mixes (`RD…`), "Gostei" (`LL`), "Assistir mais tarde" (`WL`), envios (`UL…`), fila de reprodução (`TL…`)                     | recusado: `unsupported-playlist` (a API não lê); com `watch?v=ID&list=…`, vale o vídeo |
 
 ```json
 {
@@ -162,13 +163,13 @@ Erros respondem `{"error": "<código>"}`. Os `429` e `503` trazem `Retry-After` 
 | 413  | `payload-too-large`                                                                                     | Relato com mais de 4 KB                                                                          |
 | 415  | `unsupported-media-type`                                                                                | `/report` sem `Content-Type: application/json`                                                   |
 | 422  | `unknown-channel`                                                                                       | O canal do relato não existe na grade publicada (canais criados pelo usuário não são relatáveis) |
-| 429  | `rate-limited`                                                                                          | Limite por IP atingido                                                                           |
+| 429  | `rate-limited`                                                                                          | Limite por IP atingido, ou orçamento diário de cota deste IP esgotado (`Retry-After` até a virada) |
 | 500  | `internal-error`                                                                                        | Erro inesperado (registrado nos logs)                                                            |
 | 501  | `youtube-not-configured`                                                                                | Falta o secret `YOUTUBE_API_KEY`                                                                 |
 | 501  | `reports-not-configured`                                                                                | Falta o secret `GITHUB_TOKEN` ou o `GITHUB_REPO`                                                 |
 | 502  | `upstream-error`                                                                                        | A YouTube Data API falhou                                                                        |
 | 502  | `report-failed`                                                                                         | O GitHub recusou ou não respondeu                                                                |
-| 503  | `quota-exceeded`                                                                                        | A cota diária do YouTube acabou; o Worker para de chamar a API por 30 min                        |
+| 503  | `quota-exceeded`                                                                                        | A cota diária do YouTube acabou, ou o orçamento diário do Worker; `Retry-After` até a meia-noite do Pacífico (ou 30 min) |
 
 ## Configuração
 
@@ -184,7 +185,10 @@ Ficam no arquivo, porque não são segredo. Cada uma tem um comentário `>>> CHA
 | `REGION`          | `BR`                                                     | País (ISO 3166-1) em que os vídeos precisam tocar                                                                                                                                         |
 
 Chamadas sem cabeçalho `Origin` (curl, servidores) não passam pelo CORS. Para o navegador, só as origens da lista
-recebem `Access-Control-Allow-Origin`, e o preflight `OPTIONS` responde `204`.
+recebem `Access-Control-Allow-Origin`, e o preflight `OPTIONS` responde `204`. Um pedido sem `Origin` que outro site
+iniciou (`Sec-Fetch-Site: cross-site`/`same-site`, ou um `Referer` de site fora da lista) recebe
+`403 origin-not-allowed` em `/resolve`, `/videos` e `/report`, para nenhum site gastar a cota com os visitantes dele.
+curl, servidores, a barra de endereço e páginas da mesma origem continuam iguais.
 
 ### Secrets
 
@@ -193,7 +197,7 @@ Nunca vão para o arquivo nem para o git.
 | Secret            | Obrigatório                           | Para quê                                                                                                      |
 | ----------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `YOUTUBE_API_KEY` | para `/resolve`, `/videos` e o cron   | Chave da YouTube Data API v3 (a mesma do GitHub Actions; veja `docs/SETUP.md`, passo 2)                       |
-| `GITHUB_TOKEN`    | para `/report` e para a issue do cron | Token _fine-grained_ com acesso **só a este repositório** e permissão **Issues: Read and write**, e nada mais |
+| `GITHUB_TOKEN`    | para `/report`, a issue do cron e religar o Deploy | Token _fine-grained_ com acesso **só a este repositório** e permissões **Issues: Read and write** e **Actions: Read and write**, e nada mais |
 
 ```powershell
 npx wrangler secret put YOUTUBE_API_KEY --config worker/wrangler.toml
@@ -205,7 +209,7 @@ Sem `GITHUB_TOKEN`, `/report` responde `501` e o cron só registra o resultado n
 ### Limites por IP (bindings `[[ratelimits]]`)
 
 O `wrangler.toml` declara três bindings do [Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
-Eles contam por local da Cloudflare e são aproximados. São opcionais: sem eles (ou se o binding falhar), o Worker usa
+Eles contam por local da Cloudflare e são aproximados (no IPv6, todo limite conta por bloco /64). São opcionais: sem eles (ou se o binding falhar), o Worker usa
 _token buckets_ em memória, por isolate.
 
 | Binding           | Regra          | Conta                                                                                      |
@@ -308,9 +312,13 @@ zerada à meia-noite do horário do Pacífico.
 | Cron semanal                        | ⌈vídeos da grade/50⌉, no máximo 40            |
 | `npm run grade:sync` (deploy)       | 1 + ⌈itens/50⌉ por playlist, mais ⌈vídeos/50⌉ |
 
-O Worker registra as unidades gastas em cada chamada (evento `youtube-quota` nos logs). Na pior conta, um único IP
-que só faça buscas novas gasta 20 × 9 = 180 unidades por minuto antes de levar `429`. Se a cota acabar, o Worker
-responde `503 quota-exceeded` por 30 minutos sem chamar o YouTube, e o que já está em cache continua servindo.
+O Worker registra as unidades gastas em cada chamada (evento `youtube-quota` nos logs) e controla um **orçamento
+diário**: cada busca fora do cache reserva o pior caso (9 para playlist ou @handle, 1 para um vídeo, 1 a cada 50 ids)
+e devolve o que não usou. `YOUTUBE_DAILY_BUDGET` (padrão 8000, sobrando o resto para o cron e o deploy) vale para
+todo mundo; `YOUTUBE_DAILY_BUDGET_PER_IP` (padrão 1000) vale por IPv4 ou por bloco /64 de IPv6. Os dois zeram à
+meia-noite do horário do Pacífico. O contador é o Durable Object `QUOTA` (`QuotaCounter`, SQLite, plano grátis); sem
+ele, cada isolate conta sozinho. Se a cota do YouTube acabar mesmo assim, o Worker responde `503 quota-exceeded` sem
+chamar a API, e o que já está em cache continua servindo.
 
 ## Cache
 
@@ -350,8 +358,10 @@ outros, siga o roteiro da issue (tirar o vídeo com `exclude`, trocar a fonte) e
 - O Worker **não guarda IP**, não usa cookies e não tem analytics. Os logs registram eventos (tipo de relato, canal,
   unidades de cota, erros), nunca IP, chave, token ou o texto dos relatos.
 - O texto do relato é limpo antes de ir para o GitHub: e-mails, telefones, CPFs e outras sequências longas de números,
-  links que não sejam do YouTube e caracteres invisíveis são removidos, e `@menções` são neutralizadas para não notificar
-  ninguém. Tudo que vem de fora (títulos, nomes, notas) é escapado no Markdown e aparece como texto, nunca como link,
+  links (inclusive os do YouTube, que aparecem como texto) e caracteres invisíveis são removidos, `@menções` são
+  neutralizadas para não notificar ninguém, e referências como `#12`, `dono/repo#12` e `GH-12` são quebradas com um
+  espaço invisível para não virarem link. O limite de tamanho do `/report` vale enquanto o corpo é lido, inclusive em
+  envios *chunked*. Tudo que vem de fora (títulos, nomes, notas) é escapado no Markdown e aparece como texto, nunca como link,
   imagem ou HTML.
 - A issue diz que o relato é anônimo e mostra só o que estava no ar: canal, programa, vídeo e horário.
 - Não é um proxy aberto do YouTube. Só existem as rotas acima, as entradas são validadas por regex e parser de URL, os

@@ -150,16 +150,18 @@ export class Toolbar {
         ? h(
             'div',
             { class: 'segmented guide__zoom', attrs: { role: 'group', 'aria-label': t('guide.zoom') } },
-            ...ZOOM_LEVELS.map((z) =>
-              h('button', {
+            ...ZOOM_LEVELS.map((z) => {
+              const visible = `${nf.format(z / ZOOM_LEVELS[0])}×`;
+              return h('button', {
                 type: 'button',
-                text: `${nf.format(z / ZOOM_LEVELS[0])}×`,
+                text: visible,
                 title: t(`guide.zoom.${z}`),
-                attrs: { 'aria-pressed': String(s.zoom === z), 'aria-label': t(`guide.zoom.${z}`) },
+                // The accessible name starts with the visible text ("2× — Ampliada"), so "click 2×" works.
+                attrs: { 'aria-pressed': String(s.zoom === z), 'aria-label': L.namedControl(visible, t(`guide.zoom.${z}`)) },
                 dataset: { fid: `zoom:${z}` },
                 on: { click: () => this.actions.zoom(z) },
-              }),
-            ),
+              });
+            }),
           )
         : null,
       s.ready
@@ -292,7 +294,7 @@ export class Toolbar {
               type: 'button',
               text: l.short,
               title: l.long,
-              attrs: { 'aria-pressed': String(s.langFilter === l.value), 'aria-label': l.long },
+              attrs: { 'aria-pressed': String(s.langFilter === l.value), 'aria-label': L.namedControl(l.short, l.long) },
               dataset: { fid: `lang:${l.value}` },
               on: { click: () => this.actions.lang(l.value) },
             }),

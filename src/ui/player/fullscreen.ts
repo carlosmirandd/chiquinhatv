@@ -5,6 +5,9 @@
  * "Ativar som", CH±, exit) sits BELOW it — a squeeze-back layout, so nothing is ever drawn over the player.
  * iPhone Safari has no element fullscreen: a CSS pseudo-fullscreen (fixed, 100dvh, safe-area padding) is used instead.
  * Esc (and the Back key of TV remotes) leaves the pseudo mode; the browser handles Esc for the native one.
+ * While the pseudo mode covers the page, everything it covers is `inert` (out of the Tab order and the accessibility
+ * tree, like the rest of the page in a native fullscreen): the skip link can never appear over the video and
+ * VoiceOver/Tab stay on the player and its bar. Sheets and toasts, opened above the stage, stay usable.
  */
 import { isTypingTarget } from '../dom';
 import { hasOpenSheet } from '../overlay';
@@ -36,6 +39,26 @@ const NATIVE_TIMEOUT_MS = 1200;
 
 let current: FullscreenController | null = null;
 
+/** Never made inert: overlays drawn above the stage (sheets, toasts), live regions and non-rendered elements. */
+const KEEP_ABOVE = '.sheet-backdrop, .toasts, [aria-live], script, noscript, style, template';
+
+/**
+ * What the pseudo-fullscreen stage covers: every sibling of the stage and of each of its ancestors up to <body>
+ * (header, skip link, guide, hint, footer…), except the overlays in KEEP_ABOVE.
+ */
+export function coveredSiblings(stage: Element, keep: string = KEEP_ABOVE): Element[] {
+  const out: Element[] = [];
+  let node: Element = stage;
+  while (node.parentElement && !node.matches('body')) {
+    const parent: Element = node.parentElement;
+    for (const sibling of Array.from(parent.children)) {
+      if (sibling !== node && !sibling.matches(keep)) out.push(sibling);
+    }
+    node = parent;
+  }
+  return out;
+}
+
 /** Toggle the player fullscreen from anywhere (e.g. a remote-control shortcut). No-op before the panel mounts. */
 export function toggleFullscreen(): void {
   current?.toggle();
@@ -58,6 +81,8 @@ export function createFullscreen(stage: HTMLElement): FullscreenController {
   let attempts = 0;
   /** Control that opened the fullscreen, focused again on the way out (keyboard and remote users). */
   let returnFocus: HTMLElement | null = null;
+  /** Elements this controller made inert for the pseudo mode (exactly these are released on exit). */
+  let isolated: HTMLElement[] = [];
 
   const nativeElement = (): Element | null => doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
   const nativeSupported = (): boolean =>
@@ -84,6 +109,19 @@ export function createFullscreen(stage: HTMLElement): FullscreenController {
     } catch {}
   }
 
+  /** Pseudo mode: make the covered page inert; afterwards give back exactly what was taken. */
+  function isolate(on: boolean): void {
+    if (on && !isolated.length) {
+      isolated = coveredSiblings(stage).filter(
+        (node): node is HTMLElement => node instanceof HTMLElement && !node.inert,
+      );
+      for (const node of isolated) node.inert = true;
+    } else if (!on && isolated.length) {
+      for (const node of isolated) node.inert = false;
+      isolated = [];
+    }
+  }
+
   function sync(): void {
     if (isNative()) {
       nativeReached = true;
@@ -97,6 +135,7 @@ export function createFullscreen(stage: HTMLElement): FullscreenController {
     stage.classList.toggle('player-stage--fs', active);
     stage.classList.toggle('player-stage--pseudo-fs', pseudo);
     document.documentElement.classList.toggle('player-fs-lock', pseudo);
+    isolate(pseudo);
     if (active === lastActive) return;
     lastActive = active;
     if (!active) {

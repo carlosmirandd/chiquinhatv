@@ -185,7 +185,7 @@
 }
 
 .is-current .builder-steps__num {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--text-on-brand);
 }
 
@@ -770,7 +770,7 @@
 }
 
 .builder-video__duration.is-live {
-  color: var(--live);
+  color: var(--live-ink);
   font-weight: 700;
 }
 
@@ -841,7 +841,7 @@
 }
 
 .builder-mode.is-selected .builder-mode__icon {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--text-on-brand);
 }
 
