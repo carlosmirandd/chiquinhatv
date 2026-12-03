@@ -91,14 +91,29 @@ export class LivePlayer {
     this.host.dataset.status = 'idle';
 
     const { store } = deps;
-    store.select((s) => s.muted, () => this.applyAudio());
-    store.select((s) => s.volume, () => this.applyAudio());
-    store.select((s) => s.hadGesture, () => this.applyAudio());
-    store.select((s) => s.captions, (on) => this.onCaptionsPref(on));
-    store.select((s) => s.channelId, () => {
-      this.retriedError.clear();
-      this.sync(true);
-    });
+    store.select(
+      (s) => s.muted,
+      () => this.applyAudio(),
+    );
+    store.select(
+      (s) => s.volume,
+      () => this.applyAudio(),
+    );
+    store.select(
+      (s) => s.hadGesture,
+      () => this.applyAudio(),
+    );
+    store.select(
+      (s) => s.captions,
+      (on) => this.onCaptionsPref(on),
+    );
+    store.select(
+      (s) => s.channelId,
+      () => {
+        this.retriedError.clear();
+        this.sync(true);
+      },
+    );
 
     // Autoplay only while at least half of the player is on screen (below the sticky header).
     this.observeVisibility();
@@ -145,9 +160,10 @@ export class LivePlayer {
       playsinline: '1',
       iv_load_policy: '3',
       cc_load_policy: s.captions ? '1' : '0',
-      cc_lang_pref: s.lang,
       hl: s.lang === 'pt' ? 'pt-BR' : 'en',
     });
+    // cc_lang_pref only with captions on: on its own it makes YouTube show that language's captions anyway.
+    if (s.captions) params.set('cc_lang_pref', s.lang);
     const iframe = document.createElement('iframe');
     iframe.id = 'yt-player';
     const first = this.current && !this.current.unplayable ? this.current.episode.id : '';
@@ -179,7 +195,8 @@ export class LivePlayer {
               this.sync(true);
             }
             // The captions preference changed while this player was getting ready.
-            if (this.deps.store.get().captions !== this.builtCaptions) setTimeout(() => void this.rebuild(), 0);
+            if (this.deps.store.get().captions !== this.builtCaptions)
+              setTimeout(() => void this.rebuild(), 0);
             resolve();
           },
           onStateChange: (e) => current() && this.onState(e.data),
@@ -197,6 +214,18 @@ export class LivePlayer {
   private onCaptionsPref(on: boolean): void {
     // Not ready yet: onReady compares the preference with the one the player was built with.
     if (this.player && this.ready && on !== this.builtCaptions) void this.rebuild();
+  }
+
+  /**
+   * cc_load_policy=0 is not a promise: a video whose owner turned captions on by default, or a caption choice the
+   * iframe remembers, still shows them. When the viewer turned captions off, the captions module is unloaded too
+   * (best effort: the method is optional and any failure is ignored).
+   */
+  private hideCaptionsIfOff(): void {
+    if (this.deps.store.get().captions) return;
+    try {
+      this.player?.unloadModule?.('captions');
+    } catch {}
   }
 
   /** Replace the YouTube player by a new one (same mount, current preferences) and re-tune live. */
@@ -469,7 +498,9 @@ export class LivePlayer {
     this.current = slot;
 
     // Announce program/episode changes (the UI updates titles, progress, guide highlight).
-    const slotKey = slot ? `${slot.channel.id}|${slot.airing.start}|${slot.episodeStart}|${slot.episode.id}` : '';
+    const slotKey = slot
+      ? `${slot.channel.id}|${slot.airing.start}|${slot.episodeStart}|${slot.episode.id}`
+      : '';
     if (slotKey !== this.lastSlotKey || force) {
       this.lastSlotKey = slotKey;
       this.deps.bus.emit('slot:changed', { slot });
@@ -670,6 +701,7 @@ export class LivePlayer {
     if (state === PlayerState.PLAYING) {
       this.playingConfirmed = true;
       this.setStatus('playing');
+      this.hideCaptionsIfOff();
       if (slot && !slot.episode.live) {
         const expected = this.livePosition(slot);
         if (Math.abs(this.currentTime() - expected) > 3) {

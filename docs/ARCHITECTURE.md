@@ -98,8 +98,9 @@ A cada segundo o motor pergunta ao agendador o que está no ar:
 
 Outros detalhes: falhas passageiras expiram em 30 min mesmo numa sessão longa (vídeo não incorporável fica 7 dias);
 a tela "a seguir" sobrevive a menus, troca de aba e desligar/ligar; "Voltar ao vivo" nunca retoma um vídeo parado,
-sintoniza o slot de novo; as legendas usam só parâmetros documentados (`cc_load_policy`, `cc_lang_pref`) e mudar a
-preferência recria o player; o som só é liberado numa ativação real do usuário (clique ou tecla, não um toque que
+sintoniza o slot de novo; as legendas ligam com `cc_load_policy=1` e `cc_lang_pref` (mandado só com legenda ligada, porque sozinho ele
+liga a legenda) e mudar a preferência recria o player; com a legenda desligada, o módulo de legendas é descarregado
+quando o vídeo começa, para esconder legendas que o vídeo liga por padrão; o som só é liberado numa ativação real do usuário (clique ou tecla, não um toque que
 começa a rolar a página).
 
 Uma aba aberta por dias confere o `grade.json` a cada 3 h e na volta para a aba: só uma grade com `generatedAt` mais

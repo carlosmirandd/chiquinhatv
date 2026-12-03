@@ -693,6 +693,7 @@ describe('LivePlayer: captions preference', () => {
     await h.start();
     const first = h.yt;
     expect(first.params.get('cc_load_policy')).toBe('0');
+    expect(first.params.has('cc_lang_pref')).toBe(false);
     h.yt.emitState(PlayerState.PLAYING);
     await h.run(30);
 

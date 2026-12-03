@@ -16,8 +16,8 @@ export const PlayerState = {
 export type YTErrorCode = 2 | 5 | 100 | 101 | 150 | 153;
 
 /**
- * Documented player methods only. Captions, for instance, are set with the cc_load_policy / cc_lang_pref
- * parameters when the player is created, not with the undocumented loadModule/setOption calls.
+ * Documented player methods, plus one optional undocumented call (unloadModule) used only to keep captions hidden
+ * when the viewer turned them off. Captions are turned on with the cc_load_policy / cc_lang_pref parameters.
  */
 export interface YTPlayer {
   loadVideoById(opts: { videoId: string; startSeconds?: number; endSeconds?: number }): void;
@@ -39,6 +39,8 @@ export interface YTPlayer {
   getPlayerState(): number;
   getVideoData(): { video_id: string; title: string; author: string; isLive?: boolean };
   getIframe(): HTMLIFrameElement;
+  /** Not in the reference: only used, when present, to keep captions hidden while the viewer turned them off. */
+  unloadModule?(module: string): void;
   destroy(): void;
 }
 
@@ -117,6 +119,8 @@ export function parseVideoId(input: string): string | null {
   const s = input.trim();
   if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
   const m =
-    /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/.exec(s);
+    /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/.exec(
+      s,
+    );
   return m?.[1] ?? null;
 }
