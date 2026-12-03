@@ -1,0 +1,5 @@
+# ChiquinhaTV: linear TV of curated YouTube videos. No accounts, no tracking.
+# The kids area lives at /kids/ (child-directed). Per-channel share pages live at /c/<number>/.
+User-agent: *
+Allow: /
+Disallow: /assets/*.map$

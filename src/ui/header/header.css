@@ -1,0 +1,354 @@
+/*
+ * Header (#app-header). The sticky, translucent bar itself is `.app-header` in base.css; this file lays out its
+ * content. --header-h on :root is measured by header.ts (safe-area included).
+ */
+
+/* Anchors and scrollIntoView() land below the sticky header. */
+html {
+  scroll-padding-top: calc(var(--header-h) + var(--sp-2));
+}
+
+.header {
+  transition: box-shadow var(--dur) var(--ease);
+}
+
+.header.is-scrolled {
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.header__inner {
+  max-width: var(--content-max);
+  min-height: 64px;
+  margin: 0 auto;
+  padding: var(--sp-2) var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.header__spacer {
+  flex: 1;
+}
+
+/* ---------- Brand ---------- */
+.header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 44px;
+  margin-left: calc(-1 * var(--sp-1));
+  padding: 2px var(--sp-2) 2px var(--sp-1);
+  border-radius: var(--r-pill);
+  color: var(--text);
+}
+
+.header__brand:hover {
+  text-decoration: none;
+}
+
+.header__logo {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.header__brand:hover .header__logo {
+  transform: rotate(-6deg) scale(1.06);
+}
+
+.header__wordmark {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.header__wordmark-tv {
+  color: var(--brand);
+}
+
+/* ---------- Navigation ---------- */
+.header__nav {
+  margin-left: var(--sp-3);
+}
+
+.header__nav-list {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.header__link:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.header__link[aria-current] {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.header__link svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* "Ao vivo" carries the live dot; it pulses while the live screen is the current section. */
+.header__link--live::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--live);
+}
+
+.header__link--live[aria-current]::before {
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+.header__link--kids {
+  margin-left: var(--sp-1);
+  background: var(--mint-soft);
+  color: var(--mint-strong);
+}
+
+.header__link--kids:hover {
+  background: color-mix(in srgb, var(--mint) 40%, var(--mint-soft));
+  color: var(--mint-strong);
+}
+
+/* ---------- Clock & tools ---------- */
+.header__clock {
+  padding: 0 var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.header__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.header__install {
+  margin-right: var(--sp-1);
+}
+
+.header__lang {
+  margin: 0 var(--sp-1);
+}
+
+.header__lang button {
+  min-width: 40px;
+  min-height: 34px;
+}
+
+.header__menu-btn {
+  display: none;
+}
+
+/* Medium widths: the install button keeps only its icon. */
+@media (max-width: 1180px) {
+  .header__install {
+    position: relative;
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+
+  .header__install-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Narrow screens: logo, clock and the menu sheet. */
+@media (max-width: 960px) {
+  .header__nav,
+  .header__tools {
+    display: none;
+  }
+
+  .header__menu-btn {
+    display: inline-grid;
+  }
+
+  .header__clock {
+    padding: 0 var(--sp-1);
+  }
+}
+
+@media (max-width: 360px) {
+  .header__wordmark {
+    font-size: var(--fs-lg);
+  }
+
+  .header__logo {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__link--live[aria-current]::before {
+    animation: none;
+  }
+}
+
+/* ---------- Kids mode: logo, clock, lock ---------- */
+.header__inner--kids {
+  min-height: 72px;
+}
+
+.header__inner--kids .header__logo {
+  width: 48px;
+  height: 48px;
+}
+
+.header__kids-badge {
+  height: 28px;
+  font-size: var(--fs-xs);
+}
+
+.header__clock--kids {
+  color: var(--text);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+
+.header__exit {
+  min-height: 48px;
+  padding: 0 var(--sp-4);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.header__exit svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 420px) {
+  .header__inner--kids .header__wordmark {
+    display: none;
+  }
+}
+
+/* ---------- TV mode (10-foot UI) ---------- */
+html.tv .header__inner {
+  min-height: 76px;
+}
+
+html.tv .header__link {
+  min-height: 48px;
+  padding: 0 var(--sp-5);
+  font-size: var(--fs-md);
+}
+
+/* Language and theme live in the settings sheet on a TV: fewer stops for the remote. */
+html.tv .header__lang,
+html.tv .header__theme {
+  display: none;
+}
+
+html.tv .header :is(a, button):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  transform: scale(1.04);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+/* ---------- Menu sheet (narrow screens) ---------- */
+.header-menu__list {
+  display: grid;
+  gap: 2px;
+}
+
+.header-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--sp-2) var(--sp-2);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-align: start;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.header-menu__item:hover {
+  background: var(--surface-hover);
+}
+
+.header-menu__label {
+  flex: 1;
+}
+
+.header-menu__item > svg:last-child {
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+}
+
+.header-menu__prefs {
+  display: grid;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.header-menu__pref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.header-menu__pref-label {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.header-menu__pref .segmented button {
+  min-height: 36px;
+}

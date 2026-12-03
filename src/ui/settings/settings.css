@@ -1,0 +1,566 @@
+/* Settings module: footer, settings sheet, about sheet, privacy sheet, erase confirmation. */
+
+/* ================= Footer ================= */
+/* The footer sits outside <main>, so it brings its own centred container. */
+.site-footer.footer {
+  display: block;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter) calc(var(--sp-8) + var(--safe-bottom));
+  border-top: 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.footer__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-4) var(--sp-6);
+  padding-top: var(--sp-6);
+  /* A row of polka dots instead of a plain rule. */
+  background: radial-gradient(circle, var(--border-strong) 1.4px, transparent 1.9px) top left / 12px 6px repeat-x;
+}
+
+.footer__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.footer__logo {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.footer__brand-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.footer__name {
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.footer__name span {
+  color: var(--brand);
+}
+
+.footer__tagline {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.footer__link:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.footer__link svg {
+  width: 16px;
+  height: 16px;
+}
+
+.footer__legal {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.footer__legal svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--live);
+}
+
+.footer__meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.footer__version {
+  font-variant-numeric: tabular-nums;
+}
+
+.footer__meta svg {
+  width: 14px;
+  height: 14px;
+  color: var(--brand);
+}
+
+.footer__meta svg path,
+.about__made svg path {
+  fill: currentColor;
+}
+
+@media (max-width: 720px) {
+  .footer__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .footer__links,
+  .footer__meta {
+    justify-content: flex-start;
+  }
+
+  .footer__links {
+    margin-left: calc(-1 * var(--sp-3));
+  }
+}
+
+html.kids .footer__link {
+  min-height: 48px;
+}
+
+html.tv .footer__link {
+  min-height: 48px;
+  font-size: var(--fs-md);
+}
+
+html.tv .footer :is(a, button):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  transform: scale(1.04);
+}
+
+/* ================= Settings sheet ================= */
+.settings {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.settings__note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--mint-soft);
+  color: var(--mint-strong);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.settings__note svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.settings__group {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.settings__group-title {
+  padding: 0 var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Inset grouped list (one card per group). */
+.settings__list {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.settings__row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  width: 100%;
+  min-height: 58px;
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+}
+
+/* Hairline between visible rows, inset after the icon (hidden placeholders are skipped). */
+.settings__list > .settings__row:not([hidden]) ~ .settings__row:not([hidden])::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(var(--sp-4) + 32px + var(--sp-3));
+  right: 0;
+  border-top: 1px solid var(--border);
+}
+
+.settings__row--action,
+.settings__row--switch {
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.settings__row--action:hover,
+.settings__row--switch:hover {
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+
+/* The list clips its corners: draw the focus ring inside the row. */
+.settings__row--action:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--r-lg);
+}
+
+.settings__text {
+  display: grid;
+  flex: 1 1 160px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings__label {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.settings__hint {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+
+.settings__row--danger .settings__label {
+  color: var(--danger);
+}
+
+.settings__row > svg:last-child {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-3);
+}
+
+.settings__control {
+  margin-left: auto;
+}
+
+.settings__control .segmented button {
+  min-height: 34px;
+}
+
+.settings__value {
+  margin-left: auto;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.settings__row .switch {
+  margin-left: auto;
+}
+
+html.kids .settings__row,
+html.tv .settings__row {
+  min-height: 68px;
+}
+
+html.tv .settings__row--action:focus-visible,
+html.tv .settings__row--switch:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--r-lg);
+}
+
+/* ================= Erase confirmation ================= */
+.settings-confirm__text {
+  color: var(--text-2);
+}
+
+.settings-confirm__warning {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--danger);
+}
+
+.settings-confirm__warning svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* ================= About sheet ================= */
+.about__hero {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-lg);
+  /* Polka dots, like Chiquinha's collar. */
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--brand) 16%, transparent) 2px, transparent 2.6px) 0 0 / 18px 18px,
+    var(--brand-soft);
+}
+
+.about__logo {
+  width: 76px;
+  height: 76px;
+  flex: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.12));
+}
+
+.about__hero-text {
+  display: grid;
+  gap: 2px;
+}
+
+.about__name {
+  color: var(--text);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.about__name span {
+  color: var(--brand);
+}
+
+.about__tagline {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.about__lead {
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+}
+
+.about__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--mint-soft);
+  color: var(--mint-strong);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.about__pill svg {
+  width: 16px;
+  height: 16px;
+}
+
+.about__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.about__note svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  color: var(--live);
+}
+
+.about__section {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.about__heading {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.about__muted {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.about__steps {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-1) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: about-step;
+}
+
+.about__step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  counter-increment: about-step;
+}
+
+.about__step::before {
+  content: counter(about-step);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--accent);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A thin line joins the three steps: schedule → clock → player. */
+.about__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: calc(-1 * var(--sp-3) + 4px);
+  left: 15px;
+  border-left: 2px dotted var(--border-strong);
+}
+
+.about__step-title {
+  display: block;
+  margin-top: 5px;
+  font-weight: 700;
+}
+
+.about__step-text {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.about__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.about__made {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.about__made svg {
+  width: 16px;
+  height: 16px;
+  color: var(--brand);
+}
+
+.about__version {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= Privacy sheet ================= */
+.privacy__lead {
+  color: var(--text-2);
+}
+
+.privacy__list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.privacy__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.privacy__item svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  color: var(--success);
+}
+
+.privacy__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.privacy__erase {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}

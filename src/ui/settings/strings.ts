@@ -1,0 +1,183 @@
+/**
+ * Strings of the settings module: the settings, about and privacy sheets and the site footer.
+ */
+import { registerStrings } from '../../i18n';
+
+registerStrings({
+  pt: {
+    // Settings sheet
+    'settings.title': 'Configurações',
+    'settings.group.look': 'Aparência',
+    'settings.group.watch': 'Assistir',
+    'settings.group.family': 'Família',
+    'settings.group.app': 'App',
+    'settings.group.data': 'Privacidade e dados',
+    'settings.group.about': 'Sobre',
+    'settings.captions': 'Legendas por padrão',
+    'settings.captionsHint': 'Ligadas sempre que o vídeo tiver legendas.',
+    'settings.tvMode': 'Modo TV',
+    'settings.tvModeHint': 'Interface grande, para ver de longe e usar o controle remoto.',
+    'settings.calmOnly': 'Só canais calmos',
+    'settings.calmOnlyHint': 'Mostra apenas canais tranquilos, sem estímulos fortes.',
+    'settings.kids': 'Configurações infantis',
+    'settings.kidsHint': 'Hora de dormir, limite de tempo de tela e controle dos pais.',
+    'settings.shortcuts': 'Atalhos de teclado',
+    'settings.shortcutsHint': 'Teclado e controle remoto.',
+    'settings.install': 'Instalar app',
+    'settings.installHint': 'Abre em janela própria, direto da tela inicial.',
+    'settings.installIos': 'Adicionar à Tela de Início',
+    'settings.installIosHint': 'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.',
+    'settings.installed': 'App instalado',
+    'settings.installedHint': 'Você está usando a ChiquinhaTV como app.',
+    'settings.privacy': 'Política de privacidade',
+    'settings.privacyHint': 'O que fica no aparelho e o que é do YouTube.',
+    'settings.erase': 'Apagar meus dados',
+    'settings.eraseHint': 'Preferências, canais criados e lembretes deste aparelho.',
+    'settings.eraseTitle': 'Apagar seus dados?',
+    'settings.eraseBody':
+      'Vamos apagar deste aparelho suas preferências, os canais que você criou, os lembretes, o histórico de canais e as configurações do modo infantil. A página recarrega em seguida.',
+    'settings.eraseWarning': 'Não dá para desfazer.',
+    'settings.eraseConfirm': 'Apagar tudo',
+    'settings.about': 'Sobre a ChiquinhaTV',
+    'settings.aboutHint': 'Como funciona, créditos e código aberto.',
+    'settings.versionLabel': 'Versão',
+    'settings.kidsNote': 'No modo infantil, algumas opções ficam guardadas com os adultos.',
+
+    // About sheet
+    'about.title': 'Sobre a ChiquinhaTV',
+    'about.lead':
+      'A ChiquinhaTV é uma TV linear feita de vídeos do YouTube escolhidos a dedo. Todo mundo vê a mesma programação, na mesma hora, como na TV de sempre.',
+    'about.noSignup': 'Sem cadastro',
+    'about.noAlgorithm': 'Sem algoritmo',
+    'about.noTracking': 'Sem rastreamento',
+    'about.liveOnly':
+      'Como na TV, não dá para pausar a programação nem voltar. Quer todos os controles? “Assistir no YouTube” abre o vídeo no segundo em que ele está passando.',
+    'about.howTitle': 'Como funciona',
+    'about.step1Title': 'A grade',
+    'about.step1': 'Cada canal tem uma programação semanal, montada por gente, não por algoritmo.',
+    'about.step2Title': 'O relógio',
+    'about.step2': 'O que está no ar sai do relógio: o mesmo vídeo, no mesmo segundo, em qualquer aparelho.',
+    'about.step3Title': 'O player oficial do YouTube',
+    'about.step3': 'Os vídeos tocam no player oficial do YouTube, em modo de privacidade aprimorada, direto dos canais de quem os criou.',
+    'about.creditsTitle': 'Créditos',
+    'about.credits':
+      'Todos os vídeos pertencem aos seus criadores e são exibidos pelo player oficial do YouTube. A ChiquinhaTV não hospeda, não baixa e não altera nenhum vídeo.',
+    'about.independent': 'É um projeto independente, sem vínculo com o YouTube ou o Google.',
+    'about.openSourceTitle': 'Código aberto',
+    'about.openSource': 'O código é aberto, com licença MIT. Sugestões de canais e correções são bem-vindas.',
+    'about.repo': 'Ver no GitHub',
+    'about.madeIn': 'Feito no Brasil',
+
+    // Privacy sheet
+    'privacy.title': 'Privacidade',
+    'privacy.lead': 'O resumo, sem letra miúda:',
+    'privacy.noAccount': 'Sem conta e sem cadastro.',
+    'privacy.noTracking': 'Sem analytics, sem anúncios nossos e sem cookies nossos.',
+    'privacy.local': 'Suas preferências e seus canais ficam só neste aparelho.',
+    'privacy.kids': 'O modo infantil não coleta nada.',
+    'privacy.youtube':
+      'O player é do YouTube (youtube-nocookie.com), um serviço do Google com termos e política de privacidade próprios.',
+    'privacy.full': 'Ler a política completa',
+    'privacy.ytTerms': 'Termos de Serviço do YouTube',
+    'privacy.googlePrivacy': 'Política de Privacidade do Google',
+
+    // Footer
+    'footer.nav': 'Links do rodapé',
+    'footer.about': 'Sobre',
+    'footer.privacy': 'Privacidade',
+    'footer.shortcuts': 'Atalhos',
+    'footer.github': 'GitHub',
+    'footer.attribution': 'Vídeos exibidos pelo player oficial do YouTube. Todos os direitos pertencem aos criadores.',
+    'footer.madeIn': 'Feito no Brasil',
+    'footer.newTab': '(abre em nova aba)',
+  },
+  en: {
+    // Settings sheet
+    'settings.title': 'Settings',
+    'settings.group.look': 'Appearance',
+    'settings.group.watch': 'Watching',
+    'settings.group.family': 'Family',
+    'settings.group.app': 'App',
+    'settings.group.data': 'Privacy & data',
+    'settings.group.about': 'About',
+    'settings.captions': 'Captions by default',
+    'settings.captionsHint': 'On whenever the video has captions.',
+    'settings.tvMode': 'TV mode',
+    'settings.tvModeHint': 'A big interface for the couch and the remote control.',
+    'settings.calmOnly': 'Calm channels only',
+    'settings.calmOnlyHint': 'Shows only quiet channels, without strong stimuli.',
+    'settings.kids': 'Kids settings',
+    'settings.kidsHint': 'Bedtime, screen-time limit and parental controls.',
+    'settings.shortcuts': 'Keyboard shortcuts',
+    'settings.shortcutsHint': 'Keyboard and remote control.',
+    'settings.install': 'Install app',
+    'settings.installHint': 'Opens in its own window, right from your home screen.',
+    'settings.installIos': 'Add to Home Screen',
+    'settings.installIosHint': 'In Safari, tap Share and then “Add to Home Screen”.',
+    'settings.installed': 'App installed',
+    'settings.installedHint': 'You are using ChiquinhaTV as an app.',
+    'settings.privacy': 'Privacy policy',
+    'settings.privacyHint': 'What stays on your device and what belongs to YouTube.',
+    'settings.erase': 'Erase my data',
+    'settings.eraseHint': 'Preferences, your channels and reminders on this device.',
+    'settings.eraseTitle': 'Erase your data?',
+    'settings.eraseBody':
+      'This erases your preferences, the channels you created, reminders, channel history and kids mode settings from this device. The page reloads right after.',
+    'settings.eraseWarning': 'This cannot be undone.',
+    'settings.eraseConfirm': 'Erase everything',
+    'settings.about': 'About ChiquinhaTV',
+    'settings.aboutHint': 'How it works, credits and source code.',
+    'settings.versionLabel': 'Version',
+    'settings.kidsNote': 'In kids mode, some options are kept for grown-ups.',
+
+    // About sheet
+    'about.title': 'About ChiquinhaTV',
+    'about.lead':
+      'ChiquinhaTV is linear TV made of hand-picked YouTube videos. Everyone watches the same program at the same time, just like regular TV.',
+    'about.noSignup': 'No sign-up',
+    'about.noAlgorithm': 'No algorithm',
+    'about.noTracking': 'No tracking',
+    'about.liveOnly':
+      'Like TV, you cannot pause or rewind the schedule. Want every control? “Watch on YouTube” opens the video at the very second it is airing.',
+    'about.howTitle': 'How it works',
+    'about.step1Title': 'The schedule',
+    'about.step1': 'Each channel has a weekly line-up, put together by people, not by an algorithm.',
+    'about.step2Title': 'The clock',
+    'about.step2': 'What is on air comes from the clock: the same video, at the same second, on any device.',
+    'about.step3Title': 'The official YouTube player',
+    'about.step3': 'Videos play in the official YouTube player, in privacy-enhanced mode, straight from their creators’ channels.',
+    'about.creditsTitle': 'Credits',
+    'about.credits':
+      'All videos belong to their creators and are shown through the official YouTube player. ChiquinhaTV does not host, download or alter any video.',
+    'about.independent': 'It is an independent project, not affiliated with YouTube or Google.',
+    'about.openSourceTitle': 'Open source',
+    'about.openSource': 'The code is open source under the MIT license. Channel suggestions and fixes are welcome.',
+    'about.repo': 'View on GitHub',
+    'about.madeIn': 'Made in Brazil',
+
+    // Privacy sheet
+    'privacy.title': 'Privacy',
+    'privacy.lead': 'The summary, no fine print:',
+    'privacy.noAccount': 'No account, no sign-up.',
+    'privacy.noTracking': 'No analytics, no ads of our own and no cookies of our own.',
+    'privacy.local': 'Your preferences and channels stay on this device only.',
+    'privacy.kids': 'Kids mode collects nothing.',
+    'privacy.youtube': 'The player is YouTube’s (youtube-nocookie.com), a Google service with its own terms and privacy policy.',
+    'privacy.full': 'Read the full policy',
+    'privacy.ytTerms': 'YouTube Terms of Service',
+    'privacy.googlePrivacy': 'Google Privacy Policy',
+
+    // Footer
+    'footer.nav': 'Footer links',
+    'footer.about': 'About',
+    'footer.privacy': 'Privacy',
+    'footer.shortcuts': 'Shortcuts',
+    'footer.github': 'GitHub',
+    'footer.attribution': 'Videos are shown through the official YouTube player. All rights belong to their creators.',
+    'footer.madeIn': 'Made in Brazil',
+    'footer.newTab': '(opens in a new tab)',
+  },
+});
+
+export const YOUTUBE_TERMS_URL = 'https://www.youtube.com/t/terms';
+export const GOOGLE_PRIVACY_URL = 'https://policies.google.com/privacy';

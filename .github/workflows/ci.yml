@@ -1,0 +1,64 @@
+# Lint, typecheck, tests, curation check and a production build on every push and pull request.
+# Needs no secrets: it never calls the YouTube Data API.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          # esbuild (used by Vite, tsx and Wrangler) ships its binary through an install script; make sure it is there.
+          npm rebuild esbuild
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck (app + scripts, Worker)
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Check the curation (data/channels)
+        run: npm run grade:check
+
+      - name: Build
+        env:
+          VITE_WORKER_URL: ${{ vars.VITE_WORKER_URL }}
+        run: |
+          # data/metadata.json is YouTube API data: git-ignored and generated only by the Deploy workflow (with the
+          # API key). Without it, CI builds the app against the committed public/grade.json instead.
+          if [ -f data/metadata.json ]; then
+            npm run build
+          else
+            echo "::notice title=Build without metadata::data/metadata.json is generated at deploy time; building with the committed public/grade.json."
+            npx vite build
+            npx tsx scripts/build-pages.ts
+          fi
+
+      - name: Validate the Worker bundle
+        run: npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker-dry-run" --config worker/wrangler.toml

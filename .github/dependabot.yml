@@ -1,0 +1,40 @@
+# Weekly dependency updates, grouped to keep the noise down. Majors still arrive one per pull request so each can be
+# reviewed (and tested by CI) on its own.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+        exclude-patterns:
+          - '@cloudflare/workers-types'
+          - wrangler
+      cloudflare:
+        patterns:
+          - '@cloudflare/workers-types'
+          - wrangler
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: America/Sao_Paulo
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']

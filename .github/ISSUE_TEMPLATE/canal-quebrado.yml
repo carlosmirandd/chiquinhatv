@@ -1,0 +1,75 @@
+name: Canal quebrado / Broken channel
+description: Um vídeo não toca, o horário está errado ou algo impróprio foi ao ar. / A video won't play, the schedule is off or something inappropriate aired.
+title: '[Canal ] '
+labels: ['canal-quebrado']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por avisar! Não precisa de conta para isso: o botão **Reportar um problema**, no player, envia um relato
+        anônimo com o canal, o programa e o vídeo que estavam no ar. Use este formulário se quiser acompanhar a correção.
+
+        **Não escreva dados pessoais** (nome, e-mail, telefone): esta issue é pública.
+
+        *Thanks for the report! The in-app **Report a problem** button sends it anonymously. Use this form if you want to
+        follow the fix. Please don't include personal data: issues are public.*
+
+  - type: input
+    id: canal
+    attributes:
+      label: Canal / Channel
+      description: Número e nome do canal, como aparece no guia. / Channel number and name, as shown in the guide.
+      placeholder: '401 · Lo-fi Estudo'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: O que aconteceu? / What happened?
+      options:
+        - Vídeo não toca / Video won't play
+        - Horário errado / Wrong time
+        - Conteúdo impróprio / Inappropriate content
+        - Outro problema / Something else
+    validations:
+      required: true
+
+  - type: input
+    id: programa
+    attributes:
+      label: Programa / Program
+      description: Nome do programa no guia (opcional). / Program name in the guide (optional).
+      placeholder: 'Rádio Lo-fi 24h'
+
+  - type: input
+    id: video
+    attributes:
+      label: Link do vídeo / Video link
+      description: |
+        No player, **Assistir no YouTube** abre o vídeo que está no ar; copie o link (opcional).
+        In the player, **Watch on YouTube** opens the video on air; copy its link (optional).
+      placeholder: 'https://www.youtube.com/watch?v=…'
+
+  - type: input
+    id: quando
+    attributes:
+      label: Quando? / When?
+      description: Data e hora aproximadas, com o fuso horário. / Approximate date and time, with your timezone.
+      placeholder: '03/12/2026 às 19:55 (horário de Brasília)'
+
+  - type: textarea
+    id: detalhes
+    attributes:
+      label: Detalhes / Details
+      description: |
+        Qual mensagem apareceu? A tela ficou preta? O problema se repete se você trocar de canal e voltar?
+        Which message showed up? Did the screen go black? Does it happen again after switching channels and back?
+      placeholder: 'Apareceu "vídeo indisponível" e o canal pulou para o próximo programa.'
+
+  - type: input
+    id: ambiente
+    attributes:
+      label: Aparelho e navegador / Device and browser
+      description: Opcional. / Optional.
+      placeholder: 'Android 15 · Chrome 143 / Smart TV Samsung / Windows 11 · Firefox'

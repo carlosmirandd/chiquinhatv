@@ -1,0 +1,93 @@
+# Builds the site and publishes it to GitHub Pages.
+#
+# Runs on every push to main, by hand (Actions → Deploy → Run workflow) and every Monday at 10:00 UTC: the weekly run
+# refreshes the YouTube data (titles, durations, availability) so nothing published is older than 30 days, as the
+# YouTube API Services policies require. data/metadata.json is regenerated here and never committed.
+#
+# Repository settings used (Settings → Secrets and variables → Actions):
+#   secret   YOUTUBE_API_KEY   YouTube Data API v3 key, used only by `npm run grade:sync` (docs/SETUP.md, step 2)
+#   variable VITE_WORKER_URL   URL of the Cloudflare Worker, without a trailing slash (optional)
+#   variable SITE_URL          public URL of the site, when it is not https://<owner>.github.io/<repo>/ (optional)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 10 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a run that is already publishing is allowed to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm rebuild esbuild
+
+      - name: Check for the YouTube API key
+        id: youtube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -n "$YOUTUBE_API_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=YOUTUBE_API_KEY is not set::Without it grade:sync cannot generate data/metadata.json and the build stops. Add the secret (docs/SETUP.md, step 2) and run this workflow again."
+          fi
+
+      - name: Sync YouTube metadata
+        if: steps.youtube.outputs.configured == 'true'
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: npm run grade:sync
+
+      - name: Build
+        env:
+          VITE_WORKER_URL: ${{ vars.VITE_WORKER_URL }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

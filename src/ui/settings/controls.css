@@ -1,0 +1,42 @@
+/* Shared by the settings sheet and the header menu. */
+.prefs-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.prefs-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.prefs-icon--brand {
+  background: var(--brand-soft);
+  color: var(--accent);
+}
+
+.prefs-icon--mint {
+  background: var(--mint-soft);
+  color: var(--mint-strong);
+}
+
+.prefs-icon--danger {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+}
+
+html.kids .prefs-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+}
+
+html.tv .prefs-icon {
+  width: 40px;
+  height: 40px;
+}

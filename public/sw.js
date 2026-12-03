@@ -1,0 +1,247 @@
+/*
+ * ChiquinhaTV service worker.
+ *
+ * Goals: open instantly, keep working on a flaky connection and show the app shell offline, while never storing
+ * anything that belongs to YouTube (videos, thumbnails, API data) or to the viewer.
+ *
+ *   navigations (index, /kids/, privacidade)  network first (4 s), cached shell as fallback
+ *   grade.json                                 network first (4 s), cached copy as fallback
+ *   /assets/* (hashed, immutable)              cache first
+ *   other same-origin files (icons, manifest)  stale-while-revalidate
+ *   cross-origin (youtube.com, youtube-nocookie.com, ytimg.com, googlevideo.com, the Worker…)  network only, never cached
+ *
+ * The version below is stamped at build time by scripts/build-pages.ts (hash of the built pages), so every deploy
+ * installs a new worker; the page shows "Nova versão disponível" and activates it only when the viewer agrees
+ * (message {type: 'SKIP_WAITING'}).
+ */
+const VERSION = '__BUILD_VERSION__';
+const PREFIX = 'chiquinhatv-';
+const SHELL = `${PREFIX}shell-${VERSION}`;
+const RUNTIME = `${PREFIX}runtime-${VERSION}`;
+const ASSETS = `${PREFIX}assets-${VERSION}`;
+const NETWORK_TIMEOUT_MS = 4000;
+
+/** App root, e.g. https://user.github.io/chiquinhatv/ (the worker lives at the root and controls it). */
+const ROOT = new URL('./', self.registration.scope).href;
+const at = (path) => new URL(path, ROOT).href;
+
+const ROOT_PAGE = at('./');
+const KIDS_PAGE = at('kids/');
+const GRADE = at('grade.json');
+const ASSETS_DIR = at('assets/');
+
+/** Shell files fetched at install. The pages are parsed to also precache the hashed bundles they reference. */
+const SHELL_PAGES = [ROOT_PAGE, KIDS_PAGE];
+const SHELL_FILES = [
+  at('privacidade.html'),
+  at('manifest.webmanifest'),
+  at('theme-init.js'),
+  at('icons/logo.svg'),
+  at('icons/icon-192.png'),
+  at('icons/apple-touch-icon.png'),
+  GRADE,
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(precache());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keep = new Set([SHELL, RUNTIME, ASSETS]);
+      const names = await caches.keys();
+      await Promise.all(names.filter((n) => n.startsWith(PREFIX) && !keep.has(n)).map((n) => caches.delete(n)));
+      if (self.registration.navigationPreload) {
+        try {
+          await self.registration.navigationPreload.enable();
+        } catch {
+          /* not supported: plain network-first */
+        }
+      }
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return; // HEAD (clock sync), POST (reports): straight to the network.
+
+  const url = new URL(request.url);
+  // YouTube, its thumbnails and video hosts, the Worker, anything not ours: never cached, never touched.
+  if (url.origin !== self.location.origin) return;
+  if (!url.href.startsWith(ROOT)) return;
+  if (url.pathname.endsWith('.map') || url.href === at('sw.js')) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(navigation(event));
+    return;
+  }
+  if (url.href.split('?')[0] === GRADE) {
+    event.respondWith(networkFirst(request, RUNTIME, GRADE));
+    return;
+  }
+  if (url.href.startsWith(ASSETS_DIR)) {
+    event.respondWith(cacheFirst(request, ASSETS));
+    return;
+  }
+  event.respondWith(staleWhileRevalidate(event, RUNTIME));
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+
+async function precache() {
+  const shell = await caches.open(SHELL);
+  const assets = await caches.open(ASSETS);
+  const runtime = await caches.open(RUNTIME);
+
+  const bundles = new Set();
+  // The root page is required (no shell, no install); the kids page is optional.
+  for (const page of SHELL_PAGES) {
+    try {
+      const res = await fetch(page, { cache: 'reload' });
+      if (!res.ok) throw new Error(`${page}: HTTP ${res.status}`);
+      const html = await res.clone().text();
+      await shell.put(page, res);
+      for (const ref of assetRefs(html, page, /\b(?:src|href)\s*=\s*"([^"]+)"/g)) bundles.add(ref);
+    } catch (err) {
+      if (page === ROOT_PAGE) throw err;
+    }
+  }
+  // Bundles first; stylesheets also point at fonts, which the first visit loads before this worker is in control.
+  const nested = new Set();
+  await Promise.allSettled(
+    [...bundles].map(async (url) => {
+      const res = await fetch(url, { cache: 'reload' });
+      if (!res.ok) return;
+      if (url.endsWith('.css')) {
+        const css = await res.clone().text();
+        for (const ref of assetRefs(css, url, /url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) nested.add(ref);
+      }
+      await assets.put(url, res);
+    }),
+  );
+  await Promise.allSettled([...nested].map((url) => assets.add(new Request(url, { cache: 'reload' }))));
+  await Promise.allSettled(
+    SHELL_FILES.map(async (url) => {
+      const res = await fetch(url, { cache: 'reload' });
+      if (res.ok) await (url.endsWith('.html') ? shell : runtime).put(url, res);
+    }),
+  );
+}
+
+/** Hashed bundle URLs (inside /assets/) referenced by a page or a stylesheet; `re` captures the URL in group 1. */
+function assetRefs(text, base, re) {
+  const out = [];
+  let m;
+  while ((m = re.exec(text))) {
+    try {
+      const url = new URL(m[1], base);
+      if (url.href.startsWith(ASSETS_DIR) && !url.pathname.endsWith('.map')) out.push(url.href);
+    } catch {
+      /* not a URL */
+    }
+  }
+  return out;
+}
+
+/** The cached page that can serve a navigation offline, or null when the path is not one of our pages. */
+function shellKeyFor(url) {
+  const path = url.href.split(/[?#]/)[0];
+  if (path === ROOT_PAGE || path === at('index.html')) return ROOT_PAGE;
+  if (path === KIDS_PAGE || path === at('kids/index.html')) return KIDS_PAGE;
+  if (path === at('privacidade.html')) return path;
+  return null;
+}
+
+async function navigation(event) {
+  const url = new URL(event.request.url);
+  const key = shellKeyFor(url);
+  const cache = await caches.open(SHELL);
+
+  const network = (async () => {
+    const preloaded = await event.preloadResponse;
+    const res = preloaded || (await fetch(event.request));
+    if (res.ok && key) await cache.put(key, res.clone());
+    return res;
+  })();
+  // Keep the preload / cache update alive even if the cached copy answers first.
+  event.waitUntil(network.catch(() => undefined));
+
+  try {
+    return await withTimeout(network, key ? NETWORK_TIMEOUT_MS : 0);
+  } catch {
+    if (key) {
+      const cached = await cache.match(key);
+      if (cached) return cached;
+    }
+    // Offline on a page we do not keep (e.g. /c/101/): go to the app, keeping the channel when we can tell it.
+    if (!key) {
+      const channel = /\/c\/(\d+)\/?$/.exec(url.pathname);
+      const target = new URL(ROOT_PAGE);
+      if (channel) target.searchParams.set('canal', channel[1]);
+      if (await cache.match(ROOT_PAGE)) return Response.redirect(target.href, 302);
+    }
+    // Still waiting for the network is better than an error when nothing is cached.
+    return network;
+  }
+}
+
+async function networkFirst(request, cacheName, key) {
+  const cache = await caches.open(cacheName);
+  const network = fetch(request).then(async (res) => {
+    if (res.ok) await cache.put(key, res.clone());
+    return res;
+  });
+  try {
+    return await withTimeout(network, NETWORK_TIMEOUT_MS);
+  } catch {
+    return (await cache.match(key)) || network;
+  }
+}
+
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const res = await fetch(request);
+  if (res.ok) await cache.put(request, res.clone());
+  return res;
+}
+
+async function staleWhileRevalidate(event, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(event.request, { ignoreSearch: true });
+  const update = fetch(event.request).then(async (res) => {
+    if (res.ok) await cache.put(event.request, res.clone());
+    return res;
+  });
+  if (hit) {
+    event.waitUntil(update.catch(() => undefined));
+    return hit;
+  }
+  return update;
+}
+
+/** Resolves like `promise`, or rejects after `ms` (0 = no timeout). */
+function withTimeout(promise, ms) {
+  if (!ms) return promise;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}

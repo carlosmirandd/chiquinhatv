@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Política de Privacidade — ChiquinhaTV</title>
+    <meta
+      name="description"
+      content="Como a ChiquinhaTV trata seus dados: sem conta, sem analytics, sem anúncios e sem cookies próprios. Preferências ficam no seu aparelho. Privacy policy in Portuguese and English."
+    />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="./icons/logo.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f5f7;
+        --surface: #ffffff;
+        --text: #1d1d1f;
+        --text-2: #5f5f66;
+        --border: rgba(0, 0, 0, 0.08);
+        --brand: #e03141;
+        --brand-soft: #ffe4e4;
+        --mint-soft: #e3f8ee;
+        --mint-strong: #23855a;
+        --focus: #0a84ff;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000000;
+          --surface: #161618;
+          --text: #f5f5f7;
+          --text-2: #a8a8b0;
+          --border: rgba(255, 255, 255, 0.1);
+          --brand: #ff5a66;
+          --brand-soft: #3a1418;
+          --mint-soft: #10291e;
+          --mint-strong: #6fd6a4;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 17px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--brand);
+        text-underline-offset: 2px;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+        border-radius: 6px;
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding-top: env(safe-area-inset-top, 0px);
+        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        backdrop-filter: saturate(180%) blur(18px);
+        -webkit-backdrop-filter: saturate(180%) blur(18px);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar__inner {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        font-weight: 800;
+        font-size: 19px;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+      }
+      .brand__name span {
+        color: var(--brand);
+      }
+      .spacer {
+        flex: 1;
+      }
+      .langs {
+        display: inline-flex;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+      }
+      .langs a {
+        display: inline-grid;
+        place-items: center;
+        min-width: 44px;
+        min-height: 34px;
+        padding: 0 10px;
+        border-radius: 999px;
+        color: var(--text-2);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .langs a:hover {
+        background: var(--surface);
+        color: var(--text);
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 24px 20px calc(48px + env(safe-area-inset-bottom, 0px));
+      }
+      .hero {
+        margin: 8px 0 28px;
+        padding: 28px;
+        border-radius: 24px;
+        background:
+          radial-gradient(circle, color-mix(in srgb, var(--brand) 16%, transparent) 2px, transparent 2.6px) 0 0 / 18px 18px,
+          var(--brand-soft);
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(28px, 5vw, 38px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+      }
+      h2 {
+        margin: 40px 0 10px;
+        font-size: 22px;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+      }
+      h3 {
+        margin: 24px 0 6px;
+        font-size: 18px;
+      }
+      p,
+      ul {
+        margin: 0 0 14px;
+      }
+      ul {
+        padding-left: 22px;
+      }
+      li + li {
+        margin-top: 6px;
+      }
+      .muted {
+        color: var(--text-2);
+        font-size: 15px;
+      }
+      .summary {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+      }
+      .summary li {
+        margin: 0;
+        padding: 12px 16px 12px 46px;
+        position: relative;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .summary li::before {
+        content: '✓';
+        position: absolute;
+        left: 14px;
+        top: 13px;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--mint-soft);
+        color: var(--mint-strong);
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .divider {
+        margin: 64px 0 24px;
+        height: 6px;
+        border: 0;
+        background: radial-gradient(circle, color-mix(in srgb, var(--text) 25%, transparent) 1.5px, transparent 2px) 0 0 / 12px 6px repeat-x;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        font-weight: 600;
+      }
+      footer {
+        margin-top: 48px;
+        color: var(--text-2);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar__inner">
+        <a class="brand" href="./" aria-label="ChiquinhaTV — voltar para a TV / back to the TV">
+          <img src="./icons/logo.svg" alt="" width="34" height="34" />
+          <span class="brand__name" aria-hidden="true">Chiquinha<span>TV</span></span>
+        </a>
+        <span class="spacer"></span>
+        <nav class="langs" aria-label="Idioma / Language">
+          <a href="#pt" lang="pt-BR" title="Português">PT</a>
+          <a href="#en" lang="en" title="English">EN</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============================== Português ============================== -->
+      <article id="pt" lang="pt-BR">
+        <div class="hero">
+          <h1>Política de Privacidade</h1>
+          <p class="muted">Última atualização: 3 de dezembro de 2026</p>
+          <p>
+            A ChiquinhaTV é uma TV linear feita de vídeos do YouTube com curadoria. Ela foi pensada para funcionar sem saber
+            quem você é.
+          </p>
+        </div>
+
+        <h2>Resumo</h2>
+        <ul class="summary">
+          <li><strong>Sem conta e sem cadastro.</strong> Não pedimos nome, e-mail, telefone nem idade.</li>
+          <li><strong>Sem analytics, sem anúncios nossos e sem cookies nossos.</strong> Não usamos rastreadores, pixels nem ferramentas de medição.</li>
+          <li><strong>Suas preferências ficam no seu aparelho</strong>, no armazenamento local do navegador (localStorage). Nada disso é enviado para nós.</li>
+          <li><strong>O player é do YouTube</strong> (youtube-nocookie.com), um serviço do Google com termos e política de privacidade próprios.</li>
+          <li><strong>O modo infantil não coleta nada.</strong></li>
+        </ul>
+
+        <h2>Quem somos</h2>
+        <p>
+          A ChiquinhaTV é um projeto independente e de código aberto, feito no Brasil, sem vínculo com o YouTube ou o Google.
+          Ela não hospeda, não baixa e não altera vídeos: todos pertencem aos seus criadores e tocam pelo player oficial do
+          YouTube.
+        </p>
+
+        <h2>O que fica no seu aparelho</h2>
+        <p>Para lembrar das suas escolhas entre uma visita e outra, o navegador guarda no próprio aparelho:</p>
+        <ul>
+          <li>idioma, tema, legendas, volume, modo TV e filtros da grade;</li>
+          <li>o canal atual, os últimos canais assistidos e os favoritos;</li>
+          <li>os lembretes de programas e os canais que você criar;</li>
+          <li>as configurações do modo infantil (hora de dormir, limite de tempo de tela e controle dos pais);</li>
+          <li>um pequeno ajuste do relógio, para todos verem a mesma programação na mesma hora.</li>
+        </ul>
+        <p>
+          Esses dados não saem do aparelho e não são enviados para nós. Você pode apagá-los quando quiser em
+          <strong>Configurações › Apagar meus dados</strong>, ou limpando os dados do site no seu navegador.
+        </p>
+
+        <h2>O player do YouTube</h2>
+        <p>
+          Os vídeos tocam no player oficial do YouTube, carregado do domínio <strong>youtube-nocookie.com</strong> (modo de
+          privacidade aprimorada), e as miniaturas da programação vêm de <strong>i.ytimg.com</strong>. Quando o player carrega
+          e enquanto você assiste, o YouTube, que é um serviço do Google, recebe dados técnicos do seu navegador, como o
+          endereço IP, e pode usar cookies e armazenamento próprios, de acordo com as regras dele. A ChiquinhaTV não tem
+          acesso a esses dados.
+        </p>
+        <p>
+          Por isso, na primeira visita pedimos que você aceite esta política e os
+          <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">Termos de Serviço do YouTube</a>
+          antes de o player ser carregado. O tratamento feito pelo Google segue a
+          <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Política de Privacidade do Google</a>.
+        </p>
+
+        <h2>Requisições opcionais ao nosso serviço auxiliar</h2>
+        <p>
+          Algumas funções usam um pequeno serviço nosso (um Cloudflare Worker) que guarda a chave de acesso ao YouTube fora
+          do navegador. Essas requisições levam apenas o necessário:
+        </p>
+        <ul>
+          <li><strong>Importar uma playlist</strong> ao criar um canal: envia só o endereço ou o ID da playlist ou do vídeo.</li>
+          <li><strong>Relógio</strong>: pede só a hora atual. Sem o serviço, o app lê a hora do próprio site.</li>
+          <li>
+            <strong>Reportar um problema</strong>: envia só o canal, o programa, o vídeo e o tipo de problema, mais a
+            observação que você escrever. Não coloque dados pessoais nela.
+          </li>
+        </ul>
+        <p>
+          Nenhuma dessas requisições leva identificadores seus. Como em qualquer acesso à internet, os provedores que
+          entregam o site e o serviço (GitHub Pages e Cloudflare) recebem o endereço IP para conseguir responder, conforme as
+          políticas deles.
+        </p>
+
+        <h2>Crianças e modo infantil</h2>
+        <p>
+          O modo infantil não coleta nada: não há conta, chat, comentários, anúncios nossos nem recompensas por tempo de tela.
+          Hora de dormir, limite diário e o controle dos pais funcionam e ficam guardados só no aparelho. Quando um vídeo é
+          marcado como conteúdo para crianças, o próprio YouTube restringe a coleta de dados e não exibe anúncios
+          personalizados, conforme as regras dele.
+        </p>
+        <p>
+          Buscamos seguir o <strong>ECA Digital (Lei nº 15.211/2025)</strong> em palavras simples: proteção de crianças e
+          adolescentes por padrão, nenhum perfil ou publicidade direcionada, conteúdo calmo com curadoria e ferramentas de
+          supervisão para pais e responsáveis.
+        </p>
+
+        <h2>Seus direitos (LGPD)</h2>
+        <p>
+          A <strong>Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</strong> garante, entre outros, o direito de saber,
+          corrigir e apagar seus dados pessoais. Como a ChiquinhaTV não coleta dados pessoais, não existe nada seu em
+          servidores nossos: tudo fica no seu aparelho, sob o seu controle, e pode ser apagado a qualquer momento. Para os
+          dados tratados pelo YouTube e pelo Google, use as ferramentas do próprio Google.
+        </p>
+
+        <h2>Contato</h2>
+        <p>
+          Dúvidas, pedidos ou sugestões: abra uma issue no
+          <a href="https://github.com/carlosmirandd/chiquinhatv/issues" rel="noopener noreferrer" target="_blank">GitHub do projeto</a>.
+          Lembre que as issues são públicas: não inclua dados pessoais.
+        </p>
+
+        <h2>Mudanças nesta política</h2>
+        <p>Se esta política mudar, a nova versão será publicada nesta página, com a data de atualização no topo.</p>
+
+        <a class="back" href="./">← Voltar para a ChiquinhaTV</a>
+      </article>
+
+      <hr class="divider" />
+
+      <!-- ============================== English ============================== -->
+      <article id="en" lang="en">
+        <div class="hero">
+          <h1>Privacy Policy</h1>
+          <p class="muted">Last updated: December 3, 2026</p>
+          <p>ChiquinhaTV is linear TV made of curated YouTube videos. It was designed to work without knowing who you are.</p>
+        </div>
+
+        <h2>Summary</h2>
+        <ul class="summary">
+          <li><strong>No account, no sign-up.</strong> We never ask for your name, email, phone number or age.</li>
+          <li><strong>No analytics, no ads of our own and no cookies of our own.</strong> No trackers, pixels or measurement tools.</li>
+          <li><strong>Your preferences stay on your device</strong>, in the browser's local storage (localStorage). None of it is sent to us.</li>
+          <li><strong>The player is YouTube's</strong> (youtube-nocookie.com), a Google service with its own terms and privacy policy.</li>
+          <li><strong>Kids mode collects nothing.</strong></li>
+        </ul>
+
+        <h2>Who we are</h2>
+        <p>
+          ChiquinhaTV is an independent, open-source project made in Brazil, not affiliated with YouTube or Google. It does
+          not host, download or alter videos: they all belong to their creators and play through the official YouTube player.
+        </p>
+
+        <h2>What stays on your device</h2>
+        <p>To remember your choices between visits, the browser keeps on the device itself:</p>
+        <ul>
+          <li>language, theme, captions, volume, TV mode and guide filters;</li>
+          <li>the current channel, recently watched channels and favorites;</li>
+          <li>program reminders and the channels you create;</li>
+          <li>kids mode settings (bedtime, screen-time limit and parental controls);</li>
+          <li>a small clock correction, so everyone sees the same program at the same time.</li>
+        </ul>
+        <p>
+          This data never leaves the device and is never sent to us. You can erase it at any time in
+          <strong>Settings › Erase my data</strong>, or by clearing the site's data in your browser.
+        </p>
+
+        <h2>The YouTube player</h2>
+        <p>
+          Videos play in the official YouTube player, loaded from <strong>youtube-nocookie.com</strong> (privacy-enhanced
+          mode), and the guide thumbnails come from <strong>i.ytimg.com</strong>. When the player loads and while you watch,
+          YouTube, a Google service, receives technical data from your browser, such as your IP address, and may use its own
+          cookies and storage under its own rules. ChiquinhaTV has no access to that data.
+        </p>
+        <p>
+          That is why, on your first visit, we ask you to accept this policy and the
+          <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer" target="_blank">YouTube Terms of Service</a>
+          before the player is loaded. Google's processing follows the
+          <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a>.
+        </p>
+
+        <h2>Optional requests to our helper service</h2>
+        <p>
+          A few features use a small service of ours (a Cloudflare Worker) that keeps the YouTube access key out of the
+          browser. These requests carry only what is needed:
+        </p>
+        <ul>
+          <li><strong>Importing a playlist</strong> when creating a channel: only the playlist or video address or ID.</li>
+          <li><strong>Clock</strong>: only asks for the current time. Without the service, the app reads the time from the site itself.</li>
+          <li>
+            <strong>Reporting a problem</strong>: only the channel, program, video and kind of problem, plus the note you
+            write. Please do not put personal data in it.
+          </li>
+        </ul>
+        <p>
+          None of these requests carries any identifier of yours. As with any internet access, the providers that deliver the
+          site and the service (GitHub Pages and Cloudflare) receive your IP address in order to respond, under their own
+          policies.
+        </p>
+
+        <h2>Children and kids mode</h2>
+        <p>
+          Kids mode collects nothing: there is no account, chat, comments, ads of our own or rewards for screen time. Bedtime,
+          the daily limit and parental controls work and are stored on the device only. When a video is marked as made for
+          kids, YouTube itself restricts data collection and does not show personalized ads, under its own rules.
+        </p>
+        <p>
+          We aim to follow Brazil's <strong>ECA Digital (Law 15.211/2025)</strong> in plain words: children and teenagers are
+          protected by default, with no profiling or targeted advertising, calm curated content and supervision tools for
+          parents and guardians.
+        </p>
+
+        <h2>Your rights (LGPD)</h2>
+        <p>
+          Brazil's <strong>General Data Protection Law (LGPD, Law 13.709/2018)</strong> grants, among others, the right to
+          access, correct and delete your personal data. Since ChiquinhaTV collects no personal data, there is nothing of
+          yours on our servers: everything stays on your device, under your control, and can be erased at any time. For data
+          processed by YouTube and Google, use Google's own tools.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          Questions, requests or suggestions: open an issue on the
+          <a href="https://github.com/carlosmirandd/chiquinhatv/issues" rel="noopener noreferrer" target="_blank">project's GitHub</a>.
+          Remember that issues are public: do not include personal data.
+        </p>
+
+        <h2>Changes to this policy</h2>
+        <p>If this policy changes, the new version will be published on this page, with the update date at the top.</p>
+
+        <a class="back" href="./">← Back to ChiquinhaTV</a>
+      </article>
+
+      <footer>
+        <p>
+          ChiquinhaTV · Vídeos exibidos pelo player oficial do YouTube. Todos os direitos pertencem aos criadores. / Videos are
+          shown through the official YouTube player. All rights belong to their creators.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

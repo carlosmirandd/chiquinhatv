@@ -1,0 +1,81 @@
+name: Bug no site / Site bug
+description: Algo no site não funciona como deveria (guia, controles, criar canal, modo infantil…). / Something on the site is broken.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Para um **vídeo ou canal** com problema, use o formulário **Canal quebrado**. Este aqui é para o site em si.
+        **Não escreva dados pessoais**: esta issue é pública.
+
+        *For a broken **video or channel**, use the **Broken channel** form instead. This one is for the site itself.
+        Please don't include personal data: issues are public.*
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Onde? / Where?
+      options:
+        - TV ao vivo e controles / Live TV and controls
+        - Guia de programação / Program guide
+        - Criar canal / Channel builder
+        - Modo infantil / Kids mode
+        - Instalar o app (PWA) / Installing the app
+        - Configurações, idioma ou tema / Settings, language or theme
+        - Acessibilidade (teclado, leitor de tela, contraste) / Accessibility
+        - Outro / Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que aconteceu? / What happened?
+      description: Se apareceu uma mensagem de erro, copie o texto. / If an error message showed up, paste its text.
+    validations:
+      required: true
+
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir / Steps to reproduce
+      placeholder: |
+        1. Abra o canal 401
+        2. Abra o guia e toque em "Amanhã"
+        3. …
+    validations:
+      required: true
+
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava? / What did you expect?
+
+  - type: input
+    id: ambiente
+    attributes:
+      label: Aparelho e navegador / Device and browser
+      placeholder: 'iPhone 16 · Safari 26 / Windows 11 · Chrome 143 / Smart TV LG'
+    validations:
+      required: true
+
+  - type: input
+    id: link
+    attributes:
+      label: Link da página / Page link
+      description: Opcional; o endereço que estava aberto, por exemplo com `?canal=401`. / Optional.
+      placeholder: 'https://carlosmirandd.github.io/chiquinhatv/?canal=401'
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Mais alguma coisa? / Anything else?
+      description: Capturas de tela ajudam muito (arraste a imagem para cá). / Screenshots help a lot (drag them here).
+
+  - type: checkboxes
+    id: confirmacoes
+    attributes:
+      label: Antes de enviar / Before sending
+      options:
+        - label: Procurei e não achei uma issue igual aberta. / I searched and found no open issue about this.
+          required: true

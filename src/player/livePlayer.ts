@@ -219,7 +219,14 @@ export class LivePlayer {
 
   /** The TV goes dark (bedtime, sleep timer, screen-time limit). */
   powerOff(reason: PowerReason = 'manual'): void {
-    if (!this.powered) return;
+    if (!this.powered) {
+      // Already off: only the reason (and therefore the off screen) changes, e.g. "tap to continue" → bedtime.
+      if (reason !== this.powerReason) {
+        this.powerReason = reason;
+        this.deps.bus.emit('player:power', { on: false, reason });
+      }
+      return;
+    }
     this.powered = false;
     this.powerReason = reason;
     this.stop();

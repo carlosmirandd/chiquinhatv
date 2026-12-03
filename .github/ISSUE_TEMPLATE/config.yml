@@ -1,0 +1,9 @@
+# Blank issues stay enabled: the in-app "Open on GitHub" link opens /issues/new with a prefilled title and body.
+blank_issues_enabled: true
+contact_links:
+  - name: Reportar pelo app, sem conta / Report from the app, no account needed
+    url: https://carlosmirandd.github.io/chiquinhatv/
+    about: No player, toque em "Reportar um problema". O relato é anônimo e chega aqui como issue. / In the player, tap "Report a problem". It's anonymous.
+  - name: Como funciona a curadoria / How curation works
+    url: https://github.com/carlosmirandd/chiquinhatv/blob/main/docs/CURADORIA.md
+    about: Critérios e formato dos canais, antes de sugerir um. / Criteria and channel format, before suggesting one.

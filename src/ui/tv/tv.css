@@ -1,0 +1,464 @@
+/*
+ * TV / remote module: 10-foot focus, the player-area focus stop, and the shortcuts / recent channels /
+ * key tester sheets. Tokens only (tokens.css). Nothing here is drawn over the player iframe.
+ */
+
+/* ---------- TV mode: focus you can see from the sofa ---------- */
+
+html.tv {
+  /* Spatial navigation scrolls with scrollIntoView(): keep focused items clear of the sticky header. */
+  scroll-padding-top: calc(var(--header-h) + var(--sp-6));
+  scroll-padding-bottom: var(--sp-10);
+}
+
+/*
+ * `:focus` rather than `:focus-visible`: many TV browsers run an older Chromium without :focus-visible (the base
+ * rule would never match there), and in TV mode every focus comes from the remote anyway.
+ */
+html.tv :focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Controls grow a little and glow (the "lift" of a TV UI). `scale` composes with any transform a module uses. */
+html.tv a:focus,
+html.tv button:focus,
+html.tv select:focus,
+html.tv summary:focus,
+html.tv [role='button']:focus,
+html.tv [role='link']:focus,
+html.tv [role='tab']:focus,
+html.tv [role='option']:focus,
+html.tv [role='menuitem']:focus,
+html.tv [role='gridcell']:focus {
+  scale: 1.04;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--focus) 22%, transparent),
+    var(--shadow);
+  transition:
+    scale var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+/* Older TV engines without the individual `scale` property: scale the shared components only. */
+@supports not (scale: 1) {
+  html.tv .btn:focus,
+  html.tv .chip:focus,
+  html.tv .icon-btn:focus {
+    transform: scale(1.04);
+  }
+}
+
+/* Switches hide their checkbox (opacity 0): ring the visible track instead. */
+html.tv .switch input:focus + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Containers that receive focus programmatically do not get a ring (their content does). */
+html.tv section:focus,
+html.tv main:focus,
+html.tv body:focus,
+html.tv .sheet:focus,
+html.tv [role='dialog']:focus,
+html.tv [role='grid']:focus,
+html.tv [role='region']:focus,
+html.tv iframe:focus {
+  outline: none;
+}
+
+/*
+ * The player area (#screen, focusable with tabindex=-1): a plain ring drawn OUTSIDE its box — never over the
+ * video, never a transform or shadow on the player. Only in TV mode, where it tells the viewer that ↑/↓ zap.
+ */
+[data-tv-home]:focus {
+  outline: none;
+}
+
+html.tv [data-tv-home]:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  scale: none;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Shared sheet bits ---------- */
+
+.tv-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tv-kbd--color {
+  font-family: var(--font);
+  font-weight: 700;
+  padding: 0 var(--sp-2);
+}
+
+.tv-kbd__dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.tv-kbd--red .tv-kbd__dot {
+  background: var(--brand);
+}
+
+.tv-kbd--green .tv-kbd__dot {
+  background: var(--success);
+}
+
+.tv-kbd--yellow .tv-kbd__dot {
+  background: var(--warning);
+}
+
+.tv-kbd--blue .tv-kbd__dot {
+  background: var(--focus);
+}
+
+/* ---------- Shortcuts sheet ---------- */
+
+.tv-shortcuts {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.tv-shortcuts__intro {
+  color: var(--text-2);
+  font-size: var(--fs-md);
+}
+
+.tv-shortcuts__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.tv-shortcuts__group {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+
+.tv-shortcuts__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.tv-shortcuts__title svg {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.tv-shortcuts__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tv-shortcuts__table tbody tr + tr > * {
+  border-top: 1px solid var(--border);
+}
+
+.tv-shortcuts__keys,
+.tv-shortcuts__action {
+  padding: var(--sp-2) 0;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tv-shortcuts__keys {
+  width: 1%;
+  padding-right: var(--sp-4);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.tv-shortcuts__combo {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.tv-shortcuts__or {
+  margin: 0 var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.tv-shortcuts__action {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+}
+
+.tv-shortcuts__note,
+.tv-shortcuts__linear {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+}
+
+.tv-shortcuts__note {
+  margin-top: var(--sp-1);
+  background: var(--mint-soft);
+  color: var(--text);
+}
+
+.tv-shortcuts__note svg {
+  color: var(--mint-strong);
+}
+
+.tv-shortcuts__linear {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+.tv-shortcuts__note svg,
+.tv-shortcuts__linear svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+}
+
+/* In TV mode the remote group is listed first; give it the accent. */
+html.tv .tv-shortcuts__group--remote {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+/* ---------- Recent channels sheet ---------- */
+
+.tv-recent {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.tv-recent__intro {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.tv-recent__list {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tv-recent__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.tv-recent__item:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.tv-recent__item[aria-current='true'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.tv-recent__number {
+  min-width: 3ch;
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.tv-recent__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tv-recent__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.tv-recent__emoji {
+  flex: none;
+}
+
+.tv-recent__now {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tv-recent__go {
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+
+.tv-recent__go svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tv-recent__badge {
+  flex: none;
+}
+
+.tv-recent__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-8) var(--sp-4);
+  color: var(--text-2);
+  text-align: center;
+}
+
+.tv-recent__empty svg {
+  width: 40px;
+  height: 40px;
+  color: var(--text-3);
+}
+
+.tv-recent__last {
+  max-width: 100%;
+}
+
+.tv-recent__last span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 420px) {
+  .tv-recent__item {
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+  }
+
+  .tv-recent__number {
+    font-size: var(--fs-lg);
+  }
+}
+
+/* Kids mode: bigger, softer targets (≥ 48px). */
+html.kids .tv-recent__item {
+  min-height: 76px;
+  border-radius: var(--r-lg);
+}
+
+html.kids .tv-sheet .btn {
+  min-height: 48px;
+}
+
+/* ---------- Key tester (?debug=keys) ---------- */
+
+.tv-keytest {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.tv-keytest__device {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+}
+
+.tv-keytest__device dt {
+  font-weight: 700;
+}
+
+.tv-keytest__device dd {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.tv-keytest__ua {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  word-break: break-all;
+}
+
+.tv-keytest__empty {
+  color: var(--text-3);
+}
+
+.tv-keytest__log {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.tv-keytest__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-5);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.tv-keytest__row:first-child {
+  background: color-mix(in srgb, var(--focus) 12%, var(--surface-2));
+}
+
+.tv-keytest__cell {
+  white-space: nowrap;
+}
+
+.tv-keytest__cell b {
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.tv-keytest__cell--action {
+  color: var(--accent);
+  font-weight: 700;
+}

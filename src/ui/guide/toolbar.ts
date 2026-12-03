@@ -1,0 +1,289 @@
+/**
+ * Guide toolbar: title, "Agora", time navigation, zoom, view toggle, day tabs and filters.
+ * Kids mode keeps only the title and a simple set of day tabs.
+ */
+import { locale, t, tx } from '../../i18n';
+import type { CategoryFilter } from '../../state/store';
+import type { Category, Lang } from '../../types';
+import { h, replace } from '../dom';
+import { icon } from '../icons';
+import * as L from './labels';
+import { ZOOM_LEVELS, type DayRange, type GuideView, type Zoom } from './model';
+import { IDS, focusFid, keepFocus } from './util';
+
+export interface ToolbarState {
+  days: DayRange[];
+  day: number;
+  view: GuideView;
+  zoom: Zoom;
+  kids: boolean;
+  /** Filters and view controls only make sense once the grade is loaded. */
+  ready: boolean;
+  categories: Category[];
+  category: CategoryFilter;
+  langFilter: 'all' | Lang;
+  calmOnly: boolean;
+}
+
+export interface ToolbarActions {
+  now(): void;
+  shift(dir: -1 | 1): void;
+  zoom(zoom: Zoom): void;
+  view(view: GuideView): void;
+  day(offset: number): void;
+  category(category: CategoryFilter): void;
+  lang(lang: 'all' | Lang): void;
+  calm(): void;
+}
+
+export class Toolbar {
+  readonly el: HTMLElement;
+  private readonly title: HTMLElement;
+  private readonly date: HTMLElement;
+  private readonly controls: HTMLElement;
+  private readonly days: HTMLElement;
+  private readonly filters: HTMLElement;
+  private state: ToolbarState | null = null;
+
+  constructor(private readonly actions: ToolbarActions) {
+    this.title = h('h2', { class: 'guide__title', id: IDS.title });
+    this.date = h('p', { class: 'guide__date' });
+    this.controls = h('div', { class: 'guide__controls' });
+    this.days = h('div', { class: 'guide__days', attrs: { role: 'tablist' } });
+    this.filters = h('div', { class: 'guide__filters', attrs: { role: 'group' } });
+    this.el = h(
+      'div',
+      { class: 'guide__toolbar' },
+      h('div', { class: 'guide__top' }, h('div', { class: 'guide__heading' }, this.title, this.date), this.controls),
+      this.days,
+      this.filters,
+    );
+    this.days.addEventListener('keydown', (e) => this.onTabsKey(e));
+  }
+
+  update(state: ToolbarState): void {
+    this.state = state;
+    keepFocus(this.el, () => {
+      this.title.textContent = t('guide.title');
+      const today = state.days[0];
+      this.date.textContent = today ? L.dayLong(today) : '';
+      this.renderControls(state);
+      this.renderDays(state);
+      this.renderFilters(state);
+    });
+  }
+
+  private renderControls(s: ToolbarState): void {
+    if (s.kids) {
+      this.controls.replaceChildren();
+      return;
+    }
+    const grid = s.view === 'grid' && s.ready;
+    const nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 });
+    replace(
+      this.controls,
+      h(
+        'button',
+        {
+          class: 'btn btn--sm guide__now',
+          type: 'button',
+          title: t('guide.nowHint'),
+          dataset: { fid: 'now' },
+          on: { click: () => this.actions.now() },
+        },
+        icon('clock'),
+        t('guide.now'),
+      ),
+      grid
+        ? h(
+            'div',
+            { class: 'guide__timenav' },
+            h(
+              'button',
+              {
+                class: 'icon-btn',
+                type: 'button',
+                attrs: { 'aria-label': t('guide.earlier') },
+                title: t('guide.earlier'),
+                dataset: { fid: 'earlier' },
+                on: { click: () => this.actions.shift(-1) },
+              },
+              icon('chevronLeft'),
+            ),
+            h(
+              'button',
+              {
+                class: 'icon-btn',
+                type: 'button',
+                attrs: { 'aria-label': t('guide.later') },
+                title: t('guide.later'),
+                dataset: { fid: 'later' },
+                on: { click: () => this.actions.shift(1) },
+              },
+              icon('chevronRight'),
+            ),
+          )
+        : null,
+      grid
+        ? h(
+            'div',
+            { class: 'segmented guide__zoom', attrs: { role: 'group', 'aria-label': t('guide.zoom') } },
+            ...ZOOM_LEVELS.map((z) =>
+              h('button', {
+                type: 'button',
+                text: `${nf.format(z / ZOOM_LEVELS[0])}×`,
+                title: t(`guide.zoom.${z}`),
+                attrs: { 'aria-pressed': String(s.zoom === z), 'aria-label': t(`guide.zoom.${z}`) },
+                dataset: { fid: `zoom:${z}` },
+                on: { click: () => this.actions.zoom(z) },
+              }),
+            ),
+          )
+        : null,
+      s.ready
+        ? h(
+            'div',
+            { class: 'segmented guide__view', attrs: { role: 'group', 'aria-label': t('guide.view') } },
+            ...(['grid', 'list'] as const).map((v) =>
+              h(
+                'button',
+                {
+                  type: 'button',
+                  attrs: { 'aria-pressed': String(s.view === v) },
+                  dataset: { fid: `view:${v}` },
+                  on: { click: () => this.actions.view(v) },
+                },
+                icon(v),
+                h('span', { class: 'guide__view-label', text: t(`guide.view.${v}`) }),
+              ),
+            ),
+          )
+        : null,
+    );
+  }
+
+  private renderDays(s: ToolbarState): void {
+    this.days.setAttribute('aria-label', t('guide.days'));
+    this.days.replaceChildren(
+      ...s.days.map((day) => {
+        const selected = day.offset === s.day;
+        const short = L.dayShort(day);
+        const date = L.dayNumber(day);
+        return h(
+          'button',
+          {
+            class: 'guide__day',
+            id: IDS.dayTab(day.offset),
+            type: 'button',
+            tabIndex: selected ? 0 : -1,
+            attrs: {
+              role: 'tab',
+              'aria-selected': String(selected),
+              'aria-controls': IDS.body,
+              'aria-label': t('guide.dayTab', short, L.dayLong(day)),
+            },
+            dataset: { fid: `day:${day.offset}`, offset: day.offset },
+            on: { click: () => this.actions.day(day.offset) },
+          },
+          h('span', { class: 'guide__day-name', text: short }),
+          h('span', { class: 'guide__day-date', text: date }),
+        );
+      }),
+    );
+  }
+
+  private renderFilters(s: ToolbarState): void {
+    this.filters.hidden = s.kids || !s.ready;
+    if (this.filters.hidden) {
+      this.filters.replaceChildren();
+      return;
+    }
+    this.filters.setAttribute('aria-label', t('guide.filters'));
+    const chip = (value: CategoryFilter, label: string, lead: Node | string | null) =>
+      h(
+        'button',
+        {
+          class: 'chip guide__chip',
+          type: 'button',
+          attrs: { 'aria-pressed': String(s.category === value) },
+          dataset: { fid: `cat:${value}` },
+          on: { click: () => this.actions.category(value) },
+        },
+        typeof lead === 'string' ? h('span', { class: 'guide__chip-emoji', attrs: { 'aria-hidden': 'true' }, text: lead }) : lead,
+        label,
+      );
+    const langs: { value: 'all' | Lang; short: string; long: string }[] = [
+      { value: 'all', short: t('guide.lang.all'), long: t('guide.lang.allLong') },
+      { value: 'pt', short: t('guide.lang.pt'), long: t('guide.lang.ptLong') },
+      { value: 'en', short: t('guide.lang.en'), long: t('guide.lang.enLong') },
+    ];
+    this.filters.replaceChildren(
+      h(
+        'div',
+        { class: 'chips guide__cats', attrs: { role: 'group', 'aria-label': t('guide.categories') } },
+        chip('all', t('cat.all'), null),
+        chip('favorites', t('cat.favorites'), icon(s.category === 'favorites' ? 'starFilled' : 'star')),
+        ...s.categories.map((c) => chip(c.id, tx(c.label), c.emoji || null)),
+      ),
+      h(
+        'div',
+        { class: 'guide__filter-end' },
+        h(
+          'div',
+          { class: 'segmented guide__langs', attrs: { role: 'group', 'aria-label': t('guide.lang') } },
+          ...langs.map((l) =>
+            h('button', {
+              type: 'button',
+              text: l.short,
+              title: l.long,
+              attrs: { 'aria-pressed': String(s.langFilter === l.value), 'aria-label': l.long },
+              dataset: { fid: `lang:${l.value}` },
+              on: { click: () => this.actions.lang(l.value) },
+            }),
+          ),
+        ),
+        h(
+          'button',
+          {
+            class: 'chip guide__chip guide__calm',
+            type: 'button',
+            title: t('guide.calmHint'),
+            attrs: { 'aria-pressed': String(s.calmOnly) },
+            dataset: { fid: 'calm' },
+            on: { click: () => this.actions.calm() },
+          },
+          icon('leaf'),
+          t('guide.calm'),
+        ),
+      ),
+    );
+  }
+
+  /** Tabs pattern: arrows/Home/End move and select (automatic activation). */
+  private onTabsKey(e: KeyboardEvent): void {
+    const s = this.state;
+    if (!s || !(e.target instanceof HTMLElement) || e.target.getAttribute('role') !== 'tab') return;
+    const count = s.days.length;
+    let next: number;
+    switch (e.key) {
+      case 'ArrowRight':
+        next = (s.day + 1) % count;
+        break;
+      case 'ArrowLeft':
+        next = (s.day - 1 + count) % count;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = count - 1;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    this.actions.day(next);
+    focusFid(this.days, `day:${next}`);
+  }
+}

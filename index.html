@@ -5,31 +5,68 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; img-src 'self' data: blob: https://i.ytimg.com https://*.ytimg.com https://*.ggpht.com; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https: ws: wss:; manifest-src 'self'; worker-src 'self'; media-src 'self'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; img-src 'self' data: blob: https://i.ytimg.com https://*.ytimg.com https://*.ggpht.com; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https: ws: wss:; manifest-src 'self'; worker-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>ChiquinhaTV — TV ao vivo com curadoria</title>
-    <meta name="description" content="TV linear gratuita feita de vídeos do YouTube com curadoria: grade de programação ao vivo, modo infantil com hora de dormir, sem cadastro e sem algoritmo." />
+    <meta
+      name="description"
+      content="TV linear gratuita feita de vídeos do YouTube com curadoria: grade de programação ao vivo, modo infantil com hora de dormir, sem cadastro e sem algoritmo."
+    />
+    <meta name="application-name" content="ChiquinhaTV" />
     <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Link previews. build-pages.ts makes og:image absolute and adds og:url when SITE_URL is known. -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChiquinhaTV" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:title" content="ChiquinhaTV — TV ao vivo com curadoria" />
     <meta property="og:description" content="Ligue a TV e já está passando algo bom. Sem cadastro, sem algoritmo." />
-    <meta property="og:image" content="./og-image.png" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ChiquinhaTV: a TV vermelha de óculos redondos e marias-chiquinhas, com o texto TV ao vivo com curadoria." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="./icons/logo.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="twitter:title" content="ChiquinhaTV — TV ao vivo com curadoria" />
+    <meta name="twitter:description" content="Ligue a TV e já está passando algo bom. Sem cadastro, sem algoritmo." />
+    <meta name="twitter:image" content="/og-image.png" />
+
+    <!-- Icons and PWA -->
+    <link rel="icon" href="/icons/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ChiquinhaTV" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="alternate" type="application/xml" href="./guide.xml" title="ChiquinhaTV — XMLTV" />
+
+    <!-- The player and the guide thumbnails come from YouTube; the schedule is needed before anything else. -->
     <link rel="preconnect" href="https://www.youtube-nocookie.com" />
     <link rel="preconnect" href="https://www.youtube.com" />
     <link rel="preconnect" href="https://i.ytimg.com" />
-    <link rel="preload" href="./grade.json" as="fetch" crossorigin="anonymous" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="ChiquinhaTV" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <script src="./theme-init.js"></script>
+    <link rel="preload" href="/grade.json" as="fetch" crossorigin="anonymous" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "ChiquinhaTV",
+        "description": "TV linear gratuita feita de vídeos do YouTube com curadoria. Sem cadastro, sem algoritmo.",
+        "applicationCategory": "EntertainmentApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["pt-BR", "en"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+      }
+    </script>
+    <!-- Applies the saved theme/modes before the first paint (no flash). -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#guide" data-i18n="a11y.skipToGuide">Pular para a grade</a>
@@ -40,8 +77,8 @@
         <aside class="now-panel card" id="now-panel" aria-live="polite"></aside>
       </section>
       <section class="guide-section" id="guide" tabindex="-1"></section>
-      <footer class="site-footer" id="site-footer"></footer>
     </main>
+    <footer class="site-footer" id="site-footer"></footer>
     <noscript>
       <p style="padding: 24px; font-family: system-ui">A ChiquinhaTV precisa de JavaScript para funcionar. / ChiquinhaTV needs JavaScript.</p>
     </noscript>

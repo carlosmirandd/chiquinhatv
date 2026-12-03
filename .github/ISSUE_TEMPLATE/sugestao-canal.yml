@@ -1,0 +1,91 @@
+name: Sugestão de canal / Channel suggestion
+description: Sugira um canal novo ou programas para um canal que já existe. / Suggest a new channel or programs for an existing one.
+title: 'Sugestão: '
+labels: ['sugestão']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Que bom que você quer ajudar a montar a grade! A curadoria segue os critérios de
+        [docs/CURADORIA.md](https://github.com/carlosmirandd/chiquinhatv/blob/main/docs/CURADORIA.md): conteúdo dos
+        **canais oficiais** dos criadores, que **permita incorporação**, sem Shorts, e com ritmo calmo no infantil.
+
+        Dica: em **Criar canal**, no próprio site, dá para testar a ideia antes, com as suas playlists.
+
+        *Thanks for helping build the schedule! Curation follows docs/CURADORIA.md: official creator channels only,
+        embeddable videos, no Shorts, calm pacing for kids. Tip: try your idea first with **Create channel** on the site.*
+
+  - type: input
+    id: nome
+    attributes:
+      label: Nome ou tema do canal / Channel name or theme
+      placeholder: 'Ciência Curiosa'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Categoria / Category
+      options:
+        - Infantil / Kids (101–199)
+        - Tecnologia / Tech (201–299)
+        - Ciência & Docs / Science & Docs (301–399)
+        - Música & Relax / Music & Relax (401–499)
+        - Programas para um canal que já existe / Programs for an existing channel
+    validations:
+      required: true
+
+  - type: dropdown
+    id: idioma
+    attributes:
+      label: Idioma dos vídeos / Video language
+      options:
+        - Português
+        - English
+        - Vários / Multiple
+        - Sem fala (música, natureza…) / No speech (music, nature…)
+    validations:
+      required: true
+
+  - type: textarea
+    id: fontes
+    attributes:
+      label: Playlists e vídeos / Playlists and videos
+      description: |
+        Um link por linha. Playlists são o ideal (pelo menos 2 horas de conteúdo por programa). Links de canal (`@nome`)
+        também servem. Shorts, mixes ("Mix") e listas pessoais não funcionam.
+        One link per line. Playlists work best (2+ hours per program). Channel links (`@name`) are fine too.
+        Shorts, mixes and personal lists don't work.
+      placeholder: |
+        https://www.youtube.com/playlist?list=PL…
+        https://www.youtube.com/@canal
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: grade
+    attributes:
+      label: Como seria a grade? / What would the schedule look like?
+      description: Opcional. Que programa passa em que horário? / Optional. Which program airs when?
+      placeholder: |
+        06:00–12:00  Manhã Curiosa (playlist 1)
+        12:00–24:00  Documentários (playlist 2)
+
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Por que esse canal? / Why this channel?
+      description: Opcional. O que ele tem de especial? / Optional. What makes it special?
+
+  - type: checkboxes
+    id: criterios
+    attributes:
+      label: Critérios / Criteria
+      options:
+        - label: Os vídeos são do canal oficial de quem os criou (não são reuploads). / The videos come from the creators' official channels (no reuploads).
+          required: true
+        - label: Os vídeos tocam fora do YouTube (incorporação permitida) e não são Shorts. / The videos can be embedded and aren't Shorts.
+          required: true
+        - label: Para o infantil, o conteúdo é calmo e sem publicidade disfarçada. / For kids, the content is calm and has no hidden ads.

@@ -1,0 +1,81 @@
+# Publishes the Cloudflare Worker (worker/) after its typecheck and tests pass.
+#
+# Runs on pushes to main that touch worker/** and by hand (Actions → Worker → Run workflow). It only deploys when the
+# repository has these secrets (docs/SETUP.md, step 6); otherwise it is skipped with a notice:
+#   CLOUDFLARE_API_TOKEN    API token from the "Edit Cloudflare Workers" template
+#   CLOUDFLARE_ACCOUNT_ID   Cloudflare account id (Workers & Pages → Account ID)
+# The Worker's own secrets (YOUTUBE_API_KEY, GITHUB_TOKEN) live in Cloudflare and survive every deploy.
+name: Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - '.github/workflows/worker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Check Cloudflare credentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Look for CLOUDFLARE_API_TOKEN
+        id: check
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Worker deploy skipped::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to publish the Worker from GitHub Actions (docs/SETUP.md, step 6)."
+          fi
+
+  deploy:
+    name: Test and deploy
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: cloudflare-worker
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      # Installs the Wrangler version pinned in package-lock.json; wrangler-action then uses it.
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm rebuild esbuild
+
+      - name: Typecheck the Worker
+        run: npx tsc --noEmit -p worker
+
+      - name: Test the Worker
+        run: npx vitest run worker
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy

@@ -1,0 +1,52 @@
+{
+  "id": "./",
+  "name": "ChiquinhaTV",
+  "short_name": "ChiquinhaTV",
+  "description": "TV ao vivo com curadoria, feita de vídeos do YouTube. Grade de programação, modo infantil com hora de dormir, sem cadastro e sem algoritmo.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./?fonte=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "categories": ["entertainment", "kids", "education"],
+  "prefer_related_applications": false,
+  "launch_handler": { "client_mode": "navigate-existing" },
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "ChiquinhaTV Infantil",
+      "short_name": "Infantil",
+      "description": "Abrir o modo infantil, com canais calmos e controle dos pais",
+      "url": "./?modo=kids",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Programação",
+      "short_name": "Programação",
+      "description": "Ver a grade de programação de todos os canais",
+      "url": "./#guide",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Criar canal",
+      "short_name": "Criar canal",
+      "description": "Montar um canal com as suas playlists do YouTube",
+      "url": "./?criar=1",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": { "title": "share-title", "text": "share-text", "url": "share-url" }
+  }
+}
