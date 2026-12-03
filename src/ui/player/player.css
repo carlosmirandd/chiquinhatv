@@ -1,6 +1,7 @@
 /*
  * Player area: #stage (screen + now panel), the own screens drawn inside #screen, the now panel in its three
- * layouts (full / strip / fullscreen bar), the OSD header, and the sleep-timer and report sheets.
+ * layouts (full / strip / fullscreen bar), the OSD header, the first-visit hint under #stage, and the sleep-timer and
+ * report sheets.
  * Colors come from the design tokens only (light text on the player uses --text-on-brand).
  *
  * YouTube rules enforced here, independently of JS timing:
@@ -1595,6 +1596,87 @@ html.player-fs-lock body {
   overscroll-behavior: none;
 }
 
+/* ======================================================================================= first-visit hint */
+
+/* A quiet chip under the player: a sibling of #stage (hint.ts), so it can never sit over the video. */
+.player-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: fit-content;
+  max-width: 100%;
+  margin-top: var(--sp-3);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  box-shadow: var(--shadow-xs);
+}
+
+.player-hint[hidden] {
+  display: none;
+}
+
+.player-hint__icon {
+  display: inline-grid;
+  flex: none;
+  color: var(--text-2);
+}
+
+.player-hint__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.player-hint__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+}
+
+.player-hint__lead {
+  color: var(--text);
+}
+
+.player-hint__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  white-space: nowrap;
+}
+
+.player-hint__sep {
+  color: var(--text-2);
+}
+
+.player-hint .kbd {
+  min-width: 22px;
+  height: 22px;
+  color: var(--text);
+}
+
+.player-hint__close {
+  margin-left: auto;
+}
+
+/* Wrapped onto two lines on narrow windows: a pill would look pinched. */
+@media (max-width: 599px) {
+  .player-hint {
+    border-radius: var(--r-md);
+  }
+}
+
+/* Belt and braces: kids and TV mode never show it (hint.ts already keeps it hidden there). */
+html.kids .player-hint,
+html.tv .player-hint {
+  display: none !important;
+}
+
 /* ======================================================================================= kids & TV */
 
 html.kids .now-panel [data-adult] {
@@ -1790,7 +1872,8 @@ html.tv .now-panel__ch-btn {
 
 /* Only when the viewer allows motion: calm, slow, never flashing. */
 @media (prefers-reduced-motion: no-preference) {
-  .player-own:not([hidden]) {
+  .player-own:not([hidden]),
+  .player-hint:not([hidden]) {
     animation: player-fade-in var(--dur-slow) var(--ease);
   }
 

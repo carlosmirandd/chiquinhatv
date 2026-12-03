@@ -252,6 +252,21 @@ export function stampServiceWorker(source: string, version: string): string {
   return source.replace(/__BUILD_VERSION__/g, version);
 }
 
+/**
+ * Built files whose content goes into the service worker version: the pages and files it precaches by name
+ * (SHELL_PAGES / SHELL_FILES in public/sw.js) and the worker itself. The hashed bundles change the pages that load them.
+ */
+export const SW_VERSIONED_FILES: readonly string[] = [
+  'index.html',
+  'kids/index.html',
+  'privacidade.html',
+  'travar-tela.html',
+  'manifest.webmanifest',
+  'kids/manifest.webmanifest',
+  'theme-init.js',
+  'sw.js',
+];
+
 // ---------------------------------------------------------------------------------------------------------------
 // Build
 
@@ -303,16 +318,16 @@ function main(): void {
 
   // Search engines.
   if (siteUrl) {
-    const paths = ['', 'privacidade.html', ...(kidsPage ? ['kids/'] : [])];
+    const paths = ['', 'privacidade.html', 'travar-tela.html', ...(kidsPage ? ['kids/'] : [])];
     write('sitemap.xml', sitemap(siteUrl, paths, new Date().toISOString().slice(0, 10)));
     if (existsSync(join(DIST, 'robots.txt'))) appendFileSync(join(DIST, 'robots.txt'), `\nSitemap: ${siteUrl}sitemap.xml\n`);
   }
 
-  // Service worker version: changes whenever a page, the policy, the manifest or the worker itself changes.
+  // Service worker version: changes whenever a page, a static help page, a manifest or the worker itself changes.
   let swVersion = '';
   if (existsSync(join(DIST, 'sw.js'))) {
     const hash = createHash('sha256');
-    for (const rel of ['index.html', 'kids/index.html', 'privacidade.html', 'manifest.webmanifest', 'theme-init.js', 'sw.js']) {
+    for (const rel of SW_VERSIONED_FILES) {
       if (existsSync(join(DIST, rel))) hash.update(rel).update(read(rel));
     }
     swVersion = `${pkg.version}-${hash.digest('hex').slice(0, 10)}`;

@@ -1,7 +1,8 @@
 /**
  * Program detail sheet: what, where and when; the episode line-up of that airing (each with "Ver no
  * YouTube"), the next airings of the same program, and the actions — watch now, remind me, add to calendar,
- * share, favorite, and "Editar canal" on the viewer's own channels (opens the builder).
+ * print the day's schedule (not in kids mode), share, favorite, and "Editar canal" on the viewer's own channels
+ * (opens the builder).
  *
  * Opened by the guide (click/Enter on a cell, list items), by the bus (`guide:open`) and by deep links
  * (`?canal=<n>&em=<start>`). Navigating to another airing re-renders the same sheet in place (no
@@ -15,6 +16,8 @@ import type { Airing, Channel, Episode, LiveSlot } from '../../types';
 import { h, setText } from '../dom';
 import { icon } from '../icons';
 import { openSheet, toast, type SheetHandle } from '../overlay';
+import { printAgenda } from '../print/agenda';
+import { dayOffsetOfKey } from '../print/agendaLogic';
 import { buildIcs, googleCalendarUrl, icsFileName, icsUid, type CalendarEvent } from './ics';
 import * as L from './labels';
 import * as M from './model';
@@ -212,6 +215,7 @@ export class DetailSheet {
       this.lineup(timeline, now, failed, liveSlot),
       this.nextAirings(channel, airing, title, now, s.reminders),
       phase === 'past' ? null : this.calendar(channel, airing, title),
+      s.kids ? null : this.printDay(channel, airing),
     );
     this.content.replaceChildren(main, aside);
 
@@ -442,6 +446,33 @@ export class DetailSheet {
           },
           icon('calendar'),
           t('guide.detail.google'),
+        ),
+      ),
+    );
+  }
+
+  /** "Imprimir programação do dia": the whole day of this airing's channel, in the channel's own calendar. */
+  private printDay(channel: Channel, airing: Airing): HTMLElement {
+    return h(
+      'section',
+      { class: 'guide-detail__section', attrs: { 'aria-labelledby': 'guide-detail-print' } },
+      h('h3', { class: 'guide-detail__h', id: 'guide-detail-print', text: t('guide.detail.daySchedule') }),
+      h(
+        'div',
+        { class: 'guide-detail__row' },
+        h(
+          'button',
+          {
+            class: 'btn btn--outline btn--sm',
+            type: 'button',
+            dataset: { fid: 'print' },
+            on: {
+              click: () =>
+                printAgenda({ channelId: channel.id, dayOffset: dayOffsetOfKey(airing.dateKey, this.ctx.now(), channel.timezone) }),
+            },
+          },
+          icon('print'),
+          t('guide.print'),
         ),
       ),
     );

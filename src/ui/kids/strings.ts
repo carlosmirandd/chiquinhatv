@@ -82,6 +82,8 @@ registerStrings({
     'kids.menu.settings': 'Configurações infantis',
     'kids.menu.exit': 'Sair do modo infantil',
     'kids.menu.enter': 'Ativar modo infantil',
+    'kids.menu.print': 'Imprimir agenda de hoje',
+    'kids.menu.lockHelp': 'Como travar a tela',
     'kids.menu.privacy': 'Tudo fica só neste aparelho. Nada é enviado para a internet.',
 
     // Settings
@@ -193,6 +195,8 @@ registerStrings({
     'kids.menu.settings': 'Kids settings',
     'kids.menu.exit': 'Exit kids mode',
     'kids.menu.enter': 'Turn on kids mode',
+    'kids.menu.print': "Print today's schedule",
+    'kids.menu.lockHelp': 'How to lock the screen',
     'kids.menu.privacy': 'Everything stays on this device. Nothing is sent over the internet.',
 
     'kids.settings.title': 'Kids settings',

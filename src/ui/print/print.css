@@ -1,0 +1,272 @@
+/*
+ * Printable day agenda (#print-root, built by agenda.ts).
+ *
+ * On screen #print-root is never displayed: nothing is drawn over the player, nothing reaches assistive technology.
+ * While html.is-printing, @media print hides every other child of <body> (the player iframe included) and shows only
+ * the agenda. Black on white, no backgrounds needed, sizes in pt/mm so A4 and Letter both work; rows and cards never
+ * split across pages. Plain Ctrl+P (without html.is-printing) is not affected.
+ */
+
+#print-root {
+  display: none;
+}
+
+@page chiquinha-agenda {
+  margin: 12mm 12mm 14mm;
+}
+
+@media print {
+  html.is-printing,
+  html.is-printing body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  html.is-printing body > :not(#print-root) {
+    display: none !important;
+  }
+
+  html.is-printing #print-root {
+    display: block;
+  }
+}
+
+/* ---------- Shared ---------- */
+.print-agenda {
+  page: chiquinha-agenda;
+  color-scheme: light;
+  max-width: 190mm;
+  margin: 0 auto;
+  background: #fff;
+  color: #000;
+  font-family: var(--font);
+  font-size: 10.5pt;
+  line-height: 1.35;
+  -webkit-print-color-adjust: economy;
+  print-color-adjust: economy;
+}
+
+.print-agenda p {
+  margin: 0;
+}
+
+.print-agenda__brand {
+  font-size: 15pt;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.print-agenda__zone {
+  font-size: 9pt;
+}
+
+.print-agenda__empty {
+  padding: 14pt 0;
+  font-size: 12pt;
+}
+
+.print-agenda__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2pt 12pt;
+  margin-top: 12pt;
+  padding-top: 6pt;
+  border-top: 1pt solid #000;
+  font-size: 8.5pt;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.print-agenda__foot .print-agenda__zone {
+  flex-basis: 100%;
+  font-size: 8.5pt;
+}
+
+/* ---------- Normal variant: a table of the whole day ---------- */
+.print-agenda__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6pt 16pt;
+  margin-bottom: 10pt;
+  padding-bottom: 8pt;
+  border-bottom: 2pt solid #000;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.print-agenda__channel {
+  margin: 2pt 0 0;
+  font-size: 17pt;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.print-agenda__when {
+  text-align: right;
+}
+
+.print-agenda__date {
+  font-size: 12pt;
+  font-weight: 700;
+}
+
+.print-agenda__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* The column titles repeat on every page. */
+.print-agenda__table thead {
+  display: table-header-group;
+}
+
+.print-agenda__table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.print-agenda__table th {
+  padding: 0 6pt 4pt;
+  border-bottom: 1.25pt solid #000;
+  font-size: 8.5pt;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.print-agenda__table td {
+  padding: 5pt 6pt;
+  border-bottom: 0.5pt solid #6b6b6b;
+  vertical-align: top;
+}
+
+.print-agenda__table th:first-child,
+.print-agenda__table td:first-child {
+  padding-left: 0;
+}
+
+.print-agenda__table th:last-child,
+.print-agenda__table td:last-child {
+  padding-right: 0;
+}
+
+.print-agenda__time {
+  width: 1%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.print-agenda__title {
+  display: block;
+  font-weight: 700;
+}
+
+.print-agenda__desc {
+  display: block;
+  margin-top: 1pt;
+  color: #222;
+  font-size: 9pt;
+}
+
+.print-agenda__creator {
+  width: 24%;
+  font-size: 9pt;
+}
+
+/* ---------- Kids variant: a calm visual schedule ---------- */
+.print-agenda--kids {
+  font-size: 12pt;
+}
+
+.print-kids__head {
+  margin-bottom: 14pt;
+  text-align: center;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.print-kids__title {
+  margin: 4pt 0 2pt;
+  font-size: 26pt;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.print-kids__date {
+  font-size: 16pt;
+  font-weight: 700;
+}
+
+.print-kids__channel {
+  font-size: 11pt;
+}
+
+.print-agenda .print-kids__hint {
+  margin-top: 6pt;
+  font-size: 11pt;
+}
+
+.print-kids__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.print-kids__card {
+  display: flex;
+  align-items: center;
+  gap: 14pt;
+  margin: 0 0 8pt;
+  padding: 10pt 14pt;
+  border: 2.5pt solid #000;
+  border-radius: 10pt;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.print-kids__card--bed {
+  border-style: dashed;
+}
+
+/* The hollow square ticked by hand. */
+.print-kids__box {
+  flex: none;
+  width: 30pt;
+  height: 30pt;
+  border: 3pt solid #000;
+  border-radius: 5pt;
+}
+
+.print-kids__time {
+  flex: none;
+  min-width: 3.1em;
+  font-size: 24pt;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.print-kids__text {
+  display: grid;
+  gap: 2pt;
+  min-width: 0;
+}
+
+.print-kids__name {
+  font-size: 20pt;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.print-kids__until {
+  font-size: 11pt;
+}

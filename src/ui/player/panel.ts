@@ -8,7 +8,8 @@
  *   controls.ts    self-updating buttons · actions.ts what they do
  *   fullscreen.ts  squeeze-back fullscreen of #stage (+ iOS pseudo-fullscreen)
  *   sleepTimer.ts  sleep timer menu and enforcement · report.ts "report a problem"
- *   links.ts / state.ts  pure logic (unit-tested)
+ *   hint.ts        first-visit keyboard tip, right after #stage (below the player, never over it)
+ *   links.ts / state.ts / hintLogic.ts  pure logic (unit-tested)
  *
  * Layout extras published for other modules: `--player-sticky-h` on <html> = height of the player that sticks
  * under the header on phones (0px otherwise), so sticky elements of the guide can sit below it.
@@ -16,6 +17,7 @@
 import type { AppContext } from '../../app/context';
 import { onSheetsChanged } from '../overlay';
 import { createFullscreen } from './fullscreen';
+import { mountHint } from './hint';
 import { mountNowPanel } from './nowPanel';
 import { mountScreens } from './screens';
 import { mountSleepTimer } from './sleepTimer';
@@ -55,6 +57,7 @@ export function mountPlayerPanel(screen: HTMLElement, panel: HTMLElement, ctx: A
   // Called by the panel only after mount (layout changes), so `nowPanel` is always initialized here.
   const nowPanel = mountNowPanel({ ctx, status, fs, stage, panel }, announcer.say, () => updateSticky());
   panel.append(announcer.el);
+  mountHint(ctx, stage);
 
   function updateSticky(): void {
     // Only video-like states stick (tall own screens such as the consent card scroll away), and never while the

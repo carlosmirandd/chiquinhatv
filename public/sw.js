@@ -4,10 +4,13 @@
  * Goals: open instantly, keep working on a flaky connection and show the app shell offline, while never storing
  * anything that belongs to YouTube (videos, thumbnails, API data) or to the viewer.
  *
- *   navigations (index, /kids/, privacidade)  network first (4 s), cached shell as fallback
+ *   navigations (index, /kids/, privacidade, travar-tela)  network first (4 s), cached shell as fallback
  *   grade.json                                 network first (4 s), cached copy as fallback
  *   /assets/* (hashed, immutable)              cache first
- *   other same-origin files (icons, manifest)  stale-while-revalidate
+ *   other same-origin files (icons, manifests) stale-while-revalidate
+ *
+ * Two installable apps share this one worker (it lives at the root, so its scope covers /kids/ too): the main app
+ * (manifest.webmanifest, scope ./) and "ChiquinhaTV Infantil" (kids/manifest.webmanifest, scope ./kids/).
  *   cross-origin (youtube.com, youtube-nocookie.com, ytimg.com, googlevideo.com, the Worker…)  network only, never cached
  *
  * The version below is stamped at build time by scripts/build-pages.ts (hash of the built pages), so every deploy
@@ -34,7 +37,9 @@ const ASSETS_DIR = at('assets/');
 const SHELL_PAGES = [ROOT_PAGE, KIDS_PAGE];
 const SHELL_FILES = [
   at('privacidade.html'),
+  at('travar-tela.html'),
   at('manifest.webmanifest'),
+  at('kids/manifest.webmanifest'),
   at('theme-init.js'),
   at('icons/logo.svg'),
   at('icons/icon-192.png'),
@@ -193,7 +198,7 @@ function shellKeyFor(url) {
   const path = url.href.split(/[?#]/)[0];
   if (path === ROOT_PAGE || path === at('index.html')) return ROOT_PAGE;
   if (path === KIDS_PAGE || path === at('kids/index.html')) return KIDS_PAGE;
-  if (path === at('privacidade.html')) return path;
+  if (path === at('privacidade.html') || path === at('travar-tela.html')) return path;
   return null;
 }
 

@@ -17,6 +17,7 @@ import { icon } from './ui/icons';
 import { mountKids } from './ui/kids/kids';
 import { onSheetsChanged, toast } from './ui/overlay';
 import { mountPlayerPanel } from './ui/player/panel';
+import { bindPrint } from './ui/print/host';
 import { mountSettings } from './ui/settings/settings';
 import { mountTv } from './ui/tv/tv';
 
@@ -98,6 +99,8 @@ async function boot(): Promise<void> {
 
   // A modal sheet covers the player: stop and hide the video meanwhile, re-tune live when it closes.
   onSheetsChanged((open) => (open ? ctx.player.suspend('sheet') : ctx.player.resume('sheet')));
+  // printAgenda() (guide, detail sheet, kids parent menu) reads the grade, the clock and the bedtime settings.
+  bindPrint(ctx);
 
   // Order matters: kids mode reads ?modo=kids and the builder restores the viewer's channels before tuning.
   mountKids(ctx);

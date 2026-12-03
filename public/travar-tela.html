@@ -1,0 +1,615 @@
+<!doctype html>
+<!--
+  Help page for parents, linked from the kids parent menu ("Como travar a tela"). Static and script-free, like
+  privacidade.html: same CSS approach, header, light/dark handling and PT-then-EN structure. Only links to the app
+  itself and to official Apple/Google support pages.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Como travar a tela na ChiquinhaTV — ChiquinhaTV Infantil</title>
+    <meta
+      name="description"
+      content="Passo a passo para pais: Acesso Guiado no iPhone e iPad, fixação de app e Bem-estar digital no Android, tela cheia no computador e ChiquinhaTV Infantil na Smart TV. How to lock the screen, in Portuguese and English."
+    />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="./icons/logo.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f5f7;
+        --surface: #ffffff;
+        --text: #1d1d1f;
+        --text-2: #5f5f66;
+        --border: rgba(0, 0, 0, 0.08);
+        --brand: #e03141;
+        --mint-soft: #e3f8ee;
+        --mint-strong: #23855a;
+        /* Links and step numbers: a darker mint, ≥ 4.5:1 on every background of this page. */
+        --link: #1b6b47;
+        --focus: #0a84ff;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000000;
+          --surface: #161618;
+          --text: #f5f5f7;
+          --text-2: #a8a8b0;
+          --border: rgba(255, 255, 255, 0.1);
+          --brand: #ff5a66;
+          --mint-soft: #10291e;
+          --mint-strong: #6fd6a4;
+          --link: #6fd6a4;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 80px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 17px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 2px;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+        border-radius: 6px;
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding-top: env(safe-area-inset-top, 0px);
+        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        backdrop-filter: saturate(180%) blur(18px);
+        -webkit-backdrop-filter: saturate(180%) blur(18px);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar__inner {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        font-weight: 800;
+        font-size: 19px;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+      }
+      .brand__name span {
+        color: var(--brand);
+      }
+      .spacer {
+        flex: 1;
+      }
+      .langs {
+        display: inline-flex;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+      }
+      .langs a {
+        display: inline-grid;
+        place-items: center;
+        min-width: 44px;
+        min-height: 34px;
+        padding: 0 10px;
+        border-radius: 999px;
+        color: var(--text-2);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .langs a:hover {
+        background: var(--surface);
+        color: var(--text);
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 24px 20px calc(48px + env(safe-area-inset-bottom, 0px));
+      }
+      .hero {
+        margin: 8px 0 28px;
+        padding: 28px;
+        border-radius: 24px;
+        background:
+          radial-gradient(circle, color-mix(in srgb, var(--mint-strong) 18%, transparent) 2px, transparent 2.6px) 0 0 / 18px 18px,
+          var(--mint-soft);
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(28px, 5vw, 38px);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+      }
+      h2 {
+        margin: 40px 0 10px;
+        font-size: 22px;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+      }
+      p,
+      ul,
+      ol {
+        margin: 0 0 14px;
+      }
+      ul {
+        padding-left: 22px;
+      }
+      li + li {
+        margin-top: 6px;
+      }
+      .muted {
+        color: var(--text-2);
+        font-size: 15px;
+      }
+      .jump {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+      }
+      .jump li {
+        margin: 0;
+      }
+      .jump a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .jump a:hover {
+        text-decoration: underline;
+      }
+      .steps {
+        display: grid;
+        gap: 10px;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+      }
+      .steps li {
+        counter-increment: step;
+        position: relative;
+        margin: 0;
+        padding: 12px 16px 12px 52px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 14px;
+        top: 12px;
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--mint-soft);
+        color: var(--link);
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .summary {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+      }
+      .summary li {
+        margin: 0;
+        padding: 12px 16px 12px 46px;
+        position: relative;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .summary li::before {
+        content: '✓';
+        position: absolute;
+        left: 14px;
+        top: 13px;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--mint-soft);
+        color: var(--mint-strong);
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      kbd {
+        display: inline-block;
+        min-width: 1.6em;
+        padding: 0 6px;
+        border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+        border-bottom-width: 2px;
+        border-radius: 6px;
+        background: var(--surface);
+        font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+        font-size: 0.85em;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .official {
+        font-size: 15px;
+      }
+      .divider {
+        margin: 64px 0 24px;
+        height: 6px;
+        border: 0;
+        background: radial-gradient(circle, color-mix(in srgb, var(--text) 25%, transparent) 1.5px, transparent 2px) 0 0 / 12px 6px repeat-x;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        font-weight: 600;
+      }
+      footer {
+        margin-top: 48px;
+        color: var(--text-2);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar__inner">
+        <a class="brand" href="./kids/" aria-label="ChiquinhaTV Infantil — voltar para a TV / back to the TV">
+          <img src="./icons/logo.svg" alt="" width="34" height="34" />
+          <span class="brand__name" aria-hidden="true">Chiquinha<span>TV</span></span>
+        </a>
+        <span class="spacer"></span>
+        <nav class="langs" aria-label="Idioma / Language">
+          <a href="#pt" lang="pt-BR" title="Português">PT</a>
+          <a href="#en" lang="en" title="English">EN</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============================== Português ============================== -->
+      <article id="pt" lang="pt-BR">
+        <div class="hero">
+          <h1>Como travar a tela na ChiquinhaTV</h1>
+          <p class="muted">Guia para pais e responsáveis · Atualizado em 3 de dezembro de 2026</p>
+          <p>
+            Com a tela travada, a criança assiste à ChiquinhaTV Infantil sem sair dela sem querer. Os nomes dos menus podem
+            mudar um pouco conforme o aparelho e a versão do sistema.
+          </p>
+        </div>
+
+        <nav aria-label="Escolha o aparelho">
+          <ul class="jump">
+            <li><a href="#ios">iPhone e iPad</a></li>
+            <li><a href="#android">Android</a></li>
+            <li><a href="#computador">Computador</a></li>
+            <li><a href="#smart-tv">Smart TV</a></li>
+          </ul>
+        </nav>
+
+        <h2>Antes de começar</h2>
+        <p>
+          Abra a <a href="./kids/">ChiquinhaTV Infantil</a> (o endereço termina em <strong>/kids/</strong>) e instale no
+          aparelho: no iPhone e no iPad, toque em <strong>Compartilhar › Adicionar à Tela de Início</strong> no Safari; no
+          Android, use <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong> no menu do Chrome. Ela abre
+          como um app próprio, sem barra de endereço e sempre no modo infantil.
+        </p>
+
+        <h2 id="ios">iPhone e iPad: Acesso Guiado</h2>
+        <ol class="steps" role="list">
+          <li>Abra <strong>Ajustes › Acessibilidade › Acesso Guiado</strong> e ative o <strong>Acesso Guiado</strong>.</li>
+          <li>
+            Toque em <strong>Ajustes de Código</strong> e crie um código que só os adultos saibam. Se quiser, permita encerrar
+            com Face ID ou Touch ID.
+          </li>
+          <li>Abra a ChiquinhaTV Infantil.</li>
+          <li>
+            Pressione três vezes o <strong>botão lateral</strong> (iPhone), o <strong>botão superior</strong> (iPad) ou o
+            <strong>botão de Início</strong> (modelos que têm esse botão).
+          </li>
+          <li>
+            Em <strong>Opções</strong> (ou <strong>Ajustes da Sessão</strong>), ative o <strong>Limite de Tempo</strong> se
+            quiser que a sessão acabe sozinha. Depois toque em <strong>Iniciar</strong>.
+          </li>
+          <li>
+            Para encerrar: pressione de novo três vezes o mesmo botão, digite o código (ou use Face ID ou Touch ID) e toque em
+            <strong>Encerrar</strong>.
+          </li>
+        </ol>
+        <p class="official">
+          Ajuda oficial da Apple:
+          <a href="https://support.apple.com/pt-br/111795" rel="noopener noreferrer" target="_blank">Usar o Acesso Guiado no iPhone ou iPad</a>
+          (abre em outra aba).
+        </p>
+
+        <h2 id="android">Android: fixação de app</h2>
+        <ol class="steps" role="list">
+          <li>
+            Abra <strong>Configurações › Segurança</strong> (em alguns aparelhos, <strong>Segurança e privacidade › Mais
+            configurações de segurança</strong>) e ative a <strong>Fixação de app</strong>. Dependendo do fabricante, ela se
+            chama <strong>Fixar app</strong> ou <strong>Fixação de tela</strong>; se não encontrar, busque “fixar” nas
+            Configurações.
+          </li>
+          <li>Se aparecer a opção de pedir o PIN, o padrão ou a senha para liberar, deixe ativada.</li>
+          <li>Abra a ChiquinhaTV Infantil.</li>
+          <li>
+            Abra os apps recentes: deslize de baixo até o meio da tela e segure (ou toque no botão
+            <strong>Visão geral</strong>, o quadrado).
+          </li>
+          <li>Toque no ícone do app no alto da miniatura e escolha <strong>Fixar</strong>.</li>
+          <li>
+            Para liberar: deslize para cima e segure (navegação por gestos), ou toque e segure <strong>Voltar</strong> e
+            <strong>Visão geral</strong> (três botões) ou <strong>Voltar</strong> e <strong>Início</strong> (dois botões).
+            Depois digite o PIN, o padrão ou a senha.
+          </li>
+        </ol>
+        <p class="official">
+          Ajuda oficial do Android:
+          <a href="https://support.google.com/android/answer/9455138?hl=pt-BR" rel="noopener noreferrer" target="_blank">Fixar e liberar telas</a>
+          (abre em outra aba).
+        </p>
+
+        <h2>Android: Bem-estar digital</h2>
+        <ol class="steps" role="list">
+          <li>
+            Abra <strong>Configurações › Bem-estar digital</strong> (em alguns aparelhos, <strong>Bem-estar digital e
+            controle parental</strong>).
+          </li>
+          <li>
+            Em <strong>Timers de uso de apps</strong>, toque em <strong>Definir timer</strong> ao lado da ChiquinhaTV
+            Infantil (ou do navegador) e escolha quanto tempo por dia. O timer recomeça à meia-noite.
+          </li>
+          <li>Se quiser, configure também o <strong>Modo hora de dormir</strong>.</li>
+        </ol>
+        <p class="official">
+          Ajuda oficial do Android:
+          <a href="https://support.google.com/android/answer/9346420?hl=pt-BR" rel="noopener noreferrer" target="_blank">Bem-estar digital</a>
+          (abre em outra aba).
+        </p>
+
+        <h2 id="computador">Computador: tela cheia</h2>
+        <ol class="steps" role="list">
+          <li>
+            Abra a ChiquinhaTV Infantil no endereço que termina em <strong>/kids/</strong> e deixe a janela nesse endereço.
+            No Chrome e no Edge, dá para instalar como app pelo ícone de instalar na barra de endereço: ela abre numa janela
+            própria, sem abas.
+          </li>
+          <li>
+            Coloque o navegador em tela cheia: <kbd>F11</kbd> no Windows e no Linux (em alguns notebooks,
+            <kbd>Fn</kbd> + <kbd>F11</kbd>) ou <kbd>Control</kbd> + <kbd>Command</kbd> + <kbd>F</kbd> no Mac.
+          </li>
+          <li>Para sair da tela cheia, use o mesmo atalho de novo.</li>
+        </ol>
+        <p class="muted">
+          A tela cheia não é uma trava de verdade: uma criança curiosa consegue sair dela. Mas, enquanto estiver no
+          endereço /kids/, a ChiquinhaTV continua no modo infantil e só sai dele com a conta da área dos pais.
+        </p>
+
+        <h2 id="smart-tv">Smart TV</h2>
+        <ol class="steps" role="list">
+          <li>Abra o navegador da TV e digite o endereço da ChiquinhaTV seguido de <strong>/kids/</strong>.</li>
+          <li>Salve a página nos favoritos do navegador para abrir direto da próxima vez.</li>
+          <li>
+            Use as setas e o OK do controle remoto. Para sair do modo infantil, é preciso responder a conta da área dos pais.
+          </li>
+        </ol>
+
+        <h2>Importante</h2>
+        <ul class="summary">
+          <li>
+            <strong>A ChiquinhaTV Infantil não coleta dados.</strong> Não tem conta, anúncios nossos nem rastreadores. Hora de
+            dormir, limite de tempo e controle dos pais ficam só no aparelho.
+          </li>
+          <li>
+            <strong>Nenhuma trava substitui um adulto por perto.</strong> Acompanhe o que a criança assiste e por quanto
+            tempo.
+          </li>
+        </ul>
+
+        <a class="back" href="./kids/">← Voltar para a ChiquinhaTV Infantil</a>
+      </article>
+
+      <hr class="divider" />
+
+      <!-- ============================== English ============================== -->
+      <article id="en" lang="en">
+        <div class="hero">
+          <h1>How to lock the screen on ChiquinhaTV</h1>
+          <p class="muted">A guide for parents and guardians · Updated December 3, 2026</p>
+          <p>
+            With the screen locked, your child watches ChiquinhaTV Infantil without leaving it by accident. Menu names may vary a
+            little by device and system version.
+          </p>
+        </div>
+
+        <nav aria-label="Choose your device">
+          <ul class="jump">
+            <li><a href="#en-ios">iPhone and iPad</a></li>
+            <li><a href="#en-android">Android</a></li>
+            <li><a href="#en-computer">Computer</a></li>
+            <li><a href="#en-smart-tv">Smart TV</a></li>
+          </ul>
+        </nav>
+
+        <h2>Before you start</h2>
+        <p>
+          Open <a href="./kids/">ChiquinhaTV Infantil</a>, the kids area (its address ends in <strong>/kids/</strong>), and install it: on iPhone
+          and iPad, tap <strong>Share › Add to Home Screen</strong> in Safari; on Android, use <strong>Install app</strong>
+          or <strong>Add to Home screen</strong> in Chrome's menu. It opens as an app of its own, with no address bar and
+          always in kids mode.
+        </p>
+
+        <h2 id="en-ios">iPhone and iPad: Guided Access</h2>
+        <ol class="steps" role="list">
+          <li>Open <strong>Settings › Accessibility › Guided Access</strong> and turn on <strong>Guided Access</strong>.</li>
+          <li>
+            Tap <strong>Passcode Settings</strong> and set a passcode only grown-ups know. You can also allow Face ID or
+            Touch ID to end a session.
+          </li>
+          <li>Open ChiquinhaTV Infantil.</li>
+          <li>
+            Triple-click the <strong>side button</strong> (iPhone), the <strong>top button</strong> (iPad) or the
+            <strong>Home button</strong> (models that have one).
+          </li>
+          <li>
+            In <strong>Options</strong> (or <strong>Session Settings</strong>), turn on <strong>Time Limit</strong> if you want
+            the session to end by itself. Then tap <strong>Start</strong>.
+          </li>
+          <li>
+            To end it: triple-click the same button again, enter the passcode (or use Face ID or Touch ID) and tap
+            <strong>End</strong>.
+          </li>
+        </ol>
+        <p class="official">
+          Official Apple help:
+          <a href="https://support.apple.com/en-us/111795" rel="noopener noreferrer" target="_blank">Use Guided Access on iPhone or iPad</a>
+          (opens in a new tab).
+        </p>
+
+        <h2 id="en-android">Android: app pinning</h2>
+        <ol class="steps" role="list">
+          <li>
+            Open <strong>Settings › Security</strong> (on some phones, <strong>Security &amp; privacy › More security
+            settings</strong>) and turn on <strong>App pinning</strong>. Depending on the manufacturer it may be called
+            <strong>Pin app</strong> or <strong>Screen pinning</strong>; if you can't find it, search Settings for “pin”.
+          </li>
+          <li>If there is an option to ask for your PIN, pattern or password before unpinning, keep it on.</li>
+          <li>Open ChiquinhaTV Infantil.</li>
+          <li>
+            Open recent apps: swipe up to the middle of the screen and hold (or tap the <strong>Overview</strong> button, the
+            square).
+          </li>
+          <li>Tap the app's icon at the top of its preview and choose <strong>Pin</strong>.</li>
+          <li>
+            To unpin: swipe up and hold (gesture navigation), or touch and hold <strong>Back</strong> and
+            <strong>Overview</strong> (3 buttons) or <strong>Back</strong> and <strong>Home</strong> (2 buttons). Then enter
+            your PIN, pattern or password.
+          </li>
+        </ol>
+        <p class="official">
+          Official Android help:
+          <a href="https://support.google.com/android/answer/9455138?hl=en" rel="noopener noreferrer" target="_blank">Pin &amp; unpin screens</a>
+          (opens in a new tab).
+        </p>
+
+        <h2>Android: Digital Wellbeing</h2>
+        <ol class="steps" role="list">
+          <li>
+            Open <strong>Settings › Digital Wellbeing</strong> (on some phones, <strong>Digital Wellbeing &amp; parental
+            controls</strong>).
+          </li>
+          <li>
+            In <strong>App timers</strong>, tap <strong>Set timer</strong> next to ChiquinhaTV Infantil (or the browser) and
+            choose how long per day. Timers reset at midnight.
+          </li>
+          <li>If you like, set up <strong>Bedtime mode</strong> too.</li>
+        </ol>
+        <p class="official">
+          Official Android help:
+          <a href="https://support.google.com/android/answer/9346420?hl=en" rel="noopener noreferrer" target="_blank">Digital Wellbeing</a>
+          (opens in a new tab).
+        </p>
+
+        <h2 id="en-computer">Computer: full screen</h2>
+        <ol class="steps" role="list">
+          <li>
+            Open ChiquinhaTV Infantil at the address ending in <strong>/kids/</strong> and keep the window there. In Chrome and
+            Edge you can install it as an app with the install icon in the address bar: it opens in its own window, with no
+            tabs.
+          </li>
+          <li>
+            Put the browser in full screen: <kbd>F11</kbd> on Windows and Linux (on some laptops, <kbd>Fn</kbd> +
+            <kbd>F11</kbd>) or <kbd>Control</kbd> + <kbd>Command</kbd> + <kbd>F</kbd> on a Mac.
+          </li>
+          <li>To leave full screen, use the same shortcut again.</li>
+        </ol>
+        <p class="muted">
+          Full screen is not a real lock: a curious child can leave it. But while the address is /kids/, ChiquinhaTV stays in
+          kids mode and only leaves it after the question in the grown-ups' area.
+        </p>
+
+        <h2 id="en-smart-tv">Smart TV</h2>
+        <ol class="steps" role="list">
+          <li>Open the TV's browser and type ChiquinhaTV's address followed by <strong>/kids/</strong>.</li>
+          <li>Bookmark the page in the browser to open it directly next time.</li>
+          <li>
+            Use the arrows and OK on the remote. Leaving kids mode takes answering the question in the grown-ups' area.
+          </li>
+        </ol>
+
+        <h2>Important</h2>
+        <ul class="summary">
+          <li>
+            <strong>ChiquinhaTV Infantil collects no data.</strong> No account, no ads of our own, no trackers. Bedtime, the
+            screen-time limit and parental controls stay on the device.
+          </li>
+          <li><strong>No lock replaces a grown-up nearby.</strong> Keep an eye on what your child watches and for how long.</li>
+        </ul>
+
+        <a class="back" href="./kids/">← Back to ChiquinhaTV Infantil</a>
+      </article>
+
+      <footer>
+        <p>
+          ChiquinhaTV · <a href="./privacidade.html">Política de Privacidade / Privacy Policy</a> · Vídeos exibidos pelo
+          player oficial do YouTube. / Videos are shown through the official YouTube player.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,15 +1,22 @@
 /**
  * Parent menu, shown in the gate sheet once the grown-up question was answered:
  * today's TV time and bedtime status (grown-ups only — never on the child-facing strip), then
- * "Ligar a TV agora" (when the TV sleeps), "Configurações infantis", "Sair do modo infantil" and "Fechar".
+ * "Ligar a TV agora" (when the TV sleeps), "Configurações infantis", "Imprimir agenda de hoje" (a visual schedule of
+ * the kids channel, see ../print/agenda.ts), "Como travar a tela" (the static page travar-tela.html, same tab, like
+ * the privacy policy), "Sair do modo infantil" and "Fechar". Being behind the gate, this is the one place of kids
+ * mode that may lead out of the TV.
  */
+import { CONFIG } from '../../config';
 import { formatClock } from '../../core/time';
-import { locale, t } from '../../i18n';
+import { isKidsChannel } from '../../data/grade';
+import { getLang, locale, t } from '../../i18n';
 import { h } from '../dom';
 import { icon, type IconName } from '../icons';
 import { toast } from '../overlay';
+import { printAgenda } from '../print/agenda';
 import type { KidsApi } from './api';
 import type { GateFlow } from './gate';
+import { agendaChannelId, lockHelpUrl } from './parentMenuLogic';
 import { watchedMinutes } from './screenTimeLogic';
 import { showKidsSettings } from './settingsSheet';
 
@@ -124,6 +131,33 @@ export function buildParentMenu(api: KidsApi, flow: GateFlow): HTMLElement {
       },
       icon('settings'),
       h('span', { text: t('kids.menu.settings') }),
+    ),
+  );
+  // Today's visual schedule on paper. Left out on TVs (their browsers cannot print) and without a kids channel.
+  const agendaId =
+    s.tvMode || typeof window.print !== 'function'
+      ? null
+      : agendaChannelId(s.channelId, ctx.grade.channels(), isKidsChannel, CONFIG.defaultKidsChannel);
+  if (agendaId) {
+    actions.push(
+      h(
+        'button',
+        {
+          class: 'btn btn--outline btn--lg btn--block',
+          type: 'button',
+          on: { click: () => printAgenda({ channelId: agendaId, kids: true }) },
+        },
+        icon('print'),
+        h('span', { text: t('kids.menu.print') }),
+      ),
+    );
+  }
+  actions.push(
+    h(
+      'a',
+      { class: 'btn btn--outline btn--lg btn--block', href: lockHelpUrl(getLang()) },
+      icon('lock'),
+      h('span', { text: t('kids.menu.lockHelp') }),
     ),
   );
   actions.push(

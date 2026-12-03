@@ -153,6 +153,16 @@ registerStrings({
     'player.announce.banner': (n: number, name: string, now: string) => `Canal ${n}, ${name}. Agora: ${now}.`,
     'player.announce.next': (time: string, next: string) => `A seguir, às ${time}: ${next}.`,
     'player.announce.digits': (d: string) => `Canal ${d}`,
+
+    // ---- first-visit hint (hint.ts) ----
+    'player.hint.label': 'Dica de teclado',
+    'player.hint.lead': 'Dica:',
+    'player.hint.zap': '{up} {down} trocam de canal',
+    'player.hint.guide': '{key} abre a grade',
+    'player.hint.help': '{key} mostra os atalhos',
+    'player.hint.up': 'seta para cima',
+    'player.hint.down': 'seta para baixo',
+    'player.hint.close': 'Fechar dica',
   },
   en: {
     // ---- own screens ----
@@ -299,5 +309,15 @@ registerStrings({
     'player.announce.banner': (n: number, name: string, now: string) => `Channel ${n}, ${name}. Now: ${now}.`,
     'player.announce.next': (time: string, next: string) => `Up next at ${time}: ${next}.`,
     'player.announce.digits': (d: string) => `Channel ${d}`,
+
+    // ---- first-visit hint (hint.ts) ----
+    'player.hint.label': 'Keyboard tip',
+    'player.hint.lead': 'Tip:',
+    'player.hint.zap': '{up} {down} change channels',
+    'player.hint.guide': '{key} opens the guide',
+    'player.hint.help': '{key} shows all shortcuts',
+    'player.hint.up': 'up arrow',
+    'player.hint.down': 'down arrow',
+    'player.hint.close': 'Close tip',
   },
 });

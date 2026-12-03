@@ -1,12 +1,28 @@
 /**
- * Localized labels of the guide (times in the viewer's timezone, day names, relative starts, ARIA labels).
+ * Localized labels of the guide (times, day names, relative starts, ARIA labels, time zone names).
  * Thin wrappers around Intl + i18n so every view says things the same way.
+ *
+ * Every time label is written in the *label zone*: the channels' own zone by default, or the device's when the viewer
+ * picks "Meu horário" ("Meu fuso"). The guide sets it with setLabelZone() before each render; only labels follow it,
+ * never the day tabs or the live position.
  */
-import { formatClock, localTimeZone, zonedParts } from '../../core/time';
+import { formatClock, zonedParts } from '../../core/time';
 import { locale, t, tx } from '../../i18n';
 import type { Airing, Channel } from '../../types';
 import { HOUR, MINUTE, dayOffsetOf, phaseOf, type DayRange } from './model';
 import './strings';
+import { DEFAULT_CHANNEL_ZONE, zoneAbbr, zoneDisplayName, zoneOffsetText } from './timeZoneLogic';
+
+let labelTimeZone = DEFAULT_CHANNEL_ZONE;
+
+/** Zone of every time label from now on (IANA id). */
+export function setLabelZone(timeZone: string): void {
+  labelTimeZone = timeZone;
+}
+
+export function labelZone(): string {
+  return labelTimeZone;
+}
 
 const dateFormatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -29,9 +45,9 @@ function dayDate(day: Pick<DayRange, 'year' | 'month' | 'day'>): Date {
   return new Date(Date.UTC(day.year, day.month - 1, day.day, 12));
 }
 
-/** "14:05" in the viewer's timezone. */
+/** "14:05" in the label zone. */
 export function clock(ms: number): string {
-  return formatClock(ms, locale());
+  return formatClock(ms, locale(), labelTimeZone);
 }
 
 /**
@@ -40,7 +56,7 @@ export function clock(ms: number): string {
  */
 function allDayRange(start: number, end: number): string | null {
   if (end - start < 23 * HOUR) return null;
-  const p = zonedParts(start, localTimeZone());
+  const p = zonedParts(start, labelTimeZone);
   return p.hour === 0 && p.minute === 0 ? t('guide.allDay') : t('guide.allDayFrom', clock(start));
 }
 
@@ -83,20 +99,45 @@ export function dayLong(day: Pick<DayRange, 'year' | 'month' | 'day'>): string {
 
 /** Relative day of an instant: "Hoje", "Amanhã", "Ontem", else "Sáb, 6 dez". */
 export function relativeDay(ms: number, now: number): string {
-  const tz = localTimeZone();
-  const offset = dayOffsetOf(ms, now, tz);
+  const offset = dayOffsetOf(ms, now, labelTimeZone);
   if (offset === 0) return t('common.today');
   if (offset === 1) return t('common.tomorrow');
   if (offset === -1) return t('guide.yesterday');
-  const f = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' });
+  const f = dateFormat({ weekday: 'short', day: 'numeric', month: 'short', timeZone: labelTimeZone });
   return capitalize(f.format(new Date(ms)).replace(/\./g, '').replace(/ de /g, ' '));
 }
 
 /** Absolute, for links that may be opened another day: "quinta-feira, 3 de dezembro às 14:00". */
 export function absoluteWhen(ms: number): string {
-  return dateFormat({ weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
-    new Date(ms),
-  );
+  return dateFormat({
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: labelTimeZone,
+  }).format(new Date(ms));
+}
+
+/** Name of a channel zone: "Horário de Brasília", else Intl's ("Eastern Time"). */
+export function zoneName(timeZone: string, at: number): string {
+  return zoneDisplayName(timeZone, at, locale(), t('guide.tz.brasilia'));
+}
+
+/** "UTC−3". */
+export function zoneOffset(timeZone: string, at: number): string {
+  return zoneOffsetText(timeZone, at);
+}
+
+/** The device's zone, for the toggle: "Meu horário (UTC−4)". */
+export function myZoneName(timeZone: string, at: number): string {
+  return t('guide.tz.mine', zoneOffsetText(timeZone, at));
+}
+
+/** Said once in the toolbar: "horários em BRT". */
+export function zoneNote(timeZone: string, at: number): string {
+  return t('guide.tz.note', zoneAbbr(timeZone, at, locale()));
 }
 
 /** "Amanhã às 14:00". */

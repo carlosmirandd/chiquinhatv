@@ -60,7 +60,8 @@
 
 .guide__date {
   font-size: var(--fs-sm);
-  color: var(--text-3);
+  /* text-2: the line also says which time zone the times are in (AA contrast on --bg in both themes). */
+  color: var(--text-2);
 }
 
 .guide__controls {
@@ -106,6 +107,33 @@
 .guide__view svg {
   width: 16px;
   height: 16px;
+}
+
+/* Print the day of the tuned channel. */
+.guide__print.icon-btn {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.guide__print.icon-btn:hover {
+  background: color-mix(in srgb, var(--surface-3) 85%, var(--text) 15%);
+}
+
+/* "Meu fuso": channel zone | device zone, under the date (only when they differ; never in kids mode). */
+.guide__zone {
+  justify-self: start;
+  max-width: 100%;
+  margin-top: var(--sp-2);
+}
+
+.guide .guide__zone button {
+  line-height: var(--lh-tight);
+  text-align: center;
+  white-space: normal;
+}
+
+.guide__tz-note {
+  white-space: nowrap;
 }
 
 /* Day tabs */

@@ -5,13 +5,17 @@
  * selected day and draws it either as a timeline grid (desktop/TV) or as "what's on now" cards (phones,
  * kids mode). It also owns the program detail sheet, reminders and the `?em=` deep link.
  *
- *   guide.ts     wiring: store/bus subscriptions, render orchestration, tune/favorite/reminder actions
- *   toolbar.ts   title, "Agora", time navigation, zoom, view toggle, day tabs, filters
+ * Day tabs follow the channels' own zone (the schedule's calendar); the time labels follow the "Meu fuso"
+ * preference (`guideTimeZone`): the channels' zone by default, or the device's (timeZoneLogic.ts).
+ *
+ *   guide.ts     wiring: store/bus subscriptions, render orchestration, tune/favorite/reminder/print actions
+ *   toolbar.ts   title, "Agora", time navigation, zoom, view toggle, print, "Meu fuso", day tabs, filters
  *   grid.ts      timeline grid (virtualized horizontally, WAI-ARIA grid)
  *   list.ts      cards ("Agora") + expandable day list
  *   detail.ts    program sheet (line-up, next airings, calendar, share)
  *   model.ts     pure layout/time logic (tested)        reminders.ts  pure reminder rules (tested)
  *   ics.ts       .ics + Google Calendar link (tested)   reminderEngine.ts  toasts / opt-in notifications
+ *   timeZoneLogic.ts  label zone, zone names (tested)  ../print/agenda.ts  "Imprimir programação do dia"
  */
 import './guide.css';
 import './strings';
@@ -20,9 +24,11 @@ import type { AppContext } from '../../app/context';
 import { localTimeZone } from '../../core/time';
 import { onLangChange, t } from '../../i18n';
 import { storage, type AppState } from '../../state/store';
+import type { Channel } from '../../types';
 import { h, setAttr } from '../dom';
 import { icon } from '../icons';
 import { hasOpenSheet, toast } from '../overlay';
+import { printAgenda } from '../print/agenda';
 import { DetailSheet } from './detail';
 import { GridView, type ScrollRequest } from './grid';
 import * as L from './labels';
@@ -30,7 +36,8 @@ import { ListView } from './list';
 import * as M from './model';
 import { ReminderEngine } from './reminderEngine';
 import { canRemind, reminderKey, toggleReminder } from './reminders';
-import { Toolbar } from './toolbar';
+import * as Z from './timeZoneLogic';
+import { Toolbar, type ToolbarState, type ZoneToggle } from './toolbar';
 import { IDS, revealPlayer, scrollPageTo } from './util';
 
 const ZOOM_KEY = 'chiquinhatv:guide:zoom';
@@ -58,6 +65,9 @@ class Guide {
   private mode: Mode = 'loading';
   private zoom: M.Zoom = M.normalizeZoom(storage.read<unknown>(ZOOM_KEY, M.DEFAULT_ZOOM));
   private today: M.DayRange | null = null;
+  /** Last toolbar state and channels shown (the print label follows the tuned channel without a full render). */
+  private toolbarState: ToolbarState | null = null;
+  private shown: Channel[] = [];
   private loaded = false;
   /** Scroll to apply on the next render (set before changing the day from code). */
   private pendingScroll: ScrollRequest | null = null;
@@ -75,6 +85,8 @@ class Guide {
       category: (category) => ctx.store.set({ category }),
       lang: (langFilter) => ctx.store.set({ langFilter }),
       calm: () => ctx.store.set({ calmOnly: !ctx.store.get().calmOnly }),
+      zone: (pref) => ctx.store.set({ guideTimeZone: pref }),
+      print: () => this.print(),
     });
     this.body = h('div', { class: 'guide__body', id: IDS.body, attrs: { role: 'tabpanel' } });
     this.gridHelp = h('p', { class: 'visually-hidden', id: IDS.gridHelp });
@@ -138,6 +150,15 @@ class Guide {
       (id) => {
         this.grid?.setTuned(id);
         this.list?.setTuned(id);
+        this.refreshPrintLabel();
+      },
+    );
+    // "Meu fuso": only the labels change (the views re-render with the new label zone).
+    store.select(
+      (s) => s.guideTimeZone,
+      () => {
+        this.render();
+        this.detail.refresh();
       },
     );
     onLangChange(() => {
@@ -193,7 +214,10 @@ class Guide {
       ctx.store.set({ guideDay: dayOffset });
       return;
     }
-    const days = M.dayRanges(now, maxDays, localTimeZone());
+    const channelZone = this.channelZone();
+    const deviceZone = localTimeZone();
+    L.setLabelZone(Z.labelZoneFor(s.guideTimeZone, channelZone, deviceZone));
+    const days = M.dayRanges(now, maxDays, channelZone);
     const day = days[dayOffset]!;
     this.today = days[0]!;
     this.root.classList.toggle('guide--kids', s.kids);
@@ -204,7 +228,8 @@ class Guide {
     const view = M.resolveView(s.guideView, this.narrow?.matches ?? false, s.kids);
     const categories = ready ? M.categoryOptions(ctx.grade.grade.categories, all, s.category) : [];
 
-    this.toolbar.update({
+    this.shown = channels;
+    this.toolbarState = {
       days,
       day: dayOffset,
       view,
@@ -215,7 +240,10 @@ class Guide {
       category: s.category,
       langFilter: s.langFilter,
       calmOnly: s.calmOnly,
-    });
+      zone: ready && !s.kids ? this.zoneToggle(s, channelZone, deviceZone, now) : null,
+      print: ready && !s.kids ? this.printLabel(channels) : null,
+    };
+    this.toolbar.update(this.toolbarState);
     setAttr(this.body, 'aria-labelledby', IDS.dayTab(dayOffset));
 
     if (!ready) {
@@ -331,6 +359,24 @@ class Guide {
     this.show(el, 'empty');
   }
 
+  // ------------------------------------------------------------------------------------------------ time zones
+
+  /** Zone of the day tabs and of the schedule: the curated channels' own (America/Sao_Paulo). */
+  private channelZone(): string {
+    return Z.guideChannelZone(this.ctx.grade.loaded ? this.ctx.grade.channels() : []);
+  }
+
+  /** "Horário de Brasília | Meu horário (UTC−4)", only when the device reads another wall clock. */
+  private zoneToggle(s: AppState, channelZone: string, deviceZone: string, now: number): ZoneToggle | null {
+    if (!Z.zonesDiffer(channelZone, deviceZone, now, M.GUIDE_DAYS)) return null;
+    return {
+      pref: Z.normalizeGuideTimeZone(s.guideTimeZone),
+      channel: L.zoneName(channelZone, now),
+      device: L.myZoneName(deviceZone, now),
+      note: L.zoneNote(L.labelZone(), now),
+    };
+  }
+
   // ------------------------------------------------------------------------------------------------ navigation
 
   /** Same wall-clock time as `now`, on another day. */
@@ -361,7 +407,7 @@ class Guide {
     const s = this.ctx.store.get();
     const target = s.guideDay + dir;
     if (target < 0 || target >= this.maxDays(s)) return;
-    const day = M.dayRange(this.ctx.now(), target, localTimeZone());
+    const day = M.dayRange(this.ctx.now(), target, this.channelZone());
     this.pendingScroll = dir > 0 ? { t: day.start, ratio: 0 } : { t: day.end, ratio: 1 };
     this.ctx.store.set({ guideDay: target });
   }
@@ -413,7 +459,7 @@ class Guide {
     }
     // Show the same day in the guide when it is within the days on offer.
     const s = ctx.store.get();
-    const offset = M.dayOffsetOf(link.at, ctx.now(), localTimeZone());
+    const offset = M.dayOffsetOf(link.at, ctx.now(), this.channelZone());
     if (offset >= 0 && offset < this.maxDays(s) && offset !== s.guideDay) {
       this.pendingScroll = { t: link.at, ratio: 0.25 };
       ctx.store.set({ guideDay: offset });
@@ -424,6 +470,39 @@ class Guide {
   }
 
   // ------------------------------------------------------------------------------------------------ actions
+
+  /** The channel printed by the toolbar button: the tuned one, else the first one shown. */
+  private printTarget(channels: readonly Channel[]): Channel | undefined {
+    const tuned = this.ctx.store.get().channelId;
+    const channel = tuned ? this.ctx.grade.channel(tuned) : undefined;
+    return channel && this.ctx.canTune(channel) ? channel : channels[0];
+  }
+
+  private printLabel(channels: readonly Channel[]): string | null {
+    const target = this.printTarget(channels);
+    return target ? t('guide.printFor', L.channelLine(target)) : null;
+  }
+
+  private refreshPrintLabel(): void {
+    const state = this.toolbarState;
+    if (!state?.print) return;
+    const print = this.printLabel(this.shown);
+    if (print === state.print) return;
+    this.toolbarState = { ...state, print };
+    this.toolbar.update(this.toolbarState);
+  }
+
+  /** Toolbar "Imprimir": the selected day of the tuned channel (counted in that channel's own calendar). */
+  private print(): void {
+    const { ctx } = this;
+    const s = ctx.store.get();
+    if (s.kids || !ctx.grade.loaded) return;
+    const target = this.printTarget(M.guideChannels(ctx.grade.channels(), s));
+    if (!target) return;
+    const now = ctx.now();
+    const day = M.dayRange(now, s.guideDay, this.channelZone());
+    printAgenda({ channelId: target.id, dayOffset: M.dayOffsetOf(day.start + 12 * M.HOUR, now, target.timezone) });
+  }
 
   /** Tune from the guide (respects kids mode) and bring the player back on screen. */
   private tune(channelId: string): void {

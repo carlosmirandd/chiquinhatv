@@ -1,6 +1,6 @@
 /**
- * Guide toolbar: title, "Agora", time navigation, zoom, view toggle, day tabs and filters.
- * Kids mode keeps only the title and a simple set of day tabs.
+ * Guide toolbar: title, "Agora", time navigation, zoom, view toggle, print, the "Meu fuso" toggle, day tabs and
+ * filters. Kids mode keeps only the title and a simple set of day tabs.
  */
 import { locale, t, tx } from '../../i18n';
 import type { CategoryFilter } from '../../state/store';
@@ -9,7 +9,19 @@ import { h, replace } from '../dom';
 import { icon } from '../icons';
 import * as L from './labels';
 import { ZOOM_LEVELS, type DayRange, type GuideView, type Zoom } from './model';
+import type { GuideTimeZone } from './timeZoneLogic';
 import { IDS, focusFid, keepFocus } from './util';
+
+/** "Horário de Brasília | Meu horário (UTC−4)": only when the device zone differs from the channels'. */
+export interface ZoneToggle {
+  pref: GuideTimeZone;
+  /** "Horário de Brasília" */
+  channel: string;
+  /** "Meu horário (UTC−4)" */
+  device: string;
+  /** Abbreviation of the zone in use, said once: "horários em BRT". */
+  note: string;
+}
 
 export interface ToolbarState {
   days: DayRange[];
@@ -23,6 +35,10 @@ export interface ToolbarState {
   category: CategoryFilter;
   langFilter: 'all' | Lang;
   calmOnly: boolean;
+  /** Null when the zones are the same (or in kids mode). */
+  zone: ZoneToggle | null;
+  /** Label of the print button ("Imprimir programação do dia: Canal 101 · …"); null hides it. */
+  print: string | null;
 }
 
 export interface ToolbarActions {
@@ -34,12 +50,15 @@ export interface ToolbarActions {
   category(category: CategoryFilter): void;
   lang(lang: 'all' | Lang): void;
   calm(): void;
+  zone(pref: GuideTimeZone): void;
+  print(): void;
 }
 
 export class Toolbar {
   readonly el: HTMLElement;
   private readonly title: HTMLElement;
   private readonly date: HTMLElement;
+  private readonly zone: HTMLElement;
   private readonly controls: HTMLElement;
   private readonly days: HTMLElement;
   private readonly filters: HTMLElement;
@@ -48,13 +67,14 @@ export class Toolbar {
   constructor(private readonly actions: ToolbarActions) {
     this.title = h('h2', { class: 'guide__title', id: IDS.title });
     this.date = h('p', { class: 'guide__date' });
+    this.zone = h('div', { class: 'segmented guide__zone', attrs: { role: 'group' }, hidden: true });
     this.controls = h('div', { class: 'guide__controls' });
     this.days = h('div', { class: 'guide__days', attrs: { role: 'tablist' } });
     this.filters = h('div', { class: 'guide__filters', attrs: { role: 'group' } });
     this.el = h(
       'div',
       { class: 'guide__toolbar' },
-      h('div', { class: 'guide__top' }, h('div', { class: 'guide__heading' }, this.title, this.date), this.controls),
+      h('div', { class: 'guide__top' }, h('div', { class: 'guide__heading' }, this.title, this.date, this.zone), this.controls),
       this.days,
       this.filters,
     );
@@ -67,6 +87,8 @@ export class Toolbar {
       this.title.textContent = t('guide.title');
       const today = state.days[0];
       this.date.textContent = today ? L.dayLong(today) : '';
+      if (state.zone) this.date.append(h('span', { class: 'guide__tz-note', text: ` · ${state.zone.note}` }));
+      this.renderZone(state);
       this.renderControls(state);
       this.renderDays(state);
       this.renderFilters(state);
@@ -159,7 +181,41 @@ export class Toolbar {
             ),
           )
         : null,
+      s.ready && s.print
+        ? h(
+            'button',
+            {
+              class: 'icon-btn guide__print',
+              type: 'button',
+              title: t('guide.print'),
+              attrs: { 'aria-label': s.print },
+              dataset: { fid: 'print' },
+              on: { click: () => this.actions.print() },
+            },
+            icon('print'),
+          )
+        : null,
     );
+  }
+
+  /** "Meu fuso": which zone the times are written in. Day tabs and the live position never change with it. */
+  private renderZone(s: ToolbarState): void {
+    const zone = s.kids ? null : s.zone;
+    this.zone.hidden = !zone;
+    if (!zone) {
+      this.zone.replaceChildren();
+      return;
+    }
+    this.zone.setAttribute('aria-label', t('guide.tz'));
+    const option = (pref: GuideTimeZone, label: string) =>
+      h('button', {
+        type: 'button',
+        text: label,
+        attrs: { 'aria-pressed': String(zone.pref === pref) },
+        dataset: { fid: `tz:${pref}` },
+        on: { click: () => this.actions.zone(pref) },
+      });
+    this.zone.replaceChildren(option('channel', zone.channel), option('device', zone.device));
   }
 
   private renderDays(s: ToolbarState): void {

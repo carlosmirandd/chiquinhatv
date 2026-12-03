@@ -3,6 +3,8 @@
   Kids area entry (/kids/). Same shell and the same bundle as ../index.html; src/ui/kids detects this entry with
   isKidsEntry() and locks the app in kids mode. Being a real sub-directory, it can be declared as child-directed
   content in Google Search Console. The static "kids" class avoids a flash of the regular theme before the app boots.
+  It links its own manifest (public/kids/manifest.webmanifest, scope /kids/), so it installs as a separate app,
+  "ChiquinhaTV Infantil", that always opens locked in kids mode.
 -->
 <html lang="pt-BR" class="kids">
   <head>
@@ -42,10 +44,10 @@
     <link rel="icon" href="/icons/logo.svg" type="image/svg+xml" />
     <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href="/kids/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="ChiquinhaTV" />
+    <meta name="apple-mobile-web-app-title" content="Chiquinha Kids" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <link rel="preconnect" href="https://www.youtube-nocookie.com" />

@@ -58,6 +58,11 @@ export interface AppState {
   recent: string[];
   /** Guide layout: grid (timeline) or list ("on now"). 'auto' picks list on narrow screens. */
   guideView: 'auto' | 'grid' | 'list';
+  /**
+   * "Meu fuso": zone of the guide's time labels — the channels' own ('channel', Horário de Brasília) or the device's.
+   * Day tabs and the live position always follow the channel zone; only the labels change.
+   */
+  guideTimeZone: 'channel' | 'device';
 }
 
 export interface KidsSettings {
@@ -92,6 +97,7 @@ const PERSISTED: (keyof AppState)[] = [
   'kidsSettings',
   'recent',
   'guideView',
+  'guideTimeZone',
 ];
 
 export function defaultLang(): Lang {
@@ -123,6 +129,7 @@ export const DEFAULT_STATE: AppState = {
   kidsSettings: { dailyLimitMin: 0, tapBetweenPrograms: false, transitionCues: true },
   recent: [],
   guideView: 'auto',
+  guideTimeZone: 'channel',
 };
 
 type Listener<T> = (state: T, prev: T) => void;

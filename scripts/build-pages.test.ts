@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Channel, Grade } from '../src/types';
 import {
@@ -9,6 +10,7 @@ import {
   notFoundPage,
   siteUrlFrom,
   stampServiceWorker,
+  SW_VERSIONED_FILES,
   xmltvChannelId,
   xmltvTime,
 } from './build-pages';
@@ -145,5 +147,15 @@ describe('link previews and service worker', () => {
 
   it('stamps the worker version', () => {
     expect(stampServiceWorker("const VERSION = '__BUILD_VERSION__';", '1.0.0-abc')).toBe("const VERSION = '1.0.0-abc';");
+  });
+
+  it('versions every page, manifest and script the worker keeps by name', () => {
+    const root = new URL('../', import.meta.url);
+    const sw = readFileSync(new URL('public/sw.js', root), 'utf8');
+    const named = [...sw.matchAll(/\bat\('([^']+\.(?:html|webmanifest|js))'\)/g)].map((m) => m[1]!);
+    expect(named).toEqual(expect.arrayContaining(['travar-tela.html', 'kids/manifest.webmanifest']));
+    for (const file of named) expect(SW_VERSIONED_FILES).toContain(file);
+    // Each one exists: a Vite entry at the repo root (index.html, kids/index.html) or a file copied from public/.
+    for (const file of SW_VERSIONED_FILES) expect(existsSync(new URL(file, root)) || existsSync(new URL(`public/${file}`, root))).toBe(true);
   });
 });
