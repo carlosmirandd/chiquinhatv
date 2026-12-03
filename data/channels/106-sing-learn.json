@@ -1,0 +1,332 @@
+{
+  "id": "sing-learn",
+  "number": 106,
+  "name": {
+    "pt": "Sing & Learn",
+    "en": "Sing & Learn"
+  },
+  "description": {
+    "pt": "Músicas em inglês para cantar junto e aprender números, letras e as primeiras palavras.",
+    "en": "English sing-alongs for learning numbers, letters and first words."
+  },
+  "lang": "en",
+  "category": "kids",
+  "timezone": "America/Sao_Paulo",
+  "tags": [
+    "kids",
+    "bedtime"
+  ],
+  "fallback": "sing_super_simple",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "sing_lullabies"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "sing_lullabies"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "sing_super_simple"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "sing_ms_rachel"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "11:00",
+      "program": "sing_numberblocks"
+    },
+    {
+      "days": "daily",
+      "start": "11:00",
+      "end": "12:00",
+      "program": "sing_alphablocks"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "14:00",
+      "program": "sing_super_simple"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "16:00",
+      "program": "sing_ms_rachel"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "17:00",
+      "program": "sing_numberblocks"
+    },
+    {
+      "days": "daily",
+      "start": "17:00",
+      "end": "18:00",
+      "program": "sing_alphablocks"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "19:00",
+      "program": "sing_ms_rachel"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "22:00",
+      "program": "sing_lullabies"
+    },
+    {
+      "days": "daily",
+      "start": "22:00",
+      "end": "24:00",
+      "program": "sing_lullabies"
+    }
+  ],
+  "programs": {
+    "sing_super_simple": {
+      "title": {
+        "pt": "Cantando em Inglês",
+        "en": "Simple Sing-Alongs"
+      },
+      "description": {
+        "pt": "Coletâneas temáticas da Super Simple Songs sobre bichos, comida, família, sentimentos e rotinas.",
+        "en": "Themed Super Simple Songs collections about animals, food, family, feelings and daily routines."
+      },
+      "creator": "Super Simple Songs - Kids Songs",
+      "creatorUrl": "https://www.youtube.com/@SuperSimpleSongs",
+      "sources": [
+        {
+          "type": "video",
+          "id": "GzIObE7uR8Q",
+          "title": "Top 20 Anniversary Hit Songs 🎶 | \"20 Years of Super Simple\" now on Vinyl!"
+        },
+        {
+          "type": "video",
+          "id": "LLgTFZP3IQQ",
+          "title": "Top 20 Back To School Songs | 🍎 📚 Learn and Sing ABCs + More! | Super Simple’s 20th Anniversary!"
+        },
+        {
+          "type": "video",
+          "id": "BG8HLIvuK24",
+          "title": "Top 20 Counting Songs | Numbers Practice for Preschool + Up | 20th Anniversary of Super Simple Songs"
+        },
+        {
+          "type": "video",
+          "id": "jZnBNf0GJyU",
+          "title": "Top 20 Book Songs 📚 | Super Simple’s 20th Anniversary! | Let's Read!"
+        },
+        {
+          "type": "video",
+          "id": "q1DinydBRNE",
+          "title": "Top 20 Summer Songs 🌞 | Best of Super Simple Hits of 2026!"
+        },
+        {
+          "type": "video",
+          "id": "N8gOM-A3cUw",
+          "title": "Top 20 Active Songs! | Super Simple’s 20th Anniversary! | Let's Move!"
+        },
+        {
+          "type": "video",
+          "id": "L1C9NJpQMRk",
+          "title": "Top 20 Food Songs 🍕| Celebrating 20 Years of Kids Music With Super Simple Songs!"
+        },
+        {
+          "type": "video",
+          "id": "_nfCulGTBvM",
+          "title": "Top 20 Healthy Kids Routines Songs 🧼🪥 | Super Simple’s 20th Anniversary! | Super Simple Songs"
+        },
+        {
+          "type": "video",
+          "id": "8msljf_aMDs",
+          "title": "Top 20 Family Songs | Super Simple’s 20th Anniversary! | Super Simple Songs"
+        },
+        {
+          "type": "video",
+          "id": "MC7yXLjtmiU",
+          "title": "Top 20 Underwater Songs 🌊 | Super Simple’s 20th Anniversary! | Splash Around!"
+        },
+        {
+          "type": "video",
+          "id": "qLlnJuaza5A",
+          "title": "Top 20 Nature Songs | 🌳 Super Simple’s 20th anniversary collection | Super Simple Songs"
+        },
+        {
+          "type": "video",
+          "id": "hSdG4A-pUro",
+          "title": "Top 20 Duck Songs | This mix really flaps! | Kids Songs | Super Simple's 20th Anniversary!"
+        },
+        {
+          "type": "video",
+          "id": "CbBsx-dCI88",
+          "title": "Top 20 Nature Songs! | Toddler Spring Season Fun at Preschool 🌷 | Super Simple’s 20th anniversary"
+        },
+        {
+          "type": "video",
+          "id": "ecVQvgnKDug",
+          "title": "Top 20 Animal Songs 🐻 | Quack along to Super Simple Songs 20th Anniversary 🎉"
+        },
+        {
+          "type": "video",
+          "id": "l3Wfm8zRs3g",
+          "title": "Top 20 Farm Songs! | Moo! 🐮 Quack! 🦆 Neigh! 🐴 | Super Simple’s 20th anniversary | Super Simple Songs"
+        },
+        {
+          "type": "video",
+          "id": "TR1bXXQVKtY",
+          "title": "Top 20 Feelings Songs | ❤️ Best Toddler Songs About Emotions | Super Simple Songs 20th Anniversary 🎉"
+        },
+        {
+          "type": "video",
+          "id": "JegZYWlaq8w",
+          "title": "Top 20 Songs! | Best Toddler Songs & Fan Favorite Hits! | Super Simple Songs 20th Anniversary 🎉"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 0
+      }
+    },
+    "sing_ms_rachel": {
+      "title": {
+        "pt": "Falando com a Ms Rachel",
+        "en": "Talk Time with Ms Rachel"
+      },
+      "description": {
+        "pt": "A professora Ms Rachel canta devagar, faz pausas e incentiva as primeiras palavras, ótimo para estimular a fala.",
+        "en": "Ms Rachel sings slowly, leaves pauses and encourages first words, great for early speech practice."
+      },
+      "creator": "Ms Rachel - Toddler Learning Videos",
+      "creatorUrl": "https://www.youtube.com/@msrachel",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLEeIyWKd-HQ4MMlJefvgkg0tdAN9Yl4Wc",
+          "title": "Learn To Talk with Ms Rachel"
+        },
+        {
+          "type": "playlist",
+          "id": "PLEeIyWKd-HQ4pxSdPQyWTD7TsMqbdXZVi",
+          "title": "Nursery Rhymes & Kids Songs"
+        },
+        {
+          "type": "playlist",
+          "id": "PLEeIyWKd-HQ4bp2d-VbTNck6dN0I7YiSu",
+          "title": "Preschool Videos with Ms Rachel"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 0
+      }
+    },
+    "sing_numberblocks": {
+      "title": {
+        "pt": "Festa dos Números",
+        "en": "Number Block Party"
+      },
+      "description": {
+        "pt": "Os Numberblocks ensinam a contar e somar do 1 ao 20 com personagens feitos de blocos coloridos.",
+        "en": "The Numberblocks teach counting and adding from 1 to 20 with characters built from colorful blocks."
+      },
+      "creator": "Numberblocks",
+      "creatorUrl": "https://www.youtube.com/@Numberblocks",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL9swKX1PviEpYtgsxNhSuiqvAsYhc_Uwz",
+          "title": "Numberblocks - RED LEVEL 1 | #LearningFromHome"
+        },
+        {
+          "type": "playlist",
+          "id": "PL9swKX1PviEor1JJ9oiJwidaT-q69tYW2",
+          "title": "Numberblocks - ORANGE LEVEL 2 | #LearningFromHome"
+        },
+        {
+          "type": "playlist",
+          "id": "PL9swKX1PviErTKxhY3IGf8J7cKO1-n_Jr",
+          "title": "Numberblocks - YELLOW LEVEL 3 | #LearningFromHome"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "sing_alphablocks": {
+      "title": {
+        "pt": "Letras que Falam",
+        "en": "Letters That Talk"
+      },
+      "description": {
+        "pt": "As Alphablocks juntam letras e sons para formar palavras mágicas e dar o primeiro passo na leitura.",
+        "en": "The Alphablocks put letters and sounds together into magic words that kick-start reading."
+      },
+      "creator": "Alphablocks",
+      "creatorUrl": "https://www.youtube.com/@officialalphablocks",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLSW2D61TnopQh0UN4Xqi1wNFfF1wHliQg",
+          "title": "Alphablocks Full Episodes"
+        },
+        {
+          "type": "playlist",
+          "id": "PLD79_h9avazo",
+          "title": "Year of Reading - Bedtime Stories"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "sing_lullabies": {
+      "title": {
+        "pt": "Canções para Sonhar",
+        "en": "Songs to Dream On"
+      },
+      "description": {
+        "pt": "Cantigas de ninar suaves e versões lo-fi de boa-noite da Super Simple Songs para a noite inteira.",
+        "en": "Soft lullabies and lo-fi goodnight versions from Super Simple Songs to last the whole night."
+      },
+      "creator": "Super Simple Songs - Kids Songs",
+      "creatorUrl": "https://www.youtube.com/@SuperSimpleSongs",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLdkj6XH8GYPQjrlk0Jwr2QtmBNOFSl6sG",
+          "title": "Lullabies & Songs For Helping Babies Sleep"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdkj6XH8GYPTLSrnOG2FzoECFHRBgN3kp",
+          "title": "Lullabies"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdkj6XH8GYPRIe6FzUAauhhBhuDrz7Tnt",
+          "title": "Bedtime Songs for Kids"
+        }
+      ],
+      "filter": {
+        "minSeconds": 90,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

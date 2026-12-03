@@ -1,0 +1,231 @@
+{
+  "id": "engineering-wonders",
+  "number": 305,
+  "name": {
+    "pt": "Maravilhas da Engenharia",
+    "en": "Engineering Wonders"
+  },
+  "description": {
+    "pt": "Pontes, foguetes, máquinas e invenções malucas explicadas por engenheiros que adoram mostrar como as coisas funcionam.",
+    "en": "Bridges, rockets, machines and wild inventions explained by engineers who love showing how things work."
+  },
+  "lang": "en",
+  "category": "science",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "ew_camera_lenta",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "ew_infraestrutura"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "ew_historias"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "ew_maquinas"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "ew_quintal"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "12:00",
+      "program": "ew_camera_lenta"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "14:00",
+      "program": "ew_infraestrutura"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "17:00",
+      "program": "ew_quintal"
+    },
+    {
+      "days": "daily",
+      "start": "17:00",
+      "end": "19:00",
+      "program": "ew_camera_lenta"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "21:00",
+      "program": "ew_maquinas"
+    },
+    {
+      "days": "daily",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "ew_historias"
+    }
+  ],
+  "programs": {
+    "ew_maquinas": {
+      "title": {
+        "pt": "Por Dentro das Máquinas",
+        "en": "Inside the Machines"
+      },
+      "description": {
+        "pt": "Como aviões, foguetes, naves espaciais e outras máquinas funcionam de verdade, explicado com animações caprichadas e muita engenharia.",
+        "en": "How planes, rockets, spacecraft and other machines really work, explained with polished animations and plenty of engineering."
+      },
+      "creator": "Real Engineering",
+      "creatorUrl": "https://www.youtube.com/@RealEngineering",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLx7ERghZ6LoOKkmL4oeLoqWousfkKpdM_",
+          "title": "Real Engineering"
+        },
+        {
+          "type": "playlist",
+          "id": "PLx7ERghZ6LoNE6BH0uKtZCzvUtaVFB012",
+          "title": "Space"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 0
+      }
+    },
+    "ew_infraestrutura": {
+      "title": {
+        "pt": "Infraestrutura de Perto",
+        "en": "Infrastructure Up Close"
+      },
+      "description": {
+        "pt": "Grady usa maquetes e muita calma para explicar barragens, pontes, estradas e redes de água, e o que acontece quando elas falham.",
+        "en": "Grady calmly uses scale models to explain dams, bridges, roads and water systems, and what happens when they fail."
+      },
+      "creator": "Practical Engineering",
+      "creatorUrl": "https://www.youtube.com/@PracticalEngineeringChannel",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLTZM4MrZKfW8Saqr34bzDBN3FBYSoek5A",
+          "title": "Civil Engineering"
+        },
+        {
+          "type": "playlist",
+          "id": "PLTZM4MrZKfW_kLNg2HZxzCBEF-2AuR_vP",
+          "title": "What Really Happened?"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "ew_camera_lenta": {
+      "title": {
+        "pt": "Curiosidade em Ação",
+        "en": "Curiosity in Action"
+      },
+      "description": {
+        "pt": "Destin visita fábricas, plataformas de foguetes e a NASA, usa câmeras de alta velocidade e pergunta a especialistas como as coisas funcionam de verdade.",
+        "en": "Destin tours factories, rocket launch pads and NASA, uses high-speed cameras and asks experts how things really work."
+      },
+      "creator": "SmarterEveryDay",
+      "creatorUrl": "https://www.youtube.com/@smartereveryday",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLjHf9jaFs8XUZ3azgCNyawIQ5Tv68gg8Q",
+          "title": "Manufacturing Series"
+        },
+        {
+          "type": "playlist",
+          "id": "PLjHf9jaFs8XVTMkRxdEYrUDRqIe3wznUk",
+          "title": "Space and Landing on the Moon"
+        },
+        {
+          "type": "playlist",
+          "id": "PLBCFA347CE84FD2A9",
+          "title": "Featured SED episodes"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "ew_quintal": {
+      "title": {
+        "pt": "Laboratório de Quintal",
+        "en": "Backyard Inventor Lab"
+      },
+      "description": {
+        "pt": "Um ex-engenheiro da NASA cria invenções gigantes e experimentos divertidos que transformam física em espetáculo.",
+        "en": "A former NASA engineer builds giant inventions and playful experiments that turn physics into a show."
+      },
+      "creator": "Mark Rober",
+      "creatorUrl": "https://www.youtube.com/@MarkRober",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL45865A763BAB32CA",
+          "title": "Featured Videos for Mark Rober"
+        },
+        {
+          "type": "playlist",
+          "id": "PLgeXOVaJo_gkxfQYLohTWXpNejKwRsS5U",
+          "title": "Learn some science"
+        },
+        {
+          "type": "playlist",
+          "id": "PLgeXOVaJo_glY3aYeNGsVeRxYVpQruag1",
+          "title": "Cool builds and DIY stuff"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "ew_historias": {
+      "title": {
+        "pt": "Histórias de Engenharia",
+        "en": "Engineering Stories"
+      },
+      "description": {
+        "pt": "Episódios longos sobre invenções, tecnologias, falhas e soluções geniais que mudaram a forma como construímos o mundo.",
+        "en": "Long-form episodes about inventions, technologies, failures and brilliant fixes that changed how we build the world."
+      },
+      "creator": "Veritasium",
+      "creatorUrl": "https://www.youtube.com/@veritasium",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLkahZjV5wKe9EKkCQ25-XxvtRWgW-BtC3",
+          "title": "Engineering"
+        },
+        {
+          "type": "playlist",
+          "id": "PLkahZjV5wKe9SnioAU2Mpkjf2_kbGQTxQ",
+          "title": "Cool Tech"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

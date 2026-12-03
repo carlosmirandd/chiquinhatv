@@ -1,0 +1,415 @@
+{
+  "id": "espaco-astronomia",
+  "number": 302,
+  "name": {
+    "pt": "Espaço & Astronomia",
+    "en": "Space & Astronomy"
+  },
+  "description": {
+    "pt": "Do Sistema Solar às galáxias mais distantes, em português: perguntas cósmicas, notícias de missões e documentários para ver de madrugada.",
+    "en": "From the Solar System to the most distant galaxies, in Portuguese: cosmic questions, mission news and late-night documentaries."
+  },
+  "lang": "pt",
+  "category": "science",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "esp_spacetoday",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "04:00",
+      "program": "esp_adormecer"
+    },
+    {
+      "days": "daily",
+      "start": "04:00",
+      "end": "06:00",
+      "program": "esp_documentarios"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "esp_perguntas"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "esp_bolso"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "12:00",
+      "program": "esp_spacetoday"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "14:00",
+      "program": "esp_perguntas"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "16:00",
+      "program": "esp_sideral"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "18:00",
+      "program": "esp_spacetoday"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "20:00",
+      "program": "esp_sideral"
+    },
+    {
+      "days": "daily",
+      "start": "20:00",
+      "end": "22:00",
+      "program": "esp_documentarios"
+    },
+    {
+      "days": "daily",
+      "start": "22:00",
+      "end": "24:00",
+      "program": "esp_adormecer"
+    }
+  ],
+  "programs": {
+    "esp_spacetoday": {
+      "title": {
+        "pt": "Cosmos ao Alcance",
+        "en": "Cosmos Within Reach"
+      },
+      "description": {
+        "pt": "Sérgio Sacani começa pelo básico do universo, responde dúvidas do público e acompanha as novidades do James Webb e de Marte.",
+        "en": "Sérgio Sacani starts with the basics of the universe, answers viewer questions and follows the latest from the James Webb telescope and Mars."
+      },
+      "creator": "SpaceToday",
+      "creatorUrl": "https://www.youtube.com/@SpaceToday",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLSn5Nx9GNk6KMFAqXcvFewsRAnMFt6y8D",
+          "title": "UNIVERSO PARA INICIANTES"
+        },
+        {
+          "type": "playlist",
+          "id": "PLSn5Nx9GNk6JDl11ReBFixyT36HL4B1Ii",
+          "title": "SPACE TODAY RESPONDE"
+        },
+        {
+          "type": "playlist",
+          "id": "PLSn5Nx9GNk6KvrBuuZQ9MD-_QC3aZV1-x",
+          "title": "365 Dias de Astronomia"
+        },
+        {
+          "type": "playlist",
+          "id": "PLSn5Nx9GNk6J_3ch4WlHHRe5fZdai5s_u",
+          "title": "James Webb"
+        },
+        {
+          "type": "playlist",
+          "id": "PLSn5Nx9GNk6K0DgbcNam78rY9Gj4rV22U",
+          "title": "Marte"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 7200
+      }
+    },
+    "esp_perguntas": {
+      "title": {
+        "pt": "Perguntas Cósmicas",
+        "en": "Cosmic Questions"
+      },
+      "description": {
+        "pt": "Pedro Loos encara as grandes perguntas do espaço: o que veio antes do Big Bang, como morrem os buracos negros e onde fica o centro do universo.",
+        "en": "Pedro Loos tackles space's biggest questions: what came before the Big Bang, how black holes die and where the center of the universe is."
+      },
+      "creator": "Ciência Todo Dia",
+      "creatorUrl": "https://www.youtube.com/@CienciaTodoDia",
+      "sources": [
+        {
+          "type": "video",
+          "id": "8UqNVzY0EVg",
+          "title": "Uma Breve História (do Início) do Universo"
+        },
+        {
+          "type": "video",
+          "id": "7W3Dg7w7JFU",
+          "title": "Nós estamos DENTRO de um BURACO NEGRO?"
+        },
+        {
+          "type": "video",
+          "id": "NSNR77XhIWU",
+          "title": "Onde está o ANTI UNIVERSO?"
+        },
+        {
+          "type": "video",
+          "id": "c2hAcRA20H4",
+          "title": "Isso é tudo que NÃO sabemos sobre o UNIVERSO"
+        },
+        {
+          "type": "video",
+          "id": "gSWFF1dQTIs",
+          "title": "O que você VERIA se ASSISTISSE ao BIG BANG ?"
+        },
+        {
+          "type": "video",
+          "id": "PA7EqPGSGBg",
+          "title": "O futuro da exploração espacial no UNIVERSO"
+        },
+        {
+          "type": "video",
+          "id": "Z-08IDjgS3w",
+          "title": "Por que a VELOCIDADE DA LUZ é o LIMITE do UNIVERSO?"
+        },
+        {
+          "type": "video",
+          "id": "yLRhsUu4M60",
+          "title": "O que existia ANTES do BIG BANG?"
+        },
+        {
+          "type": "video",
+          "id": "pKCGDy6naEI",
+          "title": "Onde está o CENTRO do UNIVERSO?"
+        },
+        {
+          "type": "video",
+          "id": "h9d1SkN4q04",
+          "title": "Como Buracos Negros MORREM"
+        },
+        {
+          "type": "video",
+          "id": "CQh_wagJiX0",
+          "title": "O que vai acontecer no FIM DO UNIVERSO?"
+        },
+        {
+          "type": "video",
+          "id": "GbJJRsS6OR4",
+          "title": "Buracos Negros Explicados"
+        },
+        {
+          "type": "video",
+          "id": "C9VnAJysiLE",
+          "title": "O Mistério dos Buracos Brancos"
+        },
+        {
+          "type": "video",
+          "id": "005pmiNYRF0",
+          "title": "Como Seria CAIR em um BURACO NEGRO?"
+        },
+        {
+          "type": "video",
+          "id": "45S_t-HFeTw",
+          "title": "Essa é a Primeira Imagem do Buraco Negro no Centro da Via Láctea"
+        },
+        {
+          "type": "video",
+          "id": "1wPSGIV84aI",
+          "title": "De Poeira Estelar a Supernovas: O Ciclo de Vida das Estrelas"
+        },
+        {
+          "type": "video",
+          "id": "eyT13t1aR2s",
+          "title": "Essa ESTRELA está prestes a EXPLODIR"
+        },
+        {
+          "type": "video",
+          "id": "WHsAZbPE2Pg",
+          "title": "Nós encontramos as PRIMEIRAS ESTRELAS do UNIVERSO?"
+        },
+        {
+          "type": "video",
+          "id": "nnIutHMsl8c",
+          "title": "A Última Estrela do Universo"
+        },
+        {
+          "type": "video",
+          "id": "BPKAdgv6XUM",
+          "title": "Supernovas Explicadas: As Maiores Explosões do Universo"
+        },
+        {
+          "type": "video",
+          "id": "rfxxd_JYuAE",
+          "title": "O Mistério dos Quasares"
+        },
+        {
+          "type": "video",
+          "id": "ewY_zDr0Zqk",
+          "title": "Como Sabemos a Forma da Via Láctea?"
+        },
+        {
+          "type": "video",
+          "id": "MhoNkQnQHdQ",
+          "title": "Nós Estamos Sendo PUXADOS pelo GRANDE ATRATOR"
+        },
+        {
+          "type": "video",
+          "id": "SpcPB_lzCxc",
+          "title": "Um Tour Pelo Sistema Solar"
+        },
+        {
+          "type": "video",
+          "id": "tBLLuZvuyYw",
+          "title": "A História (e o Futuro) do Sol"
+        },
+        {
+          "type": "video",
+          "id": "ZhGRPGjw1ZI",
+          "title": "O SISTEMA SOLAR tem um INVASOR INTERESTELAR"
+        },
+        {
+          "type": "video",
+          "id": "z2VTV9KN56E",
+          "title": "E se o Sol Desaparecesse?"
+        },
+        {
+          "type": "video",
+          "id": "3ysda_jcpQg",
+          "title": "Como VÊNUS virou um INFERNO?"
+        },
+        {
+          "type": "video",
+          "id": "iYpAeZOpjv8",
+          "title": "Como sabemos que tem ÁGUA no SOL?"
+        },
+        {
+          "type": "video",
+          "id": "T8aPJ8lhl0A",
+          "title": "O JAMES WEBB provou que o BIG BANG está ERRADO?"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "esp_sideral": {
+      "title": {
+        "pt": "Boletim do Sistema Solar",
+        "en": "Solar System Bulletin"
+      },
+      "description": {
+        "pt": "O jornalista Salvador Nogueira reconta a corrida até a Lua e comenta, semana a semana, as novidades sobre planetas, cometas e foguetes.",
+        "en": "Science journalist Salvador Nogueira retells the race to the Moon and reviews each week's news on planets, comets and rockets."
+      },
+      "creator": "Mensageiro Sideral",
+      "creatorUrl": "https://www.youtube.com/@MensageiroSideral",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLpmKU6nx3yVUtKhgZ_OU7Q2KGXaxp1_AD",
+          "title": "A Conquista da Lua"
+        },
+        {
+          "type": "playlist",
+          "id": "PLpmKU6nx3yVU7-pglcYu31MkcQ-19a3ug",
+          "title": "A Semana no Sistema Solar"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 7200
+      }
+    },
+    "esp_bolso": {
+      "title": {
+        "pt": "Astronomia de Bolso",
+        "en": "Pocket Astronomy"
+      },
+      "description": {
+        "pt": "Episódios curtos e divertidos sobre buracos negros, Marte, ondas gravitacionais e a busca por vida fora da Terra.",
+        "en": "Short, playful episodes on black holes, Mars, gravitational waves and the search for life beyond Earth."
+      },
+      "creator": "Nerdologia",
+      "creatorUrl": "https://www.youtube.com/@nerdologia",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLyRcl7Q37-DValAUk2tBnic6PTI0GVPXY",
+          "title": "Astronomia"
+        },
+        {
+          "type": "playlist",
+          "id": "PLyRcl7Q37-DXmfJ38-ag6g8Xq8L7dZY8_",
+          "title": "Astronomia"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "esp_documentarios": {
+      "title": {
+        "pt": "Grandes Documentários do Céu",
+        "en": "Great Sky Documentaries"
+      },
+      "description": {
+        "pt": "Documentários longos e narrados com calma sobre planetas, luas, a origem do universo e as sondas que foram visitá-los.",
+        "en": "Long, calmly narrated documentaries about planets, moons, the origin of the universe and the probes that went to visit them."
+      },
+      "creator": "Astrum Brasil",
+      "creatorUrl": "https://www.youtube.com/@AstrumBrasil",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLdKA-kiXetVKPSIZqEpMXu-E25DJFP-uI",
+          "title": "Documentários Longos - Versão Estendida"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdKA-kiXetVJXnUDkD784TyGNC9roznHQ",
+          "title": "Luas do nosso Sistema Solar"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdKA-kiXetVJM9YL9tCcPHsv1EVM4gONM",
+          "title": "Cosmologia"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "esp_adormecer": {
+      "title": {
+        "pt": "Universo para Adormecer",
+        "en": "Drifting Off in Space"
+      },
+      "description": {
+        "pt": "Narração tranquila e imagens do espaço em ritmo lento, feitas para acompanhar as horas mais silenciosas da noite.",
+        "en": "Soft narration and slow-paced space imagery made to keep you company through the quietest hours of the night."
+      },
+      "creator": "Astrum Brasil",
+      "creatorUrl": "https://www.youtube.com/@AstrumBrasil",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLdKA-kiXetVLoAKds0aUo3jHXyYDvoh_A",
+          "title": "Astrum Brasil para dormir 💤"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdKA-kiXetVJAtgiiXpf-q6FMziG4xWfW",
+          "title": "Astrum Ad Somnum | Astrum Brasil para dormir 💤"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

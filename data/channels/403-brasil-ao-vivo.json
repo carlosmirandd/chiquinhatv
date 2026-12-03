@@ -1,0 +1,223 @@
+{
+  "id": "brasil-ao-vivo",
+  "number": 403,
+  "name": {
+    "pt": "Brasil ao Vivo",
+    "en": "Brazil Live"
+  },
+  "description": {
+    "pt": "Música brasileira ao vivo direto dos canais oficiais: shows completos, sessões intimistas e o melhor do instrumental.",
+    "en": "Brazilian live music straight from official channels: full concerts, intimate sessions and the best of instrumental music."
+  },
+  "lang": "pt",
+  "category": "music",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "aovivo_grandes_shows",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "04:00",
+      "program": "aovivo_instrumental"
+    },
+    {
+      "days": "daily",
+      "start": "04:00",
+      "end": "06:00",
+      "program": "aovivo_grandes_shows"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "09:00",
+      "program": "aovivo_sr_brasil"
+    },
+    {
+      "days": "daily",
+      "start": "09:00",
+      "end": "11:00",
+      "program": "aovivo_tiny_desk"
+    },
+    {
+      "days": "daily",
+      "start": "11:00",
+      "end": "14:00",
+      "program": "aovivo_grandes_shows"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "16:00",
+      "program": "aovivo_instrumental"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "18:00",
+      "program": "aovivo_tiny_desk"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "20:00",
+      "program": "aovivo_sr_brasil"
+    },
+    {
+      "days": "daily",
+      "start": "20:00",
+      "end": "23:00",
+      "program": "aovivo_grandes_shows"
+    },
+    {
+      "days": "daily",
+      "start": "23:00",
+      "end": "24:00",
+      "program": "aovivo_instrumental"
+    }
+  ],
+  "programs": {
+    "aovivo_tiny_desk": {
+      "title": {
+        "pt": "Som na Mesinha",
+        "en": "Little Desk Sets"
+      },
+      "description": {
+        "pt": "Gigantes e novos nomes da música brasileira tocando de pertinho, espremidos atrás de uma mesa de escritório.",
+        "en": "Brazilian legends and rising names playing up close, squeezed behind an office desk."
+      },
+      "creator": "Tiny Desk Brasil",
+      "creatorUrl": "https://www.youtube.com/@TinyDeskBrasil",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLLmw5e4663dezMlfifyn6SKmr050trDo8",
+          "title": "Tiny Desk Brasil"
+        },
+        {
+          "type": "video",
+          "id": "ubQN5fWAHn4",
+          "title": "Paulinho da Viola : Tiny Desk Brasil"
+        },
+        {
+          "type": "video",
+          "id": "T1ycoaPqRhM",
+          "title": "Alceu Valença : Tiny Desk Brasil"
+        },
+        {
+          "type": "video",
+          "id": "d25O8USd35Y",
+          "title": "Tim Bernardes : Tiny Desk Brasil"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "aovivo_grandes_shows": {
+      "title": {
+        "pt": "Grandes Noites da MPB",
+        "en": "Great MPB Nights"
+      },
+      "description": {
+        "pt": "Shows completos de Chico Buarque, Maria Bethânia, Gal Costa, Alcione e outros mestres, do primeiro acorde ao bis.",
+        "en": "Full concerts by Chico Buarque, Maria Bethânia, Gal Costa, Alcione and other masters, from the first chord to the encore."
+      },
+      "creator": "Biscoito Fino",
+      "creatorUrl": "https://www.youtube.com/@BiscoitoFino",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLjMk_448Pd1PoYfavnVstJfDoz0ujvJU7",
+          "title": "Grandes Shows da Música Brasileira | Shows Completos| O Melhor Ao Vivo (Apresentações em HD)"
+        },
+        {
+          "type": "video",
+          "id": "w2e_flBNxLE",
+          "title": "Chico Buarque | Caravanas Ao Vivo (Show Completo)"
+        },
+        {
+          "type": "video",
+          "id": "o1V1LnUU5VM",
+          "title": "Gal Costa | A Pele do Futuro Ao Vivo (Show Completo)"
+        },
+        {
+          "type": "video",
+          "id": "KNkvsnh2KaQ",
+          "title": "Alcione - Ao Vivo em Grandes Encontros (Show Completo)"
+        },
+        {
+          "type": "video",
+          "id": "Lr_Gm7oqhUo",
+          "title": "Rita Lee | Multishow Ao Vivo (Show Completo)"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1800,
+        "maxSeconds": 14400
+      }
+    },
+    "aovivo_instrumental": {
+      "title": {
+        "pt": "Brasil Instrumental",
+        "en": "Instrumental Brazil"
+      },
+      "description": {
+        "pt": "Choro, jazz e forró sem letra, em apresentações inteiras do programa instrumental do Sesc São Paulo.",
+        "en": "Choro, jazz and forró without lyrics, in full sets from Sesc São Paulo's long-running instrumental showcase."
+      },
+      "creator": "Instrumental Sesc Brasil",
+      "creatorUrl": "https://www.youtube.com/@InstrumentalSescBrasil",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLtukD4KW-eVI52OwwKT8IqMT-_Mfj7b1j",
+          "title": "Programa Instrumental Sesc Brasil 2026"
+        },
+        {
+          "type": "playlist",
+          "id": "PLtukD4KW-eVLMXhQ548Iknw_B7YHgTxwC",
+          "title": "Acervo SescTV: Choro"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1800,
+        "maxSeconds": 0
+      }
+    },
+    "aovivo_sr_brasil": {
+      "title": {
+        "pt": "Prosa e Viola",
+        "en": "Songs and Stories"
+      },
+      "description": {
+        "pt": "Rolando Boldrin recebe violeiros, sambistas e cantadores entre um causo e outro, como numa sala de visitas.",
+        "en": "Rolando Boldrin welcomes guitar players, samba singers and folk troubadours between tall tales, as if in a family living room."
+      },
+      "creator": "Sr. Brasil",
+      "creatorUrl": "https://www.youtube.com/@SrBrasil",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL5oUN8aZszSDbqPq1pWk6sC3xIAoBePnR",
+          "title": "Programas - 2017"
+        },
+        {
+          "type": "playlist",
+          "id": "PL5oUN8aZszSBUhJZW_-SEaQblshgkHjd5",
+          "title": "Programas - 2018"
+        },
+        {
+          "type": "playlist",
+          "id": "PL5oUN8aZszSBwHh1BIc6M3NRMDbgqRDdA",
+          "title": "Programas - 2019"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1500,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

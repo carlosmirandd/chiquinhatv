@@ -1,0 +1,276 @@
+{
+  "id": "hardware-makers",
+  "number": 203,
+  "name": {
+    "pt": "Hardware & Makers",
+    "en": "Hardware & Makers"
+  },
+  "description": {
+    "pt": "Linux, eletrônica, Arduino e engenhocas em português: oficina mão na massa durante o dia e mergulhos no funcionamento do computador à noite.",
+    "en": "Linux, electronics, Arduino and contraptions in Portuguese: a hands-on workshop by day and deep dives into how computers work at night."
+  },
+  "lang": "pt",
+  "category": "tech",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "hw_bci",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "hw_akita"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "hw_wrkits"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "hw_manual"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "11:00",
+      "program": "hw_bci"
+    },
+    {
+      "days": "daily",
+      "start": "11:00",
+      "end": "13:00",
+      "program": "hw_diolinux"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "15:00",
+      "program": "hw_manual"
+    },
+    {
+      "days": "daily",
+      "start": "15:00",
+      "end": "18:00",
+      "program": "hw_bci"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "20:00",
+      "program": "hw_diolinux"
+    },
+    {
+      "days": "daily",
+      "start": "20:00",
+      "end": "22:00",
+      "program": "hw_wrkits"
+    },
+    {
+      "days": "daily",
+      "start": "22:00",
+      "end": "24:00",
+      "program": "hw_akita"
+    }
+  ],
+  "programs": {
+    "hw_diolinux": {
+      "title": {
+        "pt": "Pinguim na Sala",
+        "en": "Penguin in the Living Room"
+      },
+      "description": {
+        "pt": "Documentários, terminal e Linux avançado com o Diolinux, para entender e dominar o sistema do pinguim.",
+        "en": "Documentaries, terminal lessons and advanced Linux with Diolinux, to understand and master the penguin's system."
+      },
+      "creator": "Diolinux",
+      "creatorUrl": "https://www.youtube.com/@Diolinux",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLZsjaJhVZaxWr3v7xekOu56l3qb15rBp3",
+          "title": "Documentários Diolinux"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZsjaJhVZaxWvfyuGNKOlG8XDG2gXtpbJ",
+          "title": "Linux do Futuro"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZsjaJhVZaxUc7E4r_a00XJejNelUZLjD",
+          "title": "Linux Avançado"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZsjaJhVZaxVoF7boPIXE_GGNI6iwt947",
+          "title": "Curso de Terminal Linux - Bash"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "hw_manual": {
+      "title": {
+        "pt": "Engenhocas do Manual",
+        "en": "Manual's Contraptions"
+      },
+      "description": {
+        "pt": "O Manual do Mundo testa motores, baterias, energia solar, trens e instrumentos musicais em experimentos de engenharia para a família toda.",
+        "en": "Manual do Mundo tests motors, batteries, solar power, trains and musical instruments in engineering experiments for the whole family."
+      },
+      "creator": "Manual do Mundo",
+      "creatorUrl": "https://www.youtube.com/@manualdomundo",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLYjrJH3e_wDPow2M-EOUYHHtcbdJpX3eV",
+          "title": "Motores do Manual do Mundo"
+        },
+        {
+          "type": "playlist",
+          "id": "PLYjrJH3e_wDMe66yTTPZvwchWMmS9HDjl",
+          "title": "Motores e geradores infinitos"
+        },
+        {
+          "type": "playlist",
+          "id": "PLYjrJH3e_wDM7rMW-ZirbrgqtrEtKVV2b",
+          "title": "Energia solar - Manual do Mundo"
+        },
+        {
+          "type": "playlist",
+          "id": "PLYjrJH3e_wDM5mZeGQT5i-2cR_Kocrtws",
+          "title": "Baterias do Manual do Mundo"
+        },
+        {
+          "type": "playlist",
+          "id": "PLYjrJH3e_wDPN-UxakQzxhJ9cFq5EGXoJ",
+          "title": "Radioatividade e energia nuclear | Manual do Mundo"
+        },
+        {
+          "type": "playlist",
+          "id": "PLYjrJH3e_wDOmHUrXUBQ49qNtrE9c-s4u",
+          "title": "Transporte ferroviário: tipos e como funciona"
+        },
+        {
+          "type": "playlist",
+          "id": "PLYjrJH3e_wDMtGFdA_PCCNIPSBtMiKu-l",
+          "title": "Instrumentos musicais do Manual do Mundo"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "hw_bci": {
+      "title": {
+        "pt": "Bancada Arduino",
+        "en": "Arduino Workbench"
+      },
+      "description": {
+        "pt": "Curso para iniciantes, eletrônica básica, projetos e robôs com Arduino, explicados com paciência pelo Brincando com Ideias.",
+        "en": "A beginner course, basic electronics, projects and robots with Arduino, patiently explained by Brincando com Ideias."
+      },
+      "creator": "Brincando com Ideias",
+      "creatorUrl": "https://www.youtube.com/@BrincandocomIdeias",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL7CjOZ3q8fMe3KCjvLPid3xD3VvOUPdvU",
+          "title": "Curso de Arduino para Iniciantes"
+        },
+        {
+          "type": "playlist",
+          "id": "PL7CjOZ3q8fMc0s-QY6wgh7BolfDubYss7",
+          "title": "Eletrônica para Arduino"
+        },
+        {
+          "type": "playlist",
+          "id": "PL7CjOZ3q8fMeT1ndz2yihIG2c6MK_XxNM",
+          "title": "Projetos com Arduino"
+        },
+        {
+          "type": "playlist",
+          "id": "PL7CjOZ3q8fMcNcWE9XkBlz-MYbN0xBrES",
+          "title": "Robótica"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "hw_wrkits": {
+      "title": {
+        "pt": "Laboratório de Eletrônica",
+        "en": "Electronics Lab"
+      },
+      "description": {
+        "pt": "O engenheiro Wagner Rambo monta um computador de 8 bits na protoboard e ensina solda e eletrônica aplicada.",
+        "en": "Engineer Wagner Rambo builds an 8-bit breadboard computer and teaches soldering and applied electronics."
+      },
+      "creator": "WR Kits",
+      "creatorUrl": "https://www.youtube.com/@canalwrkits",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLZ8dBTV2_5HTB43Mhfz-TyIATkECrp8XY",
+          "title": "Construa um Computador de 8 Bits"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZ8dBTV2_5HS3U0VVciKQ_WqeNCG0uFIL",
+          "title": "Eletrônica Aplicada (Curso)"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZ8dBTV2_5HTDcEgSzk5In9h1e6UITHgz",
+          "title": "Curso de Soldagem Eletrônica"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "hw_akita": {
+      "title": {
+        "pt": "Por Dentro da Máquina",
+        "en": "Inside the Machine"
+      },
+      "description": {
+        "pt": "Fabio Akita explica como computadores, armazenamento e sistemas operacionais funcionam, em episódios longos para a noite.",
+        "en": "Fabio Akita explains how computers, storage and operating systems work, in long episodes for the night."
+      },
+      "creator": "Fabio Akita",
+      "creatorUrl": "https://www.youtube.com/@Akitando",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLdsnXVqbHDUcQIuiH9b-i9A85H3A2ZW5W",
+          "title": "Como Computadores Funcionam?"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdsnXVqbHDUcM0LTAxqrVrTy6Q7jQprjt",
+          "title": "Entendendo Armazenamento"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdsnXVqbHDUd17xLINVEXhJ32RxbzCEWV",
+          "title": "Sistemas Operacionais"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

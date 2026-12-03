@@ -1,0 +1,363 @@
+{
+  "id": "chiquinha-kids",
+  "number": 101,
+  "name": {
+    "pt": "Chiquinha Kids",
+    "en": "Chiquinha Kids"
+  },
+  "description": {
+    "pt": "O canal principal da casa: desenhos e músicas brasileiras do café da manhã até a hora de dormir.",
+    "en": "Our flagship channel: Brazilian cartoons and songs from breakfast all the way to bedtime."
+  },
+  "lang": "pt",
+  "category": "kids",
+  "timezone": "America/Sao_Paulo",
+  "tags": [
+    "kids",
+    "bedtime"
+  ],
+  "fallback": "chiquinha_turma_monica",
+  "schedule": [
+    {
+      "days": "weekdays",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "chiquinha_ninar"
+    },
+    {
+      "days": "weekdays",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "chiquinha_ninar"
+    },
+    {
+      "days": "weekdays",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "chiquinha_mundo_bita"
+    },
+    {
+      "days": "weekdays",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "chiquinha_galinha_mini"
+    },
+    {
+      "days": "weekdays",
+      "start": "10:00",
+      "end": "12:00",
+      "program": "chiquinha_turma_monica"
+    },
+    {
+      "days": "weekdays",
+      "start": "12:00",
+      "end": "14:00",
+      "program": "chiquinha_peppa"
+    },
+    {
+      "days": "weekdays",
+      "start": "14:00",
+      "end": "16:00",
+      "program": "chiquinha_mundo_bita"
+    },
+    {
+      "days": "weekdays",
+      "start": "16:00",
+      "end": "18:00",
+      "program": "chiquinha_turma_monica"
+    },
+    {
+      "days": "weekdays",
+      "start": "18:00",
+      "end": "19:00",
+      "program": "chiquinha_peppa"
+    },
+    {
+      "days": "weekdays",
+      "start": "19:00",
+      "end": "20:00",
+      "program": "chiquinha_peppa_boa_noite"
+    },
+    {
+      "days": "weekdays",
+      "start": "20:00",
+      "end": "24:00",
+      "program": "chiquinha_ninar"
+    },
+    {
+      "days": "weekend",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "chiquinha_ninar"
+    },
+    {
+      "days": "weekend",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "chiquinha_ninar"
+    },
+    {
+      "days": "weekend",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "chiquinha_galinha_mini"
+    },
+    {
+      "days": "weekend",
+      "start": "08:00",
+      "end": "11:00",
+      "program": "chiquinha_turma_monica"
+    },
+    {
+      "days": "weekend",
+      "start": "11:00",
+      "end": "13:00",
+      "program": "chiquinha_mundo_bita"
+    },
+    {
+      "days": "weekend",
+      "start": "13:00",
+      "end": "15:00",
+      "program": "chiquinha_peppa"
+    },
+    {
+      "days": "weekend",
+      "start": "15:00",
+      "end": "18:00",
+      "program": "chiquinha_turma_monica"
+    },
+    {
+      "days": "weekend",
+      "start": "18:00",
+      "end": "19:00",
+      "program": "chiquinha_galinha_mini"
+    },
+    {
+      "days": "weekend",
+      "start": "19:00",
+      "end": "20:00",
+      "program": "chiquinha_peppa_boa_noite"
+    },
+    {
+      "days": "weekend",
+      "start": "20:00",
+      "end": "24:00",
+      "program": "chiquinha_ninar"
+    }
+  ],
+  "programs": {
+    "chiquinha_turma_monica": {
+      "title": {
+        "pt": "Aventuras no Limoeiro",
+        "en": "Adventures in Limoeiro"
+      },
+      "description": {
+        "pt": "Mônica, Cebolinha, Cascão e Magali aprontando em episódios completos e maratonas no bairro do Limoeiro.",
+        "en": "Monica, Jimmy Five, Smudge and Maggy get up to mischief in full episodes and marathons around their Limoeiro neighborhood."
+      },
+      "creator": "Turma da Mônica",
+      "creatorUrl": "https://www.youtube.com/@turmadamonica",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLWduEF1R_tVZYNTH8ajFOEDkDT_hfIQL9",
+          "title": "Turma da Mônica | Todos os episódios"
+        },
+        {
+          "type": "playlist",
+          "id": "PLWduEF1R_tVbVAqWdDkon0l0dDYc16gj-",
+          "title": "🎥 Maratonas com a Turma da Mônica"
+        }
+      ],
+      "filter": {
+        "minSeconds": 150,
+        "maxSeconds": 0
+      }
+    },
+    "chiquinha_mundo_bita": {
+      "title": {
+        "pt": "Cantando com o Bita",
+        "en": "Singing with Bita"
+      },
+      "description": {
+        "pt": "Álbuns completos do Mundo Bita, com canções coloridas sobre bichos, natureza, corpo e o nosso dia a dia.",
+        "en": "Full Mundo Bita albums with colorful songs about animals, nature, the body and everyday life."
+      },
+      "creator": "Mundo Bita",
+      "creatorUrl": "https://www.youtube.com/@MundoBita",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLt7PgJ6tMUQQ8pPN-FyV7z0HZhe4o3I7U",
+          "title": "Álbuns Completos Mundo Bita"
+        },
+        {
+          "type": "playlist",
+          "id": "PLt7PgJ6tMUQQa-jurmlebK9_78tVDmdoY",
+          "title": "Compilados Mundo Bita"
+        }
+      ],
+      "filter": {
+        "minSeconds": 90,
+        "maxSeconds": 0
+      }
+    },
+    "chiquinha_galinha_mini": {
+      "title": {
+        "pt": "Galinha Mini e Amigos",
+        "en": "Little Hen and Friends"
+      },
+      "description": {
+        "pt": "A Galinha Pintadinha Mini e sua turma em episódios curtinhos e historinhas feitas para os menorzinhos.",
+        "en": "Lottie Dottie Chicken Mini and her friends in bite-sized episodes and little stories made for the youngest viewers."
+      },
+      "creator": "Galinha Pintadinha Mini",
+      "creatorUrl": "https://www.youtube.com/@GalinhaPintadinhaMini",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL_4Z-kef-wjxCBHHaycZDyv6SxuE7ZKjW",
+          "title": "Galinha Pintadinha Mini - A Série"
+        },
+        {
+          "type": "playlist",
+          "id": "PL_4Z-kef-wjyVuD8z2YUb6e6q8Gg0kJDU",
+          "title": "Galinha Pintadinha Mini - Historinhas"
+        },
+        {
+          "type": "playlist",
+          "id": "PLSlWCUnZ5deDJt3f9umVXRopZA4Vqz06e",
+          "title": "Série Animada da Galinha Pintadinha Mini"
+        }
+      ],
+      "filter": {
+        "minSeconds": 105,
+        "maxSeconds": 0
+      }
+    },
+    "chiquinha_peppa": {
+      "title": {
+        "pt": "Peppa e Família",
+        "en": "Peppa and Family"
+      },
+      "description": {
+        "pt": "Episódios da Peppa Pig dublados em português, com poças de lama, o George e muitas risadas em família.",
+        "en": "Brazilian-Portuguese Peppa Pig episodes full of muddy puddles, little brother George and family giggles."
+      },
+      "creator": "Peppa Pig em Português Brasil - Canal Oficial",
+      "creatorUrl": "https://www.youtube.com/@PeppaPigPortuguesOficial",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL4amRdcic-2StDcfSCbarupeXvKLAS-UJ",
+          "title": "Peppa Pig em Português - EPISÓDIOS COMPLETOS 🌈"
+        },
+        {
+          "type": "playlist",
+          "id": "PL4amRdcic-2S_8Ctu6hglBBeDXmAJxVH3",
+          "title": "⭐️ Peppa Pig Português Brasil ⭐️ Aventuras divertidas ⭐️"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "chiquinha_peppa_boa_noite": {
+      "title": {
+        "pt": "Boa Noite com a Peppa",
+        "en": "Goodnight with Peppa"
+      },
+      "description": {
+        "pt": "Histórias da Peppa sobre a noite, o sono e o quarto novo para ir desacelerando antes de deitar.",
+        "en": "Peppa stories about nighttime, sleep and a brand-new bedroom to help everyone slow down before bed."
+      },
+      "creator": "Peppa Pig em Português Brasil - Canal Oficial",
+      "creatorUrl": "https://www.youtube.com/@PeppaPigPortuguesOficial",
+      "sources": [
+        {
+          "type": "video",
+          "id": "1nO56WYn9BY",
+          "title": "Peppa Pig Português Brasil 🌛Hora de dormir com a Peppa 🌛 HD | Desenhos Animados"
+        },
+        {
+          "type": "video",
+          "id": "9704e-GOMGg",
+          "title": "Peppa Pig Português Brasil | Dormindo no trem | Contos da Peppa Pig"
+        },
+        {
+          "type": "video",
+          "id": "XFvMN3-1hdE",
+          "title": "Peppa Pig Português Brasil 👑 Hora de Dormir da Evie 📖 NOVO Contos da Peppa Pig"
+        },
+        {
+          "type": "video",
+          "id": "yPKcKaqPN9A",
+          "title": "Peppa Pig Português Brasil 🛏️ PRIMEIRA Noite no Novo Quarto da Peppa | Episódios Completos 2 Horas"
+        },
+        {
+          "type": "video",
+          "id": "grokKcIoaAI",
+          "title": "Peppa Pig Português Brasil 🛌 Boa Noite 📞 NOVO Contos da Peppa Pig"
+        },
+        {
+          "type": "video",
+          "id": "TBvFEb3wZSE",
+          "title": "Peppa Pig Português Brasil | A NOITE BARULHENTA | HD | Desenhos Animados"
+        }
+      ],
+      "filter": {
+        "minSeconds": 60,
+        "maxSeconds": 0
+      }
+    },
+    "chiquinha_ninar": {
+      "title": {
+        "pt": "Brilha, Estrelinha",
+        "en": "Twinkle, Little Star"
+      },
+      "description": {
+        "pt": "Canções de ninar em português do Little Baby Bum, com cores suaves e ritmo lento para embalar o sono.",
+        "en": "Portuguese lullabies from Little Baby Bum with soft colors and a slow pace to rock little ones to sleep."
+      },
+      "creator": "Little Baby Bum em Português",
+      "creatorUrl": "https://www.youtube.com/@LittleBabyBumBrasil",
+      "sources": [
+        {
+          "type": "video",
+          "id": "9-_R0IXWcg8",
+          "title": "✨ Cores na hora de dormir ✨| 2 HORAS DE LBB BRASIL | Little Baby Bum em Português | Músicas Infantis"
+        },
+        {
+          "type": "video",
+          "id": "E9-tEpUFv3U",
+          "title": "Música para Dormir | Canções de Ninar | E muitas mais Canções infantis | LittleBabyBum!"
+        },
+        {
+          "type": "video",
+          "id": "TsK04caEx1E",
+          "title": "Cinco patinhos | E muitas mais Canções de Ninar | 72 min da LittleBabyBum!"
+        },
+        {
+          "type": "video",
+          "id": "PLB_wdks4KI",
+          "title": "Brilha Brilha Estrelinha | Parte 2 | E muitas mais Canções de Ninar | LittleBabyBum!"
+        },
+        {
+          "type": "video",
+          "id": "c5HkT7UInUA",
+          "title": "Desenho para Bebe | Coelhinhos dormindo | Canções para Bebe | Little Baby Bum em Português"
+        },
+        {
+          "type": "video",
+          "id": "QSjHNtmbjGI",
+          "title": "Desenho para Bebe | Hora de Dormir | Canções em Portugues | Desenhos Animados | Little Baby Bum"
+        }
+      ],
+      "filter": {
+        "minSeconds": 60,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

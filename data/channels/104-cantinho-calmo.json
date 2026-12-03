@@ -1,0 +1,257 @@
+{
+  "id": "cantinho-calmo",
+  "number": 104,
+  "name": {
+    "pt": "Cantinho Calmo",
+    "en": "Calm Corner"
+  },
+  "description": {
+    "pt": "Baixa estimulação de verdade: ritmo lento, narração gentil e a mesma rotina todos os dias, pensado para crianças autistas.",
+    "en": "Truly low stimulation: slow pacing, gentle narration and the same routine every day, designed with autistic children in mind."
+  },
+  "lang": "multi",
+  "category": "kids",
+  "timezone": "America/Sao_Paulo",
+  "tags": [
+    "kids",
+    "calm",
+    "tea",
+    "bedtime"
+  ],
+  "fallback": "calmo_miffy",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "calmo_aquario"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "calmo_aquario"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "calmo_miffy"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "calmo_pocoyo"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "12:00",
+      "program": "calmo_aquario"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "14:00",
+      "program": "calmo_miffy"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "16:00",
+      "program": "calmo_bob_ross"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "18:00",
+      "program": "calmo_pocoyo"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "20:00",
+      "program": "calmo_miffy"
+    },
+    {
+      "days": "daily",
+      "start": "20:00",
+      "end": "22:00",
+      "program": "calmo_ninar"
+    },
+    {
+      "days": "daily",
+      "start": "22:00",
+      "end": "24:00",
+      "program": "calmo_aquario"
+    }
+  ],
+  "programs": {
+    "calmo_miffy": {
+      "title": {
+        "pt": "Miffy Devagarinho",
+        "en": "Slow Days with Miffy"
+      },
+      "description": {
+        "pt": "Miffy e seus amigos em histórias simples, cores chapadas e narração tranquila em português.",
+        "en": "Miffy and friends in simple stories with flat colors and calm Portuguese narration."
+      },
+      "creator": "Miffy - em Português",
+      "creatorUrl": "https://www.youtube.com/channel/UCebOugugZn859K1Yg9McXjQ",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLmb_5_p26hzI89T9MWboTVydcBEz_MGzi",
+          "title": "Miffy e Amigos | Miffy - em Português"
+        },
+        {
+          "type": "playlist",
+          "id": "PLmb_5_p26hzLb_btTq6uRjowNbhiihxSa",
+          "title": "Novos Videos! | Miffy - em Português"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "calmo_pocoyo": {
+      "title": {
+        "pt": "Pocoyo Aprende",
+        "en": "Pocoyo Learns"
+      },
+      "description": {
+        "pt": "Pocoyo descobre o mundo e aprende a contar sobre um fundo branco e limpo, com narrador paciente e poucas distrações.",
+        "en": "Pocoyo explores the world and learns to count against a clean white background, with a patient narrator and few distractions."
+      },
+      "creator": "Pocoyo 🇧🇷 Português Brasil - Canal Oficial",
+      "creatorUrl": "https://www.youtube.com/@pocoyobrasil",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLMjx0ykYrUylBvCuHRZZssMYYRd2BKkrq",
+          "title": "🧑‍🎓 Let's Go Pocoyo - Todos os episódios"
+        },
+        {
+          "type": "playlist",
+          "id": "PLMjx0ykYrUylaPyJ0lJ0-7dqW4Shj8lMZ",
+          "title": "🔢 Aprenda números e contando com Pocoyo e seus amigos"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "calmo_bob_ross": {
+      "title": {
+        "pt": "Pintura Tranquila",
+        "en": "Quiet Painting"
+      },
+      "description": {
+        "pt": "Bob Ross pinta paisagens inteiras, pincelada por pincelada, com voz mansa (em inglês), ritmo bem lento e, às vezes, um bichinho de visita.",
+        "en": "Bob Ross paints whole landscapes stroke by stroke, in a soft voice and at a very slow, steady pace, sometimes with a little animal visitor."
+      },
+      "creator": "Bob Ross",
+      "creatorUrl": "https://www.youtube.com/@bobross_thejoyofpainting",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLAEQD0ULngi67rwmhrkNjMZKvyCReqDV4",
+          "title": "Bob Ross - The Joy of Painting (Full Episodes)"
+        },
+        {
+          "type": "playlist",
+          "id": "PLPTuDZPYbwK0",
+          "title": "Joy of Painting with Bob Ross: Every Animal Buddy Episode"
+        }
+      ],
+      "filter": {
+        "minSeconds": 900,
+        "maxSeconds": 0
+      }
+    },
+    "calmo_aquario": {
+      "title": {
+        "pt": "Aquário Tranquilo",
+        "en": "Peaceful Aquarium"
+      },
+      "description": {
+        "pt": "Peixes, águas-vivas e lontras dormindo no Aquário de Monterey, só com sons ambientes e nenhuma fala.",
+        "en": "Fish, comb jellies and sleeping sea otters at Monterey Bay Aquarium, with only ambient sound and no talking."
+      },
+      "creator": "Monterey Bay Aquarium",
+      "creatorUrl": "https://www.youtube.com/@MontereyBayAquarium",
+      "sources": [
+        {
+          "type": "video",
+          "id": "g3PWYH1P7Oo",
+          "title": "12 Hours Of Tropical Coral Reef Fishes At Monterey Bay Aquarium | Littoral Relaxocean"
+        },
+        {
+          "type": "video",
+          "id": "AocZnIHv3pc",
+          "title": "12 Hours of Fish Swimming with Ambient Music at Monterey Bay Aquarium | Littoral Relaxocean"
+        },
+        {
+          "type": "video",
+          "id": "x2LP1d9SBVA",
+          "title": "12 Hours Of Sea Otters Sleeping In Monterey Bay | Ambient Ocean Sounds | Littoral Relaxocean"
+        },
+        {
+          "type": "video",
+          "id": "uhJoXRgVd_8",
+          "title": "12 Hours Of Bloody-Belly Comb Jellies + Ambient Music To Vibe With | Littoral Relaxocean"
+        },
+        {
+          "type": "video",
+          "id": "VWxhFvkI1C4",
+          "title": "12 Hours of Bubbling Brine Shrimp at Monterey Bay Aquarium | Littoral Relaxocean"
+        },
+        {
+          "type": "video",
+          "id": "tpHBUF-keNk",
+          "title": "8 Hours of Birding at the Beach + Ambient Ocean Sounds | Littoral Relaxocean"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "calmo_ninar": {
+      "title": {
+        "pt": "Rotina do Sono",
+        "en": "Bedtime Routine"
+      },
+      "description": {
+        "pt": "Vídeos noturnos da BabyTV com movimentos lentos e música baixinha para avisar, sem sustos, que é hora de dormir.",
+        "en": "BabyTV night videos with slow movement and quiet music that gently signal it is time to sleep."
+      },
+      "creator": "BabyTV Brasil",
+      "creatorUrl": "https://www.youtube.com/@BabyTVBR",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLhXCXmrHcR50W4CmIQ-qVef9dMIf59LH7",
+          "title": "Hora de dormir com BabyTV 😴 ⭐"
+        },
+        {
+          "type": "video",
+          "id": "nnRXHzaDCoM",
+          "title": "Hora de Dormir 😴 | Músicas e vídeos noturnos para crianças | @BabyTVBR"
+        },
+        {
+          "type": "video",
+          "id": "zCIm9mSH8jE",
+          "title": "Boa Noite, Boa Noite ⭐ 🌜 + Canções e rimas adicionais para crianças e berçários |@BabyTVBR"
+        }
+      ],
+      "filter": {
+        "minSeconds": 60,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

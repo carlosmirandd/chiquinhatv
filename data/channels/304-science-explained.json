@@ -1,0 +1,262 @@
+{
+  "id": "science-explained",
+  "number": 304,
+  "name": {
+    "pt": "Ciência Explicada",
+    "en": "Science Explained"
+  },
+  "description": {
+    "pt": "Os melhores divulgadores de ciência do YouTube em inglês: animações, experimentos e física de verdade, do café da manhã à madrugada.",
+    "en": "YouTube's best English-language science explainers: animations, experiments and real physics from breakfast to the small hours."
+  },
+  "lang": "en",
+  "category": "science",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "se_verdade",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "se_cosmos_profundo"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "se_verdade"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "07:00",
+      "program": "se_minuto"
+    },
+    {
+      "days": "daily",
+      "start": "07:00",
+      "end": "09:00",
+      "program": "se_grandes_ideias"
+    },
+    {
+      "days": "daily",
+      "start": "09:00",
+      "end": "11:00",
+      "program": "se_por_que"
+    },
+    {
+      "days": "daily",
+      "start": "11:00",
+      "end": "13:00",
+      "program": "se_verdade"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "14:00",
+      "program": "se_minuto"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "16:00",
+      "program": "se_grandes_ideias"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "18:00",
+      "program": "se_por_que"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "21:00",
+      "program": "se_verdade"
+    },
+    {
+      "days": "daily",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "se_cosmos_profundo"
+    }
+  ],
+  "programs": {
+    "se_grandes_ideias": {
+      "title": {
+        "pt": "Grandes Ideias em Cores",
+        "en": "Big Ideas in Color"
+      },
+      "description": {
+        "pt": "Animações vibrantes que explicam do sistema imunológico ao fim do universo em uns dez minutos cada.",
+        "en": "Vibrant animations that explain everything from the immune system to the end of the universe in about ten minutes each."
+      },
+      "creator": "Kurzgesagt – In a Nutshell",
+      "creatorUrl": "https://www.youtube.com/@kurzgesagt",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLFs4vir_WsTzcfD7ZE8uO3yX-GCKUk9xZ",
+          "title": "Our Best Stuff"
+        },
+        {
+          "type": "playlist",
+          "id": "PLFs4vir_WsTyXrrpFstD64Qj95vpy-yo1",
+          "title": "Science and other stuff explained"
+        },
+        {
+          "type": "playlist",
+          "id": "PLFs4vir_WsTwEd-nJgVJCZPNL3HALHHpF",
+          "title": "The Universe and Space stuff"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "se_verdade": {
+      "title": {
+        "pt": "A Verdade nos Detalhes",
+        "en": "Truth in the Details"
+      },
+      "description": {
+        "pt": "Derek Muller investiga física, experimentos e histórias surpreendentes da ciência com testes reais e entrevistas.",
+        "en": "Derek Muller digs into physics, experiments and surprising science stories with hands-on tests and interviews."
+      },
+      "creator": "Veritasium",
+      "creatorUrl": "https://www.youtube.com/@veritasium",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLkahZjV5wKe9q3K-nk82kVD_pNfPZ140i",
+          "title": "Physics"
+        },
+        {
+          "type": "playlist",
+          "id": "PLkahZjV5wKe_Yh-7VFrP1bxJOtkVzdqeB",
+          "title": "Fascinating Stories"
+        },
+        {
+          "type": "playlist",
+          "id": "PLkahZjV5wKe9KR-mQ_0BpoJpRtHswR0PN",
+          "title": "Experiments"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "se_por_que": {
+      "title": {
+        "pt": "E Se Perguntarmos Por Quê?",
+        "en": "What If We Ask Why?"
+      },
+      "description": {
+        "pt": "Michael Stevens segue uma pergunta simples até cantos inesperados da física, do espaço e do comportamento humano.",
+        "en": "Michael Stevens follows a simple question into unexpected corners of physics, space and human behavior."
+      },
+      "creator": "Vsauce",
+      "creatorUrl": "https://www.youtube.com/@Vsauce",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLZRRxQcaEjA7zLrKGq17jA6dBbdC-lCZT",
+          "title": "Human Behavior"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZRRxQcaEjA7hrOOdNikWyDUgxPSOeBhw",
+          "title": "Physics"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZRRxQcaEjA5tpoxlKeVnPKIvfD1IavPq",
+          "title": "Space"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZRRxQcaEjA5WaVaMtEB86yVXSH-XZ8eT",
+          "title": "Knowledge"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "se_minuto": {
+      "title": {
+        "pt": "Física em Poucos Minutos",
+        "en": "Physics in a Few Minutes"
+      },
+      "description": {
+        "pt": "Ideias de física explicadas com desenhos rápidos em papel, perfeitas para uma pausa curiosa.",
+        "en": "Physics ideas explained with quick pen-and-paper drawings, perfect for a curious little break."
+      },
+      "creator": "minutephysics",
+      "creatorUrl": "https://www.youtube.com/@minutephysics",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL908547EAA7E4AE74",
+          "title": "MinutePhysics (chronological order)"
+        },
+        {
+          "type": "playlist",
+          "id": "PL0E2ABD1D84697428",
+          "title": "Quantum Mechanics"
+        }
+      ],
+      "filter": {
+        "minSeconds": 60,
+        "maxSeconds": 0
+      }
+    },
+    "se_cosmos_profundo": {
+      "title": {
+        "pt": "Cosmos Profundo",
+        "en": "Deep Cosmos"
+      },
+      "description": {
+        "pt": "Astrofísicos explicam a fundo matéria escura, buracos negros, vida alienígena e a origem do universo para quem quer ir além do básico.",
+        "en": "Astrophysicists explain dark matter, black holes, alien life and the origin of the universe in depth for viewers ready to go beyond the basics."
+      },
+      "creator": "PBS Space Time",
+      "creatorUrl": "https://www.youtube.com/@pbsspacetime",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLsPUh22kYmNAKCiGWtQ48yQVp7s-k0Os2",
+          "title": "Cosmology"
+        },
+        {
+          "type": "playlist",
+          "id": "PLsPUh22kYmNC_pRT9cKXSoWFLftC5i4S9",
+          "title": "Best of Space Time!"
+        },
+        {
+          "type": "playlist",
+          "id": "PLsPUh22kYmNDgWwp73HmRNX-nLNgFp86g",
+          "title": "Futurism and Space Exploration"
+        },
+        {
+          "type": "playlist",
+          "id": "PLsPUh22kYmNARiQWJmiyQQcxwXCR63t1G",
+          "title": "In Search of Aliens!"
+        },
+        {
+          "type": "playlist",
+          "id": "PLsPUh22kYmNAV2T4af0Di7bcsb095z164",
+          "title": "The Big Bang & The Early Universe"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

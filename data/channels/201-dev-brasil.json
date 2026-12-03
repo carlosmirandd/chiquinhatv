@@ -1,0 +1,230 @@
+{
+  "id": "dev-brasil",
+  "number": 201,
+  "name": {
+    "pt": "Dev Brasil",
+    "en": "Dev Brasil"
+  },
+  "description": {
+    "pt": "Programação em português o dia inteiro: verbetes rápidos de manhã, aulas mão na massa à tarde e conversas longas sobre fundamentos à noite.",
+    "en": "Programming in Portuguese all day long: quick glossary bites in the morning, hands-on lessons in the afternoon and long fundamentals talks at night."
+  },
+  "lang": "pt",
+  "category": "tech",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "devbr_dicionario",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "devbr_akita"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "devbr_rocketseat"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "devbr_dicionario"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "11:00",
+      "program": "devbr_guanabara"
+    },
+    {
+      "days": "daily",
+      "start": "11:00",
+      "end": "13:00",
+      "program": "devbr_dicionario"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "15:00",
+      "program": "devbr_filipe"
+    },
+    {
+      "days": "daily",
+      "start": "15:00",
+      "end": "18:00",
+      "program": "devbr_rocketseat"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "20:00",
+      "program": "devbr_dicionario"
+    },
+    {
+      "days": "daily",
+      "start": "20:00",
+      "end": "24:00",
+      "program": "devbr_akita"
+    }
+  ],
+  "programs": {
+    "devbr_dicionario": {
+      "title": {
+        "pt": "Verbetes do Código",
+        "en": "Code Glossary"
+      },
+      "description": {
+        "pt": "Termos de programação explicados em poucos minutos pela dupla do Código Fonte TV, com um passeio extra pela tecnologia por trás dos games.",
+        "en": "Programming terms explained in a few minutes by the Código Fonte TV duo, plus a side trip into the tech behind video games."
+      },
+      "creator": "Código Fonte TV",
+      "creatorUrl": "https://www.youtube.com/@codigofontetv",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLVc5bWuiFQ8GgKm5m0cZE6E02amJho94o",
+          "title": "Dicionário do Programador"
+        },
+        {
+          "type": "playlist",
+          "id": "PLVc5bWuiFQ8FGTfwnlYfx1sYcystQ5WfC",
+          "title": "Tecnologias por trás dos Games"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "devbr_guanabara": {
+      "title": {
+        "pt": "Sala de Aula do Guanabara",
+        "en": "Guanabara's Classroom"
+      },
+      "description": {
+        "pt": "As aulas clássicas do professor Gustavo Guanabara de lógica, Python e JavaScript, feitas para quem está começando do zero.",
+        "en": "Teacher Gustavo Guanabara's classic lessons on logic, Python and JavaScript, made for people starting from scratch."
+      },
+      "creator": "Curso em Vídeo",
+      "creatorUrl": "https://www.youtube.com/@CursoemVideo",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV",
+          "title": "Curso de Algoritmos e Lógica de Programação"
+        },
+        {
+          "type": "playlist",
+          "id": "PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6",
+          "title": "Curso de Python 3 - Mundo 1: Fundamentos"
+        },
+        {
+          "type": "playlist",
+          "id": "PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1",
+          "title": "Curso Grátis de JavaScript e ECMAScript para Iniciantes"
+        }
+      ],
+      "filter": {
+        "minSeconds": 90,
+        "maxSeconds": 0
+      }
+    },
+    "devbr_rocketseat": {
+      "title": {
+        "pt": "Oficina Rocketseat",
+        "en": "Rocketseat Workshop"
+      },
+      "description": {
+        "pt": "Primeiros passos e mão na massa com JavaScript, Git, terminal e DOM, do jeito prático e animado da Rocketseat.",
+        "en": "First steps and hands-on sessions with JavaScript, Git, the terminal and the DOM, the practical and upbeat Rocketseat way."
+      },
+      "creator": "Rocketseat",
+      "creatorUrl": "https://www.youtube.com/@rocketseat",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL85ITvJ7FLohAEA-5FoAp67msfNGR47ZR",
+          "title": "Iniciando na programação"
+        },
+        {
+          "type": "playlist",
+          "id": "PL85ITvJ7FLojh6Q49rQsjmpU7F03yIMnq",
+          "title": "Javascript"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 7200
+      }
+    },
+    "devbr_filipe": {
+      "title": {
+        "pt": "Projetos do Filipe",
+        "en": "Filipe's Build Logs"
+      },
+      "description": {
+        "pt": "Filipe Deschamps constrói robôs que criam vídeos e um jogo multiplayer, e ainda destrincha o livro Clean Code, passo a passo.",
+        "en": "Filipe Deschamps builds video-making bots and a multiplayer game, then unpacks the Clean Code book, step by step."
+      },
+      "creator": "Filipe Deschamps",
+      "creatorUrl": "https://www.youtube.com/@FilipeDeschamps",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLMdYygf53DP4YTVeu0JxVnWq01uXrLwHi",
+          "title": "4 robôs que criam vídeos no YouTube"
+        },
+        {
+          "type": "playlist",
+          "id": "PLMdYygf53DP5SVQQrkKCVWDS0TwYLVitL",
+          "title": "Primeiro Jogo Multiplayer"
+        },
+        {
+          "type": "playlist",
+          "id": "PLMdYygf53DP5Sc6yFYs6ZmjsuuA2fu0TK",
+          "title": "Livro Clean Code"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "devbr_akita": {
+      "title": {
+        "pt": "Conceitos com Akita",
+        "en": "Concepts with Akita"
+      },
+      "description": {
+        "pt": "Episódios longos e densos do Fabio Akita para quem está começando: back-end, Git, redes, containers e máquinas virtuais, perfeitos para a noite.",
+        "en": "Long, dense episodes from Fabio Akita for beginners: back end, Git, networking, containers and virtual machines, perfect for late hours."
+      },
+      "creator": "Fabio Akita",
+      "creatorUrl": "https://www.youtube.com/@Akitando",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLdsnXVqbHDUc7htGFobbZoNen3r_wm3ki",
+          "title": "Programação para Iniciantes"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdsnXVqbHDUcTGjNZuRYCVj3AZtdt6oG7",
+          "title": "Introdução a Redes"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdsnXVqbHDUdjNjfekBoCBfGtJ6kNRef-",
+          "title": "Pré-Requisitos pra Containers e VMs"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

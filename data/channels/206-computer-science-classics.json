@@ -1,0 +1,309 @@
+{
+  "id": "computer-science-classics",
+  "number": 206,
+  "name": {
+    "pt": "Clássicos da Computação",
+    "en": "Computer Science Classics"
+  },
+  "description": {
+    "pt": "Os fundamentos da computação em inglês: história, hardware e teoria contados por quem sabe explicar, com aulas de Harvard antes de dormir.",
+    "en": "The foundations of computing in English: history, hardware and theory told by great explainers, with Harvard lectures before bedtime."
+  },
+  "lang": "en",
+  "category": "tech",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "cs_computerphile",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "cs_beneater"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "cs_chm"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "cs_crashcourse"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "cs_branch"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "12:00",
+      "program": "cs_computerphile"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "14:00",
+      "program": "cs_crashcourse"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "17:00",
+      "program": "cs_beneater"
+    },
+    {
+      "days": "daily",
+      "start": "17:00",
+      "end": "18:00",
+      "program": "cs_computerphile"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "20:00",
+      "program": "cs_chm"
+    },
+    {
+      "days": "daily",
+      "start": "20:00",
+      "end": "24:00",
+      "program": "cs_cs50"
+    }
+  ],
+  "programs": {
+    "cs_crashcourse": {
+      "title": {
+        "pt": "Computação do Zero",
+        "en": "Computing from Scratch"
+      },
+      "description": {
+        "pt": "Carrie Anne Philbin percorre a história e os fundamentos da computação, e Jabril Ashe explica inteligência artificial, em episódios curtos e animados do CrashCourse.",
+        "en": "Carrie Anne Philbin walks through the history and foundations of computing, and Jabril Ashe explains artificial intelligence, in short, animated CrashCourse episodes."
+      },
+      "creator": "CrashCourse",
+      "creatorUrl": "https://www.youtube.com/@crashcourse",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL8dPuuaLjXtNlUrzyH5r6jN9ulIgZBpdo",
+          "title": "Computer Science"
+        },
+        {
+          "type": "playlist",
+          "id": "PL8dPuuaLjXtO65LeD2p4_Sb5XQ51par_b",
+          "title": "Artificial Intelligence"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "cs_branch": {
+      "title": {
+        "pt": "Máquinas por Dentro",
+        "en": "Machines Inside Out"
+      },
+      "description": {
+        "pt": "Animações 3D detalhadas da Branch Education mostram por dentro CPUs, memórias, SSDs, microchips e aparelhos do dia a dia.",
+        "en": "Detailed 3D animations from Branch Education reveal the insides of CPUs, memory, SSDs, microchips and everyday gadgets."
+      },
+      "creator": "Branch Education",
+      "creatorUrl": "https://www.youtube.com/@BranchEducation",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL6rx9p3tbsMsZ9hUvU-kDOXc8Fot04Hhu",
+          "title": "How do Computers Work?"
+        },
+        {
+          "type": "playlist",
+          "id": "PL6rx9p3tbsMuzMea5pSGb2JvQfe42eYYS",
+          "title": "How Are Microchips Made?"
+        },
+        {
+          "type": "playlist",
+          "id": "PL6rx9p3tbsMuk0jnC-dBdwb32Z1g7mD0j",
+          "title": "Exploring Solid State Drives and 3D NAND"
+        },
+        {
+          "type": "playlist",
+          "id": "PL6rx9p3tbsMt8YAmrZwHrabSAcyQR9ad2",
+          "title": "Exploring everyday technology"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "cs_computerphile": {
+      "title": {
+        "pt": "Sessões no Papel Pardo",
+        "en": "Brown Paper Sessions"
+      },
+      "description": {
+        "pt": "Professores do Computerphile rabiscam compiladores, criptografia, autômatos e a história de Bletchley Park no famoso papel pardo.",
+        "en": "Computerphile's academics sketch compilers, cryptography, automata and the story of Bletchley Park on their famous brown paper."
+      },
+      "creator": "Computerphile",
+      "creatorUrl": "https://www.youtube.com/@Computerphile",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLzH6n4zXuckqbjBDsA_Hc-q5hI2lGml1F",
+          "title": "Mike Pound on Computerphile"
+        },
+        {
+          "type": "playlist",
+          "id": "PLzH6n4zXuckpwdGMHgRH5N9xNHzVGCxwf",
+          "title": "Matt Godbolt on Computerphile"
+        },
+        {
+          "type": "playlist",
+          "id": "PLzH6n4zXuckoJaMwuI1fhr5n8cJL18hYd",
+          "title": "Compilers with Professor Brailsford"
+        },
+        {
+          "type": "playlist",
+          "id": "PLzH6n4zXuckrSWWIDJ_3To7ro5-naSk8v",
+          "title": "Bletchley Park (Colossus) Playlist"
+        },
+        {
+          "type": "playlist",
+          "id": "PLzH6n4zXuckpkgSrHX87sDCmEZSumytL3",
+          "title": "Chomsky Language Levels"
+        },
+        {
+          "type": "playlist",
+          "id": "PLzH6n4zXuckpc5x08oRM4AI02g5KwFQov",
+          "title": "Professor Altenkirch on Automata and RegEx"
+        },
+        {
+          "type": "playlist",
+          "id": "PLzH6n4zXuckpvez0PrA5J2Wv--g_vyVs8",
+          "title": "Richard G Clegg"
+        },
+        {
+          "type": "playlist",
+          "id": "PLzH6n4zXuckrzZ5W1-SJ1GIsJO7H85wjX",
+          "title": "Dr Steve Bagley on Computerphile"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "cs_beneater": {
+      "title": {
+        "pt": "Computadores na Protoboard",
+        "en": "Breadboard Computers"
+      },
+      "description": {
+        "pt": "Ben Eater constrói um computador de 8 bits e um 6502 do zero, fio por fio, e explica eletrônica digital, redes e detecção de erros.",
+        "en": "Ben Eater builds an 8-bit computer and a 6502 from scratch, wire by wire, and explains digital logic, networking and error detection."
+      },
+      "creator": "Ben Eater",
+      "creatorUrl": "https://www.youtube.com/@BenEater",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLowKtXNTBypGqImE405J2565dvjafglHU",
+          "title": "Building an 8-bit breadboard computer!"
+        },
+        {
+          "type": "playlist",
+          "id": "PLowKtXNTBypFbtuVMUVXNR0z1mu7dp7eH",
+          "title": "Build a 65c02-based computer from scratch"
+        },
+        {
+          "type": "playlist",
+          "id": "PLowKtXNTBypETld5oX1ZMI-LYoA2LWi8D",
+          "title": "Digital electronics tutorial"
+        },
+        {
+          "type": "playlist",
+          "id": "PLowKtXNTBypH19whXTVoG3oKSuOcw_XeW",
+          "title": "Networking tutorial"
+        },
+        {
+          "type": "playlist",
+          "id": "PLowKtXNTBypFWff2QjXCWuSfJDWcvE0Vm",
+          "title": "Error detection"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "cs_chm": {
+      "title": {
+        "pt": "Memórias da Computação",
+        "en": "Computing Memories"
+      },
+      "description": {
+        "pt": "Palestras, histórias orais de pioneiros e a restauração do Xerox Alto, direto do acervo do Computer History Museum.",
+        "en": "Lectures, oral histories of pioneers and the Xerox Alto restoration, straight from the Computer History Museum archive."
+      },
+      "creator": "Computer History Museum",
+      "creatorUrl": "https://www.youtube.com/@ComputerHistory",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLQsxaNhYv8dYAVgyEX75yJbx2IRvQrXar",
+          "title": "CHM Top Picks"
+        },
+        {
+          "type": "playlist",
+          "id": "PLQsxaNhYv8dbSX7IyztvLjML_lgB1C_Bb",
+          "title": "Xerox Alto Restoration Project"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 7200
+      }
+    },
+    "cs_cs50": {
+      "title": {
+        "pt": "Aula Magna de Harvard",
+        "en": "Harvard Lecture Hall"
+      },
+      "description": {
+        "pt": "Aulas completas de Harvard: o CS50x 2025 e o CS50P (Python) com David J. Malan, e o CS50 AI com Brian Yu.",
+        "en": "Full Harvard lectures: CS50x 2025 and CS50P (Python) with David J. Malan, plus CS50 AI with Brian Yu."
+      },
+      "creator": "CS50",
+      "creatorUrl": "https://www.youtube.com/@cs50",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLhQjrBD2T383q7Vn8QnTsVgSvyLpsqL_R",
+          "title": "CS50x 2025 Lectures"
+        },
+        {
+          "type": "playlist",
+          "id": "PLhQjrBD2T3817j24-GogXmWqO5Q5vYy0V",
+          "title": "CS50's Introduction to Programming with Python (CS50P)"
+        },
+        {
+          "type": "playlist",
+          "id": "PLhQjrBD2T381PopUTYtMSstgk-hsTGkVm",
+          "title": "CS50's Introduction to Artificial Intelligence with Python"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "id": "system-design-tv",
+  "number": 205,
+  "name": {
+    "pt": "System Design TV",
+    "en": "System Design TV"
+  },
+  "description": {
+    "pt": "Sistemas distribuídos e arquitetura em inglês: diagramas rápidos e mergulhos em backend durante o dia, grandes palestras de conferência à noite e maratonas no fim de semana.",
+    "en": "Distributed systems and architecture in English: quick diagrams and backend deep dives by day, big conference talks at night and talk marathons on weekends."
+  },
+  "lang": "en",
+  "category": "tech",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "sd_hussein",
+  "schedule": [
+    {
+      "days": "weekdays",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "sd_goto"
+    },
+    {
+      "days": "weekdays",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "sd_strangeloop"
+    },
+    {
+      "days": "weekdays",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "sd_bytebytego"
+    },
+    {
+      "days": "weekdays",
+      "start": "08:00",
+      "end": "11:00",
+      "program": "sd_hussein"
+    },
+    {
+      "days": "weekdays",
+      "start": "11:00",
+      "end": "13:00",
+      "program": "sd_bytebytego"
+    },
+    {
+      "days": "weekdays",
+      "start": "13:00",
+      "end": "16:00",
+      "program": "sd_hussein"
+    },
+    {
+      "days": "weekdays",
+      "start": "16:00",
+      "end": "18:00",
+      "program": "sd_infoq"
+    },
+    {
+      "days": "weekdays",
+      "start": "18:00",
+      "end": "21:00",
+      "program": "sd_goto"
+    },
+    {
+      "days": "weekdays",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "sd_infoq"
+    },
+    {
+      "days": "weekend",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "sd_strangeloop"
+    },
+    {
+      "days": "weekend",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "sd_infoq"
+    },
+    {
+      "days": "weekend",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "sd_bytebytego"
+    },
+    {
+      "days": "weekend",
+      "start": "08:00",
+      "end": "11:00",
+      "program": "sd_hussein"
+    },
+    {
+      "days": "weekend",
+      "start": "11:00",
+      "end": "14:00",
+      "program": "sd_goto"
+    },
+    {
+      "days": "weekend",
+      "start": "14:00",
+      "end": "17:00",
+      "program": "sd_strangeloop"
+    },
+    {
+      "days": "weekend",
+      "start": "17:00",
+      "end": "19:00",
+      "program": "sd_bytebytego"
+    },
+    {
+      "days": "weekend",
+      "start": "19:00",
+      "end": "22:00",
+      "program": "sd_goto"
+    },
+    {
+      "days": "weekend",
+      "start": "22:00",
+      "end": "24:00",
+      "program": "sd_infoq"
+    }
+  ],
+  "programs": {
+    "sd_bytebytego": {
+      "title": {
+        "pt": "Sistemas em Diagramas",
+        "en": "Systems in Diagrams"
+      },
+      "description": {
+        "pt": "O ByteByteGo explica cache, filas, bancos de dados e protocolos com animações claras de poucos minutos.",
+        "en": "ByteByteGo explains caching, queues, databases and protocols with crisp animations that last just a few minutes."
+      },
+      "creator": "ByteByteGo",
+      "creatorUrl": "https://www.youtube.com/@ByteByteGo",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLCRMIe5FDPsd0gVs500xeOewfySTsmEjf",
+          "title": "System Design Fundamentals"
+        },
+        {
+          "type": "playlist",
+          "id": "PLCRMIe5FDPseVvwzRiCQBmNOVUIZSSkP8",
+          "title": "System Design Interview"
+        }
+      ],
+      "filter": {
+        "minSeconds": 90,
+        "maxSeconds": 0
+      }
+    },
+    "sd_hussein": {
+      "title": {
+        "pt": "Mergulho no Backend",
+        "en": "Backend Deep Dive"
+      },
+      "description": {
+        "pt": "Hussein Nasser disseca protocolos, balanceadores de carga, filas e sistemas distribuídos com calma e profundidade.",
+        "en": "Hussein Nasser dissects protocols, load balancers, queues and distributed systems calmly and in depth."
+      },
+      "creator": "Hussein Nasser",
+      "creatorUrl": "https://www.youtube.com/@hnasr",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLQnljOFTspQUNnO4p00ua_C5mKTfldiYT",
+          "title": "Backend Engineering (Beginner)"
+        },
+        {
+          "type": "playlist",
+          "id": "PLQnljOFTspQUVDsQcPnmdbtLUhqODSV1F",
+          "title": "Distributed Systems"
+        },
+        {
+          "type": "playlist",
+          "id": "PLQnljOFTspQXSevtRqvMNycWfHM7cXc3d",
+          "title": "System Designs"
+        },
+        {
+          "type": "playlist",
+          "id": "PLQnljOFTspQVcumYRWE2w9kVxxIXy_AMo",
+          "title": "Message Queues & PubSub Systems"
+        },
+        {
+          "type": "playlist",
+          "id": "PLQnljOFTspQWdgYcGXCTkjda8vd2jWJYt",
+          "title": "Load Balancing"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "sd_goto": {
+      "title": {
+        "pt": "Palestras do Ano",
+        "en": "Talks of the Year"
+      },
+      "description": {
+        "pt": "As dez palestras mais assistidas de cada ano das conferências GOTO, de 2018 a 2025, sobre arquitetura, código e engenharia.",
+        "en": "The ten most-watched GOTO conference talks of each year from 2018 to 2025, on architecture, code and engineering."
+      },
+      "creator": "GOTO Conferences",
+      "creatorUrl": "https://www.youtube.com/@GOTO-",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLEx5khR4g7PKvJ9gc612_HKm5ixEgyw1b",
+          "title": "2018 • Top 10"
+        },
+        {
+          "type": "playlist",
+          "id": "PLEx5khR4g7PLSkD1eIlz6hCGIv9IaWuu7",
+          "title": "2019 • Top 10"
+        },
+        {
+          "type": "playlist",
+          "id": "PLEx5khR4g7PLzcqqTWvN9RCGtOpQ6Mnc_",
+          "title": "2020 • Top 10"
+        },
+        {
+          "type": "playlist",
+          "id": "PLEx5khR4g7PL5F77-c_HljcOQA6CkaphH",
+          "title": "2021 • Top 10"
+        },
+        {
+          "type": "playlist",
+          "id": "PLEx5khR4g7PIw6XPo9xfNArh9WAZ_0neS",
+          "title": "2022 • Top 10"
+        },
+        {
+          "type": "playlist",
+          "id": "PLEx5khR4g7PKEfgRpmNym88Z0EmLqBtdG",
+          "title": "2023 • Top 10"
+        },
+        {
+          "type": "playlist",
+          "id": "PLEx5khR4g7PJ-PseKvyEdYIg3X6xv045b",
+          "title": "2024 • Top 10"
+        },
+        {
+          "type": "playlist",
+          "id": "PLEx5khR4g7PJZgJ0vBp7HW6Z5H4eF-whT",
+          "title": "2025 • Top 10"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "sd_infoq": {
+      "title": {
+        "pt": "Arquivo de Casos Reais",
+        "en": "Real-World Case Files"
+      },
+      "description": {
+        "pt": "Engenheiros de grandes empresas contam nos palcos da QCon como projetaram, escalaram e consertaram seus sistemas.",
+        "en": "Engineers from major companies share on QCon stages how they designed, scaled and fixed their systems."
+      },
+      "creator": "InfoQ",
+      "creatorUrl": "https://www.youtube.com/@InfoQ",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLndbWGuLoHeZZVqPDKyqbFcSGIViEJyt_",
+          "title": "Case Studies"
+        },
+        {
+          "type": "playlist",
+          "id": "PLndbWGuLoHeYTBaqFu31Nac-19qsdUl_V",
+          "title": "Software Architecture"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "sd_strangeloop": {
+      "title": {
+        "pt": "Clássicos do Strange Loop",
+        "en": "Strange Loop Classics"
+      },
+      "description": {
+        "pt": "Palestras atemporais do Strange Loop sobre bancos de dados, operações e Erlang, para quem gosta de ir fundo.",
+        "en": "Timeless Strange Loop talks on databases, operations and Erlang, for people who love to go deep."
+      },
+      "creator": "Strange Loop Conference",
+      "creatorUrl": "https://www.youtube.com/@StrangeLoopConf",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLcGKfGEEONaC1Vp0Fmo2XV30DsRqiTKo1",
+          "title": "Database talks from Strange Loop"
+        },
+        {
+          "type": "playlist",
+          "id": "PLcGKfGEEONaBuXtFHzyqayYS45rP1rpXj",
+          "title": "Devops talks from Strange Loop"
+        },
+        {
+          "type": "playlist",
+          "id": "PLcGKfGEEONaAbTbI-e0R8DYbjuSxCBzsU",
+          "title": "Erlang talks from Strange Loop"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

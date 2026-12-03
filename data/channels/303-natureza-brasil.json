@@ -1,0 +1,175 @@
+{
+  "id": "natureza-brasil",
+  "number": 303,
+  "name": {
+    "pt": "Natureza Brasil",
+    "en": "Nature Brazil"
+  },
+  "description": {
+    "pt": "Biomas, parques e bichos do Brasil em documentários e reportagens das TVs públicas brasileiras.",
+    "en": "Brazil's biomes, parks and wildlife in documentaries and reports from Brazilian public broadcasters."
+  },
+  "lang": "pt",
+  "category": "science",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "nb_eco",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "nb_raizes"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "nb_eco"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "nb_ponta_a_ponta"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "nb_eco"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "13:00",
+      "program": "nb_ponta_a_ponta"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "15:00",
+      "program": "nb_raizes"
+    },
+    {
+      "days": "daily",
+      "start": "15:00",
+      "end": "17:00",
+      "program": "nb_ponta_a_ponta"
+    },
+    {
+      "days": "daily",
+      "start": "17:00",
+      "end": "19:00",
+      "program": "nb_eco"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "21:00",
+      "program": "nb_ponta_a_ponta"
+    },
+    {
+      "days": "daily",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "nb_eco"
+    }
+  ],
+  "programs": {
+    "nb_ponta_a_ponta": {
+      "title": {
+        "pt": "Brasil de Ponta a Ponta",
+        "en": "Brazil End to End"
+      },
+      "description": {
+        "pt": "Expedições por rios, serras, ilhas e sertões, e um passeio pelos parques nacionais e biomas do país, dos Lençóis Maranhenses a Fernando de Noronha.",
+        "en": "Expeditions through rivers, mountains, islands and backlands, plus a tour of the country's national parks and biomes, from the Lençóis Maranhenses to Fernando de Noronha."
+      },
+      "creator": "TV Brasil",
+      "creatorUrl": "https://www.youtube.com/@TVBrasil",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL1622312D4208097C",
+          "title": "Expedições"
+        },
+        {
+          "type": "playlist",
+          "id": "PLuP7SQK7lt1bGcqQ14HqJRoDsCSvnFZuj",
+          "title": "Parques do Brasil"
+        },
+        {
+          "type": "playlist",
+          "id": "PLuP7SQK7lt1brl-Tu885ujGXWt0acqbAz",
+          "title": "Nossos Biomas"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "nb_eco": {
+      "title": {
+        "pt": "Diário Verde",
+        "en": "Green Journal"
+      },
+      "description": {
+        "pt": "Reportagens sobre conservação, clima e quem cuida da natureza pelo Brasil, e uma série que mostra de pertinho formigas, abelhas, aranhas e peixes da Amazônia.",
+        "en": "Reports on conservation, climate and the people caring for nature across Brazil, plus a series that gets up close with the Amazon's ants, bees, spiders and fish."
+      },
+      "creator": "TV Cultura",
+      "creatorUrl": "https://www.youtube.com/@tvcultura",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL0Qz-covvhxQDebwlp3XfgpvOZ7Cp9LAZ",
+          "title": "Repórter Eco | Íntegra"
+        },
+        {
+          "type": "playlist",
+          "id": "PLdnZUpbQ9Pfk4xAPExsXiAUtbeqpZD-Yc",
+          "title": "Repórter Eco"
+        },
+        {
+          "type": "playlist",
+          "id": "PL0Qz-covvhxQBii3M5RFG2VZmv8goJFVk",
+          "title": "Amazônia do Macro ao Micro"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "nb_raizes": {
+      "title": {
+        "pt": "Raízes da Floresta",
+        "en": "Roots of the Forest"
+      },
+      "description": {
+        "pt": "Arqueólogos mostram como os povos antigos moldaram a Amazônia, e uma série liga as florestas brasileiras à água, ao clima, à comida e a quem vive nelas.",
+        "en": "Archaeologists reveal how ancient peoples shaped the Amazon, and a companion series links Brazil's forests to water, climate, food and the people who live in them."
+      },
+      "creator": "SescTV",
+      "creatorUrl": "https://www.youtube.com/@sesctv",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLiIQoqgFEbVVMGXd5pXU7NZVlZjL8bZio",
+          "title": "Amazônia, Arqueologia da Floresta"
+        },
+        {
+          "type": "playlist",
+          "id": "PLiIQoqgFEbVVG5c0Pv_cVOgMa90PTfRhM",
+          "title": "São Florestas"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

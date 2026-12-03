@@ -1,20 +1,229 @@
 {
   "id": "lofi-estudo",
   "number": 401,
-  "name": { "pt": "Lo-fi Estudo", "en": "Lo-fi Study" },
-  "description": { "pt": "Batidas lo-fi ao vivo para estudar e relaxar.", "en": "Live lo-fi beats to study and relax." },
+  "name": {
+    "pt": "Lo-fi Estudo",
+    "en": "Lo-fi Study"
+  },
+  "description": {
+    "pt": "Rádios lo-fi ao vivo durante o dia e mixtapes longas, com batidas mais lentas à noite para dormir.",
+    "en": "Live lo-fi radios by day and long mixtapes, slowing down to sleepy beats at night."
+  },
   "lang": "multi",
   "category": "music",
   "timezone": "America/Sao_Paulo",
-  "tags": ["live", "calm"],
-  "fallback": "lofi_radio",
-  "schedule": [{ "days": "daily", "start": "00:00", "end": "24:00", "program": "lofi_radio" }],
+  "tags": [
+    "live"
+  ],
+  "fallback": "lofi_girl_mixes",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "04:00",
+      "program": "lofi_sleep_radio"
+    },
+    {
+      "days": "daily",
+      "start": "04:00",
+      "end": "06:00",
+      "program": "lofi_girl_mixes"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "09:00",
+      "program": "lofi_jazz_radio"
+    },
+    {
+      "days": "daily",
+      "start": "09:00",
+      "end": "12:00",
+      "program": "lofi_radio"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "14:00",
+      "program": "lofi_chillhop_mixes"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "17:00",
+      "program": "lofi_chillhop_radio"
+    },
+    {
+      "days": "daily",
+      "start": "17:00",
+      "end": "19:00",
+      "program": "lofi_girl_mixes"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "22:00",
+      "program": "lofi_radio"
+    },
+    {
+      "days": "daily",
+      "start": "22:00",
+      "end": "24:00",
+      "program": "lofi_sleep_radio"
+    }
+  ],
   "programs": {
     "lofi_radio": {
-      "title": { "pt": "Rádio Lo-fi 24h", "en": "24/7 Lo-fi Radio" },
+      "title": {
+        "pt": "Rádio Lo-fi 24h",
+        "en": "24/7 Lo-fi Radio"
+      },
+      "description": {
+        "pt": "A estudante mais famosa do YouTube segue fazendo anotações, revezando com a rádio de lo-fi asiático da mesma casa, enquanto as batidas tocam sem parar.",
+        "en": "The internet's most famous study buddy keeps taking notes, trading shifts with the same label's Asian lo-fi radio, while the beats roll on nonstop."
+      },
       "creator": "Lofi Girl",
       "creatorUrl": "https://www.youtube.com/@LofiGirl",
-      "sources": [{ "type": "live", "id": "jfKfPfyJRdk" }]
+      "sources": [
+        {
+          "type": "live",
+          "id": "rFZHOHl-L8A",
+          "title": "lofi hip hop radio 📚 beats to relax/study to"
+        },
+        {
+          "type": "live",
+          "id": "1Tl2FtV06qo",
+          "title": "asian lofi radio ⛩️ beats to relax/study to"
+        }
+      ]
+    },
+    "lofi_jazz_radio": {
+      "title": {
+        "pt": "Café Jazz Lo-fi",
+        "en": "Lo-fi Jazz Café"
+      },
+      "description": {
+        "pt": "Saxofone macio e batidas preguiçosas para acompanhar o primeiro café do dia.",
+        "en": "Soft sax and lazy beats to go with the first coffee of the day."
+      },
+      "creator": "Lofi Girl",
+      "creatorUrl": "https://www.youtube.com/@LofiGirl",
+      "sources": [
+        {
+          "type": "live",
+          "id": "E2vONfzoyRI",
+          "title": "jazz lofi radio 🎷 beats to chill/study to"
+        },
+        {
+          "type": "live",
+          "id": "A8jDx9TLMQc",
+          "title": "relaxing jazz music 🌹 cozy radio to study/chill to"
+        }
+      ]
+    },
+    "lofi_sleep_radio": {
+      "title": {
+        "pt": "Lo-fi para Sonhar",
+        "en": "Lo-fi to Dream"
+      },
+      "description": {
+        "pt": "Batidas lentas e abafadas para desacelerar a cabeça e pegar no sono.",
+        "en": "Slow, hushed beats to wind the mind down and drift off to sleep."
+      },
+      "creator": "Lofi Girl",
+      "creatorUrl": "https://www.youtube.com/@LofiGirl",
+      "sources": [
+        {
+          "type": "live",
+          "id": "JD-kMIpDfnY",
+          "title": "lofi hip hop radio 💤 beats to sleep/chill to"
+        },
+        {
+          "type": "live",
+          "id": "VAlMDl00mYY",
+          "title": "sleep lofi radio 🌌 relaxing music to sleep/dream to"
+        }
+      ]
+    },
+    "lofi_chillhop_radio": {
+      "title": {
+        "pt": "Rádio do Guaxinim",
+        "en": "Raccoon Radio"
+      },
+      "description": {
+        "pt": "O guaxinim da Chillhop comanda duas rádios de hip hop jazzístico e batidas lo-fi que nunca saem do ar.",
+        "en": "Chillhop's raccoon runs two never-ending radios of jazzy hip hop and lo-fi beats."
+      },
+      "creator": "Chillhop Music",
+      "creatorUrl": "https://www.youtube.com/@ChillhopMusic",
+      "sources": [
+        {
+          "type": "live",
+          "id": "5yx6BWlEVcY",
+          "title": "Chillhop Radio - jazzy & lofi hip hop beats 🐾"
+        },
+        {
+          "type": "live",
+          "id": "7NOSDKb0HlU",
+          "title": "lofi hip hop radio - beats to study/relax to 🐾"
+        }
+      ]
+    },
+    "lofi_girl_mixes": {
+      "title": {
+        "pt": "Mixtapes da Lofi Girl",
+        "en": "Lofi Girl Mixtapes"
+      },
+      "description": {
+        "pt": "Coletâneas longas e temáticas, de sessões de estudo na madrugada a viagens de synthwave.",
+        "en": "Long themed compilations, from late-night study sessions to synthwave road trips."
+      },
+      "creator": "Lofi Girl",
+      "creatorUrl": "https://www.youtube.com/@LofiGirl",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL6NdkXsPL07KN01gH2vucrHCEyyNmVEx4",
+          "title": "🎶 Lofi Girl - Compilations & Mixes"
+        },
+        {
+          "type": "playlist",
+          "id": "PL6NdkXsPL07LBOz-XhgCJJGlI4jarMKzp",
+          "title": "Study Sessions 📚 lofi music to focus to"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1800,
+        "maxSeconds": 0
+      }
+    },
+    "lofi_chillhop_mixes": {
+      "title": {
+        "pt": "Mixes Chillhop",
+        "en": "Chillhop Mixes"
+      },
+      "description": {
+        "pt": "Mixes longos e coletâneas da estação com cafés aconchegantes, florestas e domingos tranquilos como cenário.",
+        "en": "Long mixes and seasonal compilations set in cozy cafés, quiet forests and slow Sundays."
+      },
+      "creator": "Chillhop Music",
+      "creatorUrl": "https://www.youtube.com/@ChillhopMusic",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLt7bG0K25iXi9KIt6P6yStMp9ObzXjApm",
+          "title": "💿 Chillhop & lofi hip hop mixes • chill beat mixes to study / relax to"
+        },
+        {
+          "type": "playlist",
+          "id": "PLt7bG0K25iXjvB28Upp4YU_LvLS2MFbLr",
+          "title": "📻 Chillhop Essentials Compilations"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1800,
+        "maxSeconds": 0
+      }
     }
   }
 }

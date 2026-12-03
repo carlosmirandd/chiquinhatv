@@ -1,0 +1,263 @@
+{
+  "id": "curiosidade-tv",
+  "number": 301,
+  "name": {
+    "pt": "Curiosidade TV",
+    "en": "Curiosity TV"
+  },
+  "description": {
+    "pt": "Ciência brasileira o dia inteiro: experimentos, animações e explicações para quem não para de perguntar por quê.",
+    "en": "Brazilian science all day long: experiments, animations and explainers for people who never stop asking why."
+  },
+  "lang": "pt",
+  "category": "science",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "ctv_porques",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "ctv_historias"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "ctv_porques"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "ctv_animada"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "11:00",
+      "program": "ctv_bancada"
+    },
+    {
+      "days": "daily",
+      "start": "11:00",
+      "end": "13:00",
+      "program": "ctv_pop"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "16:00",
+      "program": "ctv_porques"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "19:00",
+      "program": "ctv_bancada"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "21:00",
+      "program": "ctv_atila"
+    },
+    {
+      "days": "daily",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "ctv_historias"
+    }
+  ],
+  "programs": {
+    "ctv_porques": {
+      "title": {
+        "pt": "Porquês do Mundo",
+        "en": "The World's Whys"
+      },
+      "description": {
+        "pt": "Pedro Loos responde às perguntas mais curiosas sobre física, biologia e o universo com explicações claras e cheias de exemplos.",
+        "en": "Pedro Loos answers the most curious questions about physics, biology and the universe with clear, example-packed explanations."
+      },
+      "creator": "Ciência Todo Dia",
+      "creatorUrl": "https://www.youtube.com/@CienciaTodoDia",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLPz6TqSYQzDbOYNUJUAz0Cd5WceYjFFGC",
+          "title": "O Mundo Nunca Foi Tão Interessante"
+        },
+        {
+          "type": "playlist",
+          "id": "PLPz6TqSYQzDaJvt_LwYODnZKb5ZznCufM",
+          "title": "Paradoxos & Conceitos Errados"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "ctv_bancada": {
+      "title": {
+        "pt": "Bancada de Experimentos",
+        "en": "The Experiment Bench"
+      },
+      "description": {
+        "pt": "Iberê e Mari testam, desmontam e constroem coisas do dia a dia para revelar a ciência escondida em tudo.",
+        "en": "Iberê and Mari test, take apart and build everyday things to reveal the science hiding in all of them."
+      },
+      "creator": "Manual do Mundo",
+      "creatorUrl": "https://www.youtube.com/@manualdomundo",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLYjrJH3e_wDPYiuFzY012zG7n35dnr911",
+          "title": "Sucessos recentes!"
+        },
+        {
+          "type": "playlist",
+          "id": "PLYjrJH3e_wDPU5owiUWxsFzCjliMyZTUf",
+          "title": "Manual do Mundo em campo!"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "ctv_pop": {
+      "title": {
+        "pt": "Ciência da Cultura Pop",
+        "en": "Pop Culture Science"
+      },
+      "description": {
+        "pt": "A ciência de verdade por trás de heróis, games e filmes, com uma série animada sobre a origem da vida e as rochas do planeta.",
+        "en": "The real science behind heroes, games and movies, plus an animated series on the origin of life and the planet's rocks."
+      },
+      "creator": "Nerdologia",
+      "creatorUrl": "https://www.youtube.com/@nerdologia",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLyRcl7Q37-DUGbg7MiWxZEgYDbI1KnPxX",
+          "title": "Ciência"
+        },
+        {
+          "type": "playlist",
+          "id": "PLyRcl7Q37-DW0ioumNs68kf6-7FYg1UXW",
+          "title": "Nerdologia Ensina (Origem da Vida)"
+        },
+        {
+          "type": "playlist",
+          "id": "PLyRcl7Q37-DVuiQp8ysAb2hB6csv532fd",
+          "title": "Geologia"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "ctv_atila": {
+      "title": {
+        "pt": "Conversa de Biólogo",
+        "en": "A Biologist's Take"
+      },
+      "description": {
+        "pt": "O biólogo Atila Iamarino explica, com calma e dados, o que está acontecendo com o clima, a água e o funcionamento da nossa mente.",
+        "en": "Biologist Atila Iamarino calmly walks through the data on climate, water and how our own minds work."
+      },
+      "creator": "Atila Iamarino",
+      "creatorUrl": "https://www.youtube.com/@AtilaIamarino",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLRRpjE6bL5UwcjUM5YfeeMuzJPKyNpJVK",
+          "title": "Meio Ambiente"
+        },
+        {
+          "type": "playlist",
+          "id": "PLRRpjE6bL5Uypd9WQv6MYG2aCiZaVdDWh",
+          "title": "Mente"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 0
+      }
+    },
+    "ctv_animada": {
+      "title": {
+        "pt": "Ciência Animada",
+        "en": "Animated Science"
+      },
+      "description": {
+        "pt": "Animações coloridas, em português, que transformam temas enormes como vírus, estrelas e o cérebro em histórias fáceis de acompanhar.",
+        "en": "Colorful animations in Portuguese that turn huge topics like viruses, stars and the brain into easy-to-follow stories."
+      },
+      "creator": "Em Poucas Palavras – Kurzgesagt",
+      "creatorUrl": "https://www.youtube.com/@kurzgesagt_br",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "UUCYb8bp7v9maNk5n3nfw-Lg",
+          "title": "Uploads from Em Poucas Palavras – Kurzgesagt"
+        },
+        {
+          "type": "playlist",
+          "id": "PLxx26T2z6Kywk3faJsxeJTCoHse1h-fdJ",
+          "title": "O Universo e o Espaço"
+        },
+        {
+          "type": "playlist",
+          "id": "PLxx26T2z6Kyxs7smdLtwwoT0UPXzdQTAZ",
+          "title": "Medicina e Biologia"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "ctv_historias": {
+      "title": {
+        "pt": "Grandes Histórias da Ciência",
+        "en": "Great Science Stories"
+      },
+      "description": {
+        "pt": "Episódios longos, dublados em português, sobre física, materiais, tecnologia e os experimentos por trás de grandes descobertas.",
+        "en": "Long-form episodes dubbed into Portuguese about physics, materials, technology and the experiments behind great discoveries."
+      },
+      "creator": "Veritasium em Português",
+      "creatorUrl": "https://www.youtube.com/@VeritasiumPT",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLWas_xHSeXIx77-E-_dRUf_QYDqAFTl1q",
+          "title": "Física"
+        },
+        {
+          "type": "playlist",
+          "id": "PLWas_xHSeXIznTVVDnxVtjTiwXxGm5gaA",
+          "title": "Experimentos"
+        },
+        {
+          "type": "playlist",
+          "id": "PLWas_xHSeXIzs9kgLbisVGDNUe5XXQHLU",
+          "title": "Materiais"
+        },
+        {
+          "type": "playlist",
+          "id": "PLWas_xHSeXIwbMmI6woBJmJ7IY69bZSXK",
+          "title": "Tecnologia"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

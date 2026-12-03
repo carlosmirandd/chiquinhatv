@@ -1,0 +1,229 @@
+{
+  "id": "storytime",
+  "number": 105,
+  "name": {
+    "pt": "Storytime",
+    "en": "Storytime"
+  },
+  "description": {
+    "pt": "Livros ilustrados lidos em voz alta em inglês e, quando a noite chega, histórias de ninar.",
+    "en": "Picture books read aloud in English and, once night falls, bedtime stories."
+  },
+  "lang": "en",
+  "category": "kids",
+  "timezone": "America/Sao_Paulo",
+  "tags": [
+    "kids",
+    "bedtime"
+  ],
+  "fallback": "story_storyline",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "story_winddown"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "story_cbeebies_bedtime"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "story_super_simple"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "11:00",
+      "program": "story_storyline"
+    },
+    {
+      "days": "daily",
+      "start": "11:00",
+      "end": "13:00",
+      "program": "story_brightly"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "15:00",
+      "program": "story_storyline"
+    },
+    {
+      "days": "daily",
+      "start": "15:00",
+      "end": "17:00",
+      "program": "story_brightly"
+    },
+    {
+      "days": "daily",
+      "start": "17:00",
+      "end": "19:00",
+      "program": "story_super_simple"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "21:00",
+      "program": "story_cbeebies_bedtime"
+    },
+    {
+      "days": "daily",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "story_winddown"
+    }
+  ],
+  "programs": {
+    "story_storyline": {
+      "title": {
+        "pt": "Estrelas Leem em Voz Alta",
+        "en": "Stars Read Aloud"
+      },
+      "description": {
+        "pt": "Atores conhecidos leem livros infantis ilustrados em inglês enquanto as ilustrações ganham vida na tela.",
+        "en": "Well-known actors read children’s picture books aloud while the illustrations come alive on screen."
+      },
+      "creator": "StorylineOnline",
+      "creatorUrl": "https://www.youtube.com/@StorylineOnline",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLVkRno2M8Jkpso5VkXR32GK8nIBBEygCa",
+          "title": "Storyline Online Library"
+        },
+        {
+          "type": "playlist",
+          "id": "PLVkRno2M8JkqL0Gl1xuKtOSaMmIicVslG",
+          "title": "Storyline Online On YouTube Kids"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "story_brightly": {
+      "title": {
+        "pt": "Leitura com a Ms. Linda",
+        "en": "Reading Time with Ms. Linda"
+      },
+      "description": {
+        "pt": "A contadora Ms. Linda lê livros ilustrados completos, página por página, com calma e carinho.",
+        "en": "Storyteller Ms. Linda reads complete picture books page by page, calmly and warmly."
+      },
+      "creator": "Brightly Storytime",
+      "creatorUrl": "https://www.youtube.com/@BrightlyStorytime",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLDcpsppkgAloXxGU9Y09vmHLZevSoM4TO",
+          "title": "Brightly Storytime with Ms. Linda - Read Aloud Picture Books for Kids!"
+        },
+        {
+          "type": "playlist",
+          "id": "PLDcpsppkgAlrQMflyaSAa6iW-aPnvhbL3",
+          "title": "Picture Book Compilations - 20+ Minutes"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "story_super_simple": {
+      "title": {
+        "pt": "Livrinhos para Ler Junto",
+        "en": "Read-Along Storybooks"
+      },
+      "description": {
+        "pt": "Livrinhos lidos junto com a criança, leituras com a Caitie e contos clássicos da Super Simple para ouvir de pertinho.",
+        "en": "Read-along storybooks, reading time with Caitie and classic tales from Super Simple to enjoy up close."
+      },
+      "creator": "Super Simple Storytime",
+      "creatorUrl": "https://www.youtube.com/@SuperSimpleStorytime",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLCOcs-iELYJPklwycLmapv8PDPC2Q5oFW",
+          "title": "Storybook Time 📚"
+        },
+        {
+          "type": "playlist",
+          "id": "PLCOcs-iELYJMT9Ed8PtmljH8ILH9htA2R",
+          "title": "Classic Stories + Nursery Rhymes from Super Simple Storytime"
+        },
+        {
+          "type": "playlist",
+          "id": "PLCOcs-iELYJOk0Sxlw_kPVGql0EKZUePp",
+          "title": "Read With Caitie! 📚"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "story_cbeebies_bedtime": {
+      "title": {
+        "pt": "Uma História Antes de Dormir",
+        "en": "One Story Before Bed"
+      },
+      "description": {
+        "pt": "Convidados especiais leem uma história curtinha de boa-noite, do jeitinho aconchegante da TV infantil britânica.",
+        "en": "Special guests read a short goodnight story in the cozy style of British children’s TV."
+      },
+      "creator": "CBeebies",
+      "creatorUrl": "https://www.youtube.com/@cbeebies",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLoOc9M0VgduON_PbVYOlgjeLPyN_0VHlk",
+          "title": "Get Ready For Bed With CBeebies Bedtime Stories 🌙💤"
+        },
+        {
+          "type": "playlist",
+          "id": "PLoOc9M0VgduN5zJfIxyZOsJJ2qKLuDxGZ",
+          "title": "Watch more Bedtime Stories on CBeebies"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "story_winddown": {
+      "title": {
+        "pt": "Desacelerando para Dormir",
+        "en": "Winding Down"
+      },
+      "description": {
+        "pt": "Canções de boa-noite, histórias e momentos aconchegantes da CBeebies para a noite e a madrugada.",
+        "en": "CBeebies goodnight songs, stories and snuggly moments for late evening and the small hours."
+      },
+      "creator": "CBeebies",
+      "creatorUrl": "https://www.youtube.com/@cbeebies",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLoOc9M0VgduMSXfQClOldCEGWAMOReVSV",
+          "title": "CBeebies Bedtime 🌙✨ | Wind Down with Stories & Snuggles 🥱🌝💤"
+        },
+        {
+          "type": "playlist",
+          "id": "PLoOc9M0VgduO1UzJdNk_8cevP2HoH0ud6",
+          "title": "Wind down, Mindfulness and Confidence-Boosting Songs with Dodge and Friends ❤️🎵"
+        }
+      ],
+      "filter": {
+        "minSeconds": 40,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "id": "live-sessions",
+  "number": 404,
+  "name": {
+    "pt": "Live Sessions",
+    "en": "Live Sessions"
+  },
+  "description": {
+    "pt": "Sessões ao vivo da NPR, KEXP, COLORS, Audiotree e Mahogany, ficando mais acústicas à noite.",
+    "en": "Live sessions from NPR, KEXP, COLORS, Audiotree and Mahogany, turning acoustic at night."
+  },
+  "lang": "en",
+  "category": "music",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "sessions_tiny_desk",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "02:00",
+      "program": "sessions_mahogany"
+    },
+    {
+      "days": "daily",
+      "start": "02:00",
+      "end": "06:00",
+      "program": "sessions_tiny_desk"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "sessions_mahogany"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "11:00",
+      "program": "sessions_kexp"
+    },
+    {
+      "days": "daily",
+      "start": "11:00",
+      "end": "14:00",
+      "program": "sessions_colors"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "17:00",
+      "program": "sessions_audiotree"
+    },
+    {
+      "days": "daily",
+      "start": "17:00",
+      "end": "19:00",
+      "program": "sessions_kexp"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "22:00",
+      "program": "sessions_tiny_desk"
+    },
+    {
+      "days": "daily",
+      "start": "22:00",
+      "end": "24:00",
+      "program": "sessions_mahogany"
+    }
+  ],
+  "programs": {
+    "sessions_tiny_desk": {
+      "title": {
+        "pt": "Atrás da Mesa",
+        "en": "Behind the Desk"
+      },
+      "description": {
+        "pt": "Do jazz ao rap, artistas do mundo todo tocam de pertinho entre as estantes da NPR em Washington.",
+        "en": "From jazz to rap, artists from everywhere play up close among the bookshelves of NPR in Washington."
+      },
+      "creator": "NPR Music",
+      "creatorUrl": "https://www.youtube.com/@NPRMusic",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL1B627337ED6F55F0",
+          "title": "NPR Music Tiny Desk Concerts"
+        },
+        {
+          "type": "playlist",
+          "id": "PLy2PCKGkKRVZWMhf38CpGE76mSqZoxwFC",
+          "title": "10 Best Tiny Desk Concerts of 2024"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "sessions_kexp": {
+      "title": {
+        "pt": "Estúdio de Seattle",
+        "en": "Seattle Studio Sets"
+      },
+      "description": {
+        "pt": "Bandas de rock, indie e música do mundo tocam sets completos ao vivo para a rádio KEXP, de Seattle e em turnê pela Argentina.",
+        "en": "Rock, indie and global bands play full live sets for Seattle's KEXP radio, at home and on tour in Argentina."
+      },
+      "creator": "KEXP",
+      "creatorUrl": "https://www.youtube.com/@kexp",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLUh4W61bt_K6tflBpjWgnXLpyuu6EbNTW",
+          "title": "KEXP Full Performance"
+        },
+        {
+          "type": "playlist",
+          "id": "PLUh4W61bt_K42L6AdDFqCRs7WXLmVnAJc",
+          "title": "Live In Argentina"
+        }
+      ],
+      "filter": {
+        "minSeconds": 900,
+        "maxSeconds": 0
+      }
+    },
+    "sessions_colors": {
+      "title": {
+        "pt": "Paredes Coloridas",
+        "en": "Color Walls"
+      },
+      "description": {
+        "pt": "Uma voz, um microfone e uma parede de cor única: novos talentos do mundo inteiro em performances minimalistas.",
+        "en": "One voice, one mic and a single-color wall: fresh talent from around the world in minimalist performances."
+      },
+      "creator": "COLORS",
+      "creatorUrl": "https://www.youtube.com/@COLORSxSTUDIOS",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLWa4R2I19VH7Mtxo3VvqwnNlXgLpf4_d3",
+          "title": "ALL COLORS SHOWS"
+        },
+        {
+          "type": "playlist",
+          "id": "PLWa4R2I19VH6mND1HUBeHJN1NMzi6VAFR",
+          "title": "FEEL | A COLORS PLAYLIST"
+        }
+      ],
+      "filter": {
+        "minSeconds": 60,
+        "maxSeconds": 0
+      }
+    },
+    "sessions_audiotree": {
+      "title": {
+        "pt": "Sessões de Chicago",
+        "en": "Chicago Sessions"
+      },
+      "description": {
+        "pt": "Bandas indie e folk gravam sessões completas no estúdio da Audiotree, com som de disco e clima de ensaio.",
+        "en": "Indie and folk bands record full sessions in Audiotree's studio, with record-quality sound and a rehearsal-room feel."
+      },
+      "creator": "Audiotree",
+      "creatorUrl": "https://www.youtube.com/@audiotree",
+      "sources": [
+        {
+          "type": "video",
+          "id": "0JvG551iDTE",
+          "title": "Pinegrove on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "t5R81LPVEBQ",
+          "title": "Shakey Graves on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "4WvmAD8xLcw",
+          "title": "Cuco on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "LnJc80xTNa0",
+          "title": "Peach Pit on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "4mGJEUmutx4",
+          "title": "Briston Maroney on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "pKscQMZ85Mo",
+          "title": "Wild Child on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "eQNgCg2P_DA",
+          "title": "Lucy Dacus on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "43qQrX8fk9g",
+          "title": "Japanese Breakfast on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "zD_T5NnuK7g",
+          "title": "Hovvdy on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "-qMs9I-6SjQ",
+          "title": "Turnover on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "zZZTwC0v60Y",
+          "title": "Tennis on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "6Hinh5Lui9w",
+          "title": "Twin Peaks on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "JQ_n-c0l4AY",
+          "title": "Rayland Baxter on Audiotree Live (Full Session)"
+        },
+        {
+          "type": "video",
+          "id": "2Uz8zdI5fwo",
+          "title": "Delta Sleep on Audiotree Live (Full Session)"
+        }
+      ],
+      "filter": {
+        "minSeconds": 900,
+        "maxSeconds": 0
+      }
+    },
+    "sessions_mahogany": {
+      "title": {
+        "pt": "Acústicos Serenos",
+        "en": "Gentle Acoustics"
+      },
+      "description": {
+        "pt": "Vozes e violões gravados em lugares bonitos, perfeitos para começar ou terminar o dia com calma.",
+        "en": "Voices and guitars recorded in beautiful places, perfect for easing into or out of the day."
+      },
+      "creator": "Mahogany",
+      "creatorUrl": "https://www.youtube.com/@MahoganySessions",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLKK4T0Fm7nwH0I5mSJEfFliDFMJqXKk8A",
+          "title": "Mahogany Sessions & Chill"
+        },
+        {
+          "type": "playlist",
+          "id": "PLKK4T0Fm7nwGNM95yfzfXzkZFtIRs1t6p",
+          "title": "Mahogany Sessions: Acoustic Guitar"
+        }
+      ],
+      "filter": {
+        "minSeconds": 90,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

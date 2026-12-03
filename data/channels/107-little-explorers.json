@@ -1,0 +1,270 @@
+{
+  "id": "little-explorers",
+  "number": 107,
+  "name": {
+    "pt": "Little Explorers",
+    "en": "Little Explorers"
+  },
+  "description": {
+    "pt": "Animais, natureza e ciência em inglês para pequenos exploradores curiosos.",
+    "en": "Animals, nature and science in English for curious little explorers."
+  },
+  "lang": "en",
+  "category": "kids",
+  "timezone": "America/Sao_Paulo",
+  "tags": [
+    "kids",
+    "bedtime"
+  ],
+  "fallback": "explorers_scishow",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "explorers_relax"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "explorers_relax"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "explorers_peep"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "explorers_scishow"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "12:00",
+      "program": "explorers_wild_kratts"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "14:00",
+      "program": "explorers_natgeo"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "16:00",
+      "program": "explorers_scishow"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "18:00",
+      "program": "explorers_wild_kratts"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "19:00",
+      "program": "explorers_peep"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "22:00",
+      "program": "explorers_relax"
+    },
+    {
+      "days": "daily",
+      "start": "22:00",
+      "end": "24:00",
+      "program": "explorers_relax"
+    }
+  ],
+  "programs": {
+    "explorers_peep": {
+      "title": {
+        "pt": "Peep Descobre o Mundo",
+        "en": "Peep Discovers the World"
+      },
+      "description": {
+        "pt": "Um pintinho curioso e seus amigos descobrem ciência simples no quintal, com narração engraçada e ritmo tranquilo.",
+        "en": "A curious little chick and his friends discover simple science in the backyard, with funny narration and an easy pace."
+      },
+      "creator": "Peep and the Big Wide World",
+      "creatorUrl": "https://www.youtube.com/@PeepWGBH",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLDJqncXBGIMjtJ7cU8LaROzB8HiEqK6Yn",
+          "title": "Season 1: Full Episodes"
+        },
+        {
+          "type": "playlist",
+          "id": "PLYHFkTUQSmo8",
+          "title": "Season 2: Full Episodes"
+        },
+        {
+          "type": "playlist",
+          "id": "PLFwXWiliIcX0",
+          "title": "Season 3: Full Episodes"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "explorers_scishow": {
+      "title": {
+        "pt": "Ciência com Jessi e Squeaks",
+        "en": "Science with Jessi and Squeaks"
+      },
+      "description": {
+        "pt": "Jessi e o robô Squeaks explicam bichos, corpo humano, clima e espaço em vídeos curtos e claros.",
+        "en": "Jessi and Squeaks the robot explain animals, the human body, weather and space in short, clear videos."
+      },
+      "creator": "SciShow Kids",
+      "creatorUrl": "https://www.youtube.com/@SciShowKids",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLw2cuKNQvZ2eSmeWhxqog5z57wq_sQjl2",
+          "title": "SciShow Kids"
+        },
+        {
+          "type": "playlist",
+          "id": "PLw2cuKNQvZ2eM9O_aeZsw4OyawB5_6uBh",
+          "title": "Compilations! | SciShow Kids"
+        }
+      ],
+      "filter": {
+        "minSeconds": 150,
+        "maxSeconds": 0
+      }
+    },
+    "explorers_wild_kratts": {
+      "title": {
+        "pt": "Irmãos Kratt ao Resgate",
+        "en": "Kratt Brothers to the Rescue"
+      },
+      "description": {
+        "pt": "Chris e Martin Kratt ganham poderes de animais para proteger criaturas pelo mundo todo.",
+        "en": "Chris and Martin Kratt gain animal powers to protect creatures all around the world."
+      },
+      "creator": "Wild Kratts",
+      "creatorUrl": "https://www.youtube.com/@WildKratts",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLP4H73sp9PL-Do1rreTW9r8Zy_H12pRge",
+          "title": "🦍 Wild Kratts | Season 1 | Full Episodes 🦎"
+        },
+        {
+          "type": "playlist",
+          "id": "PLP4H73sp9PL_VftW7Uf2JdY6h8u8bPYNv",
+          "title": "Wild Kratts | Season 2 | Full Episodes"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "explorers_natgeo": {
+      "title": {
+        "pt": "Safári com a Nat Geo Kids",
+        "en": "Nat Geo Kids Safari"
+      },
+      "description": {
+        "pt": "Filhotes na savana africana, parques nacionais e amizades improváveis entre bichos, com imagens reais da natureza.",
+        "en": "Baby animals on the African savanna, national parks and unlikely animal friendships, in real wildlife footage."
+      },
+      "creator": "Nat Geo Kids",
+      "creatorUrl": "https://www.youtube.com/@natgeokids",
+      "sources": [
+        {
+          "type": "video",
+          "id": "8oE-X1wleik",
+          "title": "Baby Zebra and Hyenas on Safari! | Safari Live"
+        },
+        {
+          "type": "video",
+          "id": "dkvlhykpbaw",
+          "title": "Elephants and a Baby Lapwing on Safari! | Safari Live"
+        },
+        {
+          "type": "video",
+          "id": "Ed0QSCVxFNA",
+          "title": "Baby Vultures and Leopards on Safari! | Safari Live"
+        },
+        {
+          "type": "video",
+          "id": "VEKrje_Ft6k",
+          "title": "Baby Elephant and Giraffes on Safari! | Safari Live"
+        },
+        {
+          "type": "video",
+          "id": "7CghDWUJRI0",
+          "title": "Underwater Animal Adventures! 🌊 | America's National Parks Full Episode (4K) | Nat Geo Kids"
+        },
+        {
+          "type": "video",
+          "id": "lxrzT61_WU0",
+          "title": "How Animals Live in Lava + More Extreme Places 😱 | America's National Parks (4K) | Nat Geo Kids"
+        },
+        {
+          "type": "video",
+          "id": "nKni5xQ0DFw",
+          "title": "Baby Animals Down Under Full Episode | Koalas, Bats, and More Forest Babies! | Nat Geo Kids"
+        },
+        {
+          "type": "video",
+          "id": "AOSjUmwVFt4",
+          "title": "Unlikely Animal Friends Full Episode | Zany Zoo Duos | Nat Geo Kids"
+        },
+        {
+          "type": "video",
+          "id": "ENvfcrWETJE",
+          "title": "Rescuing Baby Animals! | Bandit Patrol | Compilation | Nat Geo Kids"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "explorers_relax": {
+      "title": {
+        "pt": "Bichos para Relaxar",
+        "en": "Animal Chill-Out"
+      },
+      "description": {
+        "pt": "Coletâneas tranquilas de animais com música calma e filhotes dos parques nacionais americanos, para a noite e a madrugada.",
+        "en": "Calm animal compilations set to soft music, plus baby animals of America's national parks, for the evening and the small hours."
+      },
+      "creator": "Nat Geo Kids",
+      "creatorUrl": "https://www.youtube.com/@natgeokids",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLQlnTldJs0ZTXI7sYqi98Iarcrq_u-HRV",
+          "title": "Relax with Nat Geo Kids"
+        },
+        {
+          "type": "video",
+          "id": "h51XRnmHxR4",
+          "title": "Wild Babies of America's National Parks! | Full Episode | Nat Geo Kids"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

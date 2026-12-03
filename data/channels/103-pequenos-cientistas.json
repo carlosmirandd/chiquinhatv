@@ -1,0 +1,265 @@
+{
+  "id": "pequenos-cientistas",
+  "number": 103,
+  "name": {
+    "pt": "Pequenos Cientistas",
+    "en": "Little Scientists"
+  },
+  "description": {
+    "pt": "Ciência e curiosidade para os pequenos: perguntas, experimentos, natureza e números.",
+    "en": "Science and curiosity for little ones: big questions, experiments, nature and numbers."
+  },
+  "lang": "pt",
+  "category": "kids",
+  "timezone": "America/Sao_Paulo",
+  "tags": [
+    "kids",
+    "bedtime"
+  ],
+  "fallback": "cientistas_luna",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "cientistas_oceano"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "cientistas_oceano"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "cientistas_numberblocks"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "cientistas_luna"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "12:00",
+      "program": "cientistas_peixonauta"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "13:00",
+      "program": "cientistas_numberblocks"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "15:00",
+      "program": "cientistas_luna"
+    },
+    {
+      "days": "daily",
+      "start": "15:00",
+      "end": "17:00",
+      "program": "cientistas_peixonauta"
+    },
+    {
+      "days": "daily",
+      "start": "17:00",
+      "end": "19:00",
+      "program": "cientistas_luna"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "21:00",
+      "program": "cientistas_luna_noite"
+    },
+    {
+      "days": "daily",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "cientistas_oceano"
+    }
+  ],
+  "programs": {
+    "cientistas_luna": {
+      "title": {
+        "pt": "Luna e as Grandes Perguntas",
+        "en": "Luna’s Big Questions"
+      },
+      "description": {
+        "pt": "Luna, Júpiter e Cláudio transformam perguntas do dia a dia em experimentos e imaginação em episódios completos.",
+        "en": "Luna, Jupiter and Claudio turn everyday questions into experiments and make-believe in full episodes."
+      },
+      "creator": "O Show da Luna!",
+      "creatorUrl": "https://www.youtube.com/@OShowDaLuna",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLXnmvJVu5zF_63iub-yHD9d9sNzCTq2vT",
+          "title": "Todos os episódios do canal - O Show da Luna!"
+        },
+        {
+          "type": "playlist",
+          "id": "PLXnmvJVu5zF-UMbBFptYekXMGkvzZkvwN",
+          "title": "O Show da Luna! - 2ª Temporada"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 0
+      }
+    },
+    "cientistas_peixonauta": {
+      "title": {
+        "pt": "Mistérios do Peixonauta",
+        "en": "Fishtronaut Mysteries"
+      },
+      "description": {
+        "pt": "O agente Peixonauta, a Marina e o Zico desvendam mistérios da natureza no Parque das Árvores Felizes.",
+        "en": "Agent Fishtronaut, Marina and Zeek solve nature mysteries in Happy Trees Park."
+      },
+      "creator": "Peixonauta",
+      "creatorUrl": "https://www.youtube.com/@PeixonauTube",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLti1oBGnROovkrRow5Fj1_GzNfiEO6np6",
+          "title": "Episódios Peixonauta - 1ª Temporada"
+        },
+        {
+          "type": "playlist",
+          "id": "PLti1oBGnROovx_Y0nCy-ZmvjublwIXo7y",
+          "title": "Episódios Peixonauta - 2ª Temporada"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 0
+      }
+    },
+    "cientistas_numberblocks": {
+      "title": {
+        "pt": "Blocos de Contar",
+        "en": "Counting Blocks"
+      },
+      "description": {
+        "pt": "Os Numberblocks em português mostram como os números se juntam, se separam e viram aventuras.",
+        "en": "The Numberblocks, dubbed in Brazilian Portuguese, show how numbers join up, split apart and turn into adventures."
+      },
+      "creator": "Numberblocks em Português Brasil - Canal Oficial",
+      "creatorUrl": "https://www.youtube.com/@numberblocks_pt",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLoMLz7U5hCO-8tNwZZTDOffcJ0h3vtJYG",
+          "title": "Episódios completos"
+        },
+        {
+          "type": "playlist",
+          "id": "PLoMLz7U5hCO_qBRLEMgTUsj0Jbp556CcL",
+          "title": "🎉 Momentos + divertidos! 🎉"
+        }
+      ],
+      "filter": {
+        "minSeconds": 120,
+        "maxSeconds": 0
+      }
+    },
+    "cientistas_luna_noite": {
+      "title": {
+        "pt": "Luna sob as Estrelas",
+        "en": "Luna Under the Stars"
+      },
+      "description": {
+        "pt": "Maratonas da Luna sobre a Lua, as estrelas e a hora de dormir, mais uma experiência sonora para fechar o dia com calma.",
+        "en": "Luna marathons about the Moon, the stars and bedtime, plus a soundscape to close the day calmly."
+      },
+      "creator": "O Show da Luna!",
+      "creatorUrl": "https://www.youtube.com/@OShowDaLuna",
+      "sources": [
+        {
+          "type": "video",
+          "id": "D3LZ-ZeZeoo",
+          "title": "NOITES MÁGICAS l O Show da Luna!"
+        },
+        {
+          "type": "video",
+          "id": "rzWN9cnHp1A",
+          "title": "MARATONA VAMOS DORMIR l O Show da Luna!"
+        },
+        {
+          "type": "video",
+          "id": "hrOL-XvsHh8",
+          "title": "MARATONA TUDO SOBRE AS ESTRELAS l O Show da Luna!"
+        },
+        {
+          "type": "video",
+          "id": "s-1-kOFcjfo",
+          "title": "MARATONA TUDO SOBRE A LUA 🌙 O Show da Luna!"
+        },
+        {
+          "type": "video",
+          "id": "njg99Bx9rJk",
+          "title": "🟠 O SHOW DA LUNA! PARA DORMIR 🚀🌙 - Experiência sonora para a hora de dormir l O Show da Luna!"
+        },
+        {
+          "type": "video",
+          "id": "9gMaAVhfORE",
+          "title": "🟠 EXPERIÊNCIA SONORA DO 'O SHOW DA LUNA!' 🚀🌙 l O Show da Luna!"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 0
+      }
+    },
+    "cientistas_oceano": {
+      "title": {
+        "pt": "Mar de Sonhos",
+        "en": "Sea of Dreams"
+      },
+      "description": {
+        "pt": "Ondas bioluminescentes, canto de baleias e nascer do sol na Baía de Monterey, sem narração, para a madrugada.",
+        "en": "Bioluminescent waves, whale song and sunrise over Monterey Bay, with no narration, for the small hours."
+      },
+      "creator": "Monterey Bay Aquarium",
+      "creatorUrl": "https://www.youtube.com/@MontereyBayAquarium",
+      "sources": [
+        {
+          "type": "video",
+          "id": "9p2Egh6K0yc",
+          "title": "10 Hours Of Bioluminescent Waves + Ocean Sounds From Monterey Bay To Chill/Relax/Study/Work To"
+        },
+        {
+          "type": "video",
+          "id": "HKsG94ZXmGM",
+          "title": "20 Minutes of Bioluminescent Waves + Ocean Sounds from Monterey Bay | Littoral Relaxocean"
+        },
+        {
+          "type": "video",
+          "id": "nM7lpL7KfZ4",
+          "title": "LIVE Ocean Sounds From Monterey Bay Hydrophone — 6 Hours Of Whales Singing | Littoral Relaxocean"
+        },
+        {
+          "type": "video",
+          "id": "pMOXVEmBIzc",
+          "title": "LIVE Ocean Sounds From Monterey Bay — Humpback Whales Singing Into The Deep! | Littoral Relaxocean"
+        },
+        {
+          "type": "video",
+          "id": "JSy91xTvhw4",
+          "title": "One Hour of Sunrise + Ocean Sounds from Monterey Bay to Relax/Study/Work To | Littoral Relaxocean"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

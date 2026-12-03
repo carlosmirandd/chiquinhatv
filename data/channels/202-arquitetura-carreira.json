@@ -1,0 +1,279 @@
+{
+  "id": "arquitetura-carreira",
+  "number": 202,
+  "name": {
+    "pt": "Arquitetura & Carreira",
+    "en": "Architecture & Career"
+  },
+  "description": {
+    "pt": "Arquitetura de software, design de sistemas e carreira em português: pílulas de conceito de manhã, casos práticos à tarde e conversas longas à noite.",
+    "en": "Software architecture, system design and career advice in Portuguese: concept bites in the morning, practical cases in the afternoon and long conversations at night."
+  },
+  "lang": "pt",
+  "category": "tech",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "arq_otavio",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "03:00",
+      "program": "arq_faladev"
+    },
+    {
+      "days": "daily",
+      "start": "03:00",
+      "end": "06:00",
+      "program": "arq_hipsters"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "09:00",
+      "program": "arq_otavio"
+    },
+    {
+      "days": "daily",
+      "start": "09:00",
+      "end": "11:00",
+      "program": "arq_livros"
+    },
+    {
+      "days": "daily",
+      "start": "11:00",
+      "end": "13:00",
+      "program": "arq_fullcycle"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "16:00",
+      "program": "arq_otavio"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "18:00",
+      "program": "arq_fullcycle"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "20:00",
+      "program": "arq_faladev"
+    },
+    {
+      "days": "daily",
+      "start": "20:00",
+      "end": "21:00",
+      "program": "arq_hipsters"
+    },
+    {
+      "days": "daily",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "arq_branas"
+    }
+  ],
+  "programs": {
+    "arq_otavio": {
+      "title": {
+        "pt": "Arquitetura em Pílulas",
+        "en": "Architecture Bites"
+      },
+      "description": {
+        "pt": "Otavio Lemos explica Clean Architecture, SOLID, DDD e projeto de software em vídeos curtos e bem desenhados.",
+        "en": "Otavio Lemos explains Clean Architecture, SOLID, DDD and software design in short, carefully drawn videos."
+      },
+      "creator": "Otavio Lemos",
+      "creatorUrl": "https://www.youtube.com/@otaviolemos",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLpJIjBkNnEt8CFafj7CzhjaZ2IPm0vsux",
+          "title": "Arquitetura de Software"
+        },
+        {
+          "type": "playlist",
+          "id": "PLpJIjBkNnEt_hCLfpwMH-L8KA5xRufKVn",
+          "title": "Projeto de Software"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "arq_fullcycle": {
+      "title": {
+        "pt": "Sistemas na Prática",
+        "en": "Systems in Practice"
+      },
+      "description": {
+        "pt": "A equipe Full Cycle destrincha DDD, Kafka, mensageria, microsserviços e design patterns com exemplos do mundo real.",
+        "en": "The Full Cycle team breaks down DDD, Kafka, messaging, microservices and design patterns with real-world examples."
+      },
+      "creator": "Full Cycle",
+      "creatorUrl": "https://www.youtube.com/@FullCycle",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL5aY_NrL1rjspm_JxLrzjikPAA8rkrZjJ",
+          "title": "O que é, o que é?"
+        },
+        {
+          "type": "playlist",
+          "id": "PL5aY_NrL1rjtP1GVk1lxifkeob1F09L4p",
+          "title": "Design Patterns"
+        },
+        {
+          "type": "playlist",
+          "id": "PL5aY_NrL1rjs3zCr0gu5q1xYViuLUjTSI",
+          "title": "DDD (Domain Driven Design)"
+        },
+        {
+          "type": "playlist",
+          "id": "PL5aY_NrL1rjt_AZxj11kQjiTNLGg4ZaZA",
+          "title": "Apache Kafka"
+        },
+        {
+          "type": "playlist",
+          "id": "PL5aY_NrL1rju-5a8Ibq0JhMo_VCnPLavj",
+          "title": "Mensageria"
+        },
+        {
+          "type": "playlist",
+          "id": "PL5aY_NrL1rjuzBYy1Gro6IVDF1BPkPK_m",
+          "title": "Intensivão Microsserviços 1.0"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "arq_branas": {
+      "title": {
+        "pt": "Aulão de Arquitetura",
+        "en": "Architecture Masterclass"
+      },
+      "description": {
+        "pt": "Aulas longas e palestras do Rodrigo Branas sobre arquitetura hexagonal, Clean Architecture e microsserviços, para assistir com calma à noite.",
+        "en": "Long classes and talks by Rodrigo Branas on hexagonal and clean architecture and microservices, made for an unhurried evening."
+      },
+      "creator": "Rodrigo Branas",
+      "creatorUrl": "https://www.youtube.com/@RodrigoBranas",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLQCmSnNFVYnStflA1V__q6_9yC8_nV2ra",
+          "title": "Arquitetura de Software"
+        },
+        {
+          "type": "playlist",
+          "id": "PLQCmSnNFVYnQngyC1AkzodlfszsyqxyOE",
+          "title": "Palestras"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "arq_livros": {
+      "title": {
+        "pt": "Clube do Livro Dev",
+        "en": "Dev Book Club"
+      },
+      "description": {
+        "pt": "O Código Fonte TV resume clássicos como Clean Code e O Programador Pragmático e monta um guia de carreira para quem está começando.",
+        "en": "Código Fonte TV summarizes classics like Clean Code and The Pragmatic Programmer and lays out a career guide for newcomers."
+      },
+      "creator": "Código Fonte TV",
+      "creatorUrl": "https://www.youtube.com/@codigofontetv",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLVc5bWuiFQ8H5P-7QB1_3LOJkOZNMnnpg",
+          "title": "Clean Code - Desvendando Livros"
+        },
+        {
+          "type": "playlist",
+          "id": "PLVc5bWuiFQ8HNheXuXpLIjoJ9NKr5OsWi",
+          "title": "O Programador Pragmático - Desvendando Livros"
+        },
+        {
+          "type": "playlist",
+          "id": "PLVc5bWuiFQ8Ge8kSF754u-5YqVDu_Dmcv",
+          "title": "ABSOLUTE_PATH: Guia de Carreira Dev"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "arq_hipsters": {
+      "title": {
+        "pt": "Carreira em Pauta",
+        "en": "Career Spotlight"
+      },
+      "description": {
+        "pt": "Conversas do Hipsters, da Alura, com líderes de tecnologia, devs brasileiros que trabalham no exterior e mulheres que fazem a tecnologia acontecer.",
+        "en": "Conversations from Alura's Hipsters with tech leaders, Brazilian developers working abroad and women who make technology happen."
+      },
+      "creator": "Alura",
+      "creatorUrl": "https://www.youtube.com/@alura",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLh2Y_pKOa4UfayzPMiiB0fSoSlCkZqoky",
+          "title": "Hipsters.Talks"
+        },
+        {
+          "type": "playlist",
+          "id": "PLh2Y_pKOa4UfGXCd7-c4Y7EHyFoJv78hq",
+          "title": "Carreiras no exterior"
+        },
+        {
+          "type": "playlist",
+          "id": "PLh2Y_pKOa4Ud19R8VWtRt6D9Fb4eBb842",
+          "title": "Mulheres na tecnologia"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "arq_faladev": {
+      "title": {
+        "pt": "Papo de Carreira",
+        "en": "Career Talk"
+      },
+      "description": {
+        "pt": "Conversas dos podcasts FalaDev e Proxy, da Rocketseat, com devs e times de empresas brasileiras sobre carreira, produto e arquitetura.",
+        "en": "Rocketseat's FalaDev and Proxy podcasts: conversations with developers and teams from Brazilian companies about careers, product and architecture."
+      },
+      "creator": "Rocketseat",
+      "creatorUrl": "https://www.youtube.com/@rocketseat",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL85ITvJ7FLoivA_1YoBrRJbNWajIoR7Os",
+          "title": "Podcast FalaDev"
+        },
+        {
+          "type": "playlist",
+          "id": "PL85ITvJ7FLohfGX-AqfsPKjUyXmhPSwhR",
+          "title": "Podcast Proxy"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

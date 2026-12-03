@@ -1,0 +1,355 @@
+{
+  "id": "planet-earth",
+  "number": 306,
+  "name": {
+    "pt": "Planeta Terra",
+    "en": "Planet Earth"
+  },
+  "description": {
+    "pt": "Documentários de natureza em inglês, de Attenborough à NASA, com paisagens relaxantes durante a madrugada.",
+    "en": "English-language nature documentaries, from Attenborough to NASA, with relaxing landscapes through the night."
+  },
+  "lang": "en",
+  "category": "science",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "pe_reino_animal",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "04:00",
+      "program": "pe_noite"
+    },
+    {
+      "days": "daily",
+      "start": "04:00",
+      "end": "06:00",
+      "program": "pe_orbita"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "pe_momentos"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "pe_um_planeta"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "12:00",
+      "program": "pe_reino_animal"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "14:00",
+      "program": "pe_momentos"
+    },
+    {
+      "days": "daily",
+      "start": "14:00",
+      "end": "16:00",
+      "program": "pe_extremos"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "18:00",
+      "program": "pe_reino_animal"
+    },
+    {
+      "days": "daily",
+      "start": "18:00",
+      "end": "20:00",
+      "program": "pe_um_planeta"
+    },
+    {
+      "days": "daily",
+      "start": "20:00",
+      "end": "22:00",
+      "program": "pe_extremos"
+    },
+    {
+      "days": "daily",
+      "start": "22:00",
+      "end": "24:00",
+      "program": "pe_noite"
+    }
+  ],
+  "programs": {
+    "pe_um_planeta": {
+      "title": {
+        "pt": "Um Só Planeta",
+        "en": "One Shared Planet"
+      },
+      "description": {
+        "pt": "Os oito episódios completos da série narrada por David Attenborough, das selvas e desertos às profundezas do oceano.",
+        "en": "All eight full episodes of the David Attenborough-narrated series, from jungles and deserts to the deep ocean."
+      },
+      "creator": "Netflix",
+      "creatorUrl": "https://www.youtube.com/@Netflix",
+      "sources": [
+        {
+          "type": "video",
+          "id": "GfO-3Oir-qM",
+          "title": "Our Planet | One Planet | FULL EPISODE | Netflix"
+        },
+        {
+          "type": "video",
+          "id": "cTQ3Ko9ZKg8",
+          "title": "Our Planet | Frozen Worlds | FULL EPISODE | Netflix"
+        },
+        {
+          "type": "video",
+          "id": "um2Q9aUecy0",
+          "title": "Our Planet | Jungles | FULL EPISODE | Netflix"
+        },
+        {
+          "type": "video",
+          "id": "r9PeYPHdpNo",
+          "title": "Our Planet | Coastal Seas | FULL EPISODE | Netflix"
+        },
+        {
+          "type": "video",
+          "id": "XmtXC_n6X6Q",
+          "title": "Our Planet | From Deserts to Grasslands | FULL EPISODE | Netflix"
+        },
+        {
+          "type": "video",
+          "id": "9FqwhW0B3tY",
+          "title": "Our Planet | High Seas | FULL EPISODE | Netflix"
+        },
+        {
+          "type": "video",
+          "id": "R2DU85qLfJQ",
+          "title": "Our Planet | Fresh Water | FULL EPISODE | Netflix"
+        },
+        {
+          "type": "video",
+          "id": "JkaxUblCGz0",
+          "title": "Our Planet | Forests | FULL EPISODE | Netflix"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 0
+      }
+    },
+    "pe_momentos": {
+      "title": {
+        "pt": "Momentos Selvagens",
+        "en": "Wild Moments"
+      },
+      "description": {
+        "pt": "Coletâneas longas com os encontros mais marcantes da natureza, muitas narradas por David Attenborough.",
+        "en": "Long compilations of nature's most memorable encounters, many narrated by David Attenborough."
+      },
+      "creator": "BBC Earth",
+      "creatorUrl": "https://www.youtube.com/@bbcearth",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLWQYsenhwtCs",
+          "title": "Iconic Animal Moments"
+        },
+        {
+          "type": "playlist",
+          "id": "PL50KW6aT4Ugz-sG8IEqUMDdgmsDgLqnfM",
+          "title": "Blue Planet II in 4K"
+        },
+        {
+          "type": "video",
+          "id": "7ZhdXgRfxHI",
+          "title": "Incredible 4K Nature Scenes Narrated By David Attenborough | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "bCXlmICiHyo",
+          "title": "2 Hours of Breathtaking Wildlife Scenes Narrated by David Attenborough | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "JV7r8yV_eGg",
+          "title": "Unbelievable Moments From Nature - Narrated by David Attenborough | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "oggsd--GZko",
+          "title": "Breathtaking Wildlife Worlds - Narrated by David Attenborough | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "PkcnAB09ZXU",
+          "title": "2 Hours with Earth's Most Extraordinary Animals | BBC Earth"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "pe_noite": {
+      "title": {
+        "pt": "Natureza Noturna",
+        "en": "Nature After Dark"
+      },
+      "description": {
+        "pt": "Horas de oceanos, florestas e paisagens em imagens lentas e relaxantes, ideais para a madrugada.",
+        "en": "Hours of oceans, forests and landscapes in slow, soothing footage, ideal for the small hours."
+      },
+      "creator": "BBC Earth",
+      "creatorUrl": "https://www.youtube.com/@bbcearth",
+      "sources": [
+        {
+          "type": "video",
+          "id": "K9g4tgKCB9g",
+          "title": "10 Hours of Relaxing Nature Scenes | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "t_S_cN2re4g",
+          "title": "Deep Ocean: 10 Hours of Relaxing Oceanscapes | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "AgpWX18dby4",
+          "title": "Open Ocean: 10 Hours of Relaxing Oceanscapes | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "nMAzchVWTis",
+          "title": "The Coral Reef: 10 Hours of Relaxing Oceanscapes | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "e4CQHzLAi8o",
+          "title": "Frozen Seas: 10 Hours of Relaxing Oceanscapes | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "Gexpqy0iPf4",
+          "title": "Nature Scenes to Relax, Sleep and Study To | BBC Earth"
+        },
+        {
+          "type": "video",
+          "id": "PpH2hUc5Sho",
+          "title": "TWO HOURS of Stunning Nature Scenes | The Green Planet | BBC Earth"
+        }
+      ],
+      "filter": {
+        "minSeconds": 3600,
+        "maxSeconds": 0
+      }
+    },
+    "pe_extremos": {
+      "title": {
+        "pt": "Natureza Extrema",
+        "en": "Extreme Nature"
+      },
+      "description": {
+        "pt": "Bear Grylls mostra como os animais sobrevivem nos lugares mais hostis do planeta, e a National Geographic percorre os parques nacionais mais selvagens dos Estados Unidos.",
+        "en": "Bear Grylls shows how animals survive the planet's harshest places, and National Geographic explores the wildest US national parks."
+      },
+      "creator": "National Geographic",
+      "creatorUrl": "https://www.youtube.com/@NatGeo",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLivjPDlt6ApQFo9_UymPkhZyT7gcdEMNr",
+          "title": "Hostile Planet | National Geographic"
+        },
+        {
+          "type": "playlist",
+          "id": "PLivjPDlt6ApRsV5e-cSCGEIkKQOdYo3oq",
+          "title": "America's National Parks Collection"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1200,
+        "maxSeconds": 7200
+      }
+    },
+    "pe_reino_animal": {
+      "title": {
+        "pt": "Bastidores do Zoológico",
+        "en": "Behind the Zoo"
+      },
+      "description": {
+        "pt": "Episódios completos com tratadores e veterinários cuidando de filhotes, girafas, rinocerontes, pinguins e outros bichos em zoológicos dos Estados Unidos.",
+        "en": "Full episodes with keepers and vets caring for newborns, giraffes, rhinos, penguins and other animals at US zoos."
+      },
+      "creator": "Nat Geo Animals",
+      "creatorUrl": "https://www.youtube.com/@NatGeoAnimals",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLNxd9fYeqXeZDQdhmOcBtyfjJ9XktQlOF",
+          "title": "Secrets of the Zoo Collection"
+        },
+        {
+          "type": "playlist",
+          "id": "PLNxd9fYeqXeaz5mbxThI6e1LXcP5EK6T1",
+          "title": "Secrets of the Zoo | Nat Geo Wild"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1200,
+        "maxSeconds": 7200
+      }
+    },
+    "pe_orbita": {
+      "title": {
+        "pt": "A Terra Vista da Órbita",
+        "en": "Earth From Orbit"
+      },
+      "description": {
+        "pt": "Astronautas e cientistas da NASA mostram nosso planeta lá de cima, das chuvas pelo globo à vida em ambientes extremos e à defesa contra asteroides.",
+        "en": "NASA astronauts and scientists show our planet from above, from global rainfall to life in extreme environments and asteroid defense."
+      },
+      "creator": "NASA",
+      "creatorUrl": "https://www.youtube.com/@NASA",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLSqpxDmgLp4FOp87om42udGJF4_fX246o",
+          "title": "Our Alien Earth, a NASA+ Original Documentary Series"
+        },
+        {
+          "type": "video",
+          "id": "DIkqs9_FK28",
+          "title": "Down to Earth: The Astronaut’s Perspective"
+        },
+        {
+          "type": "video",
+          "id": "cKGc3iFighE",
+          "title": "Beautiful Earth-Global Precipitation Measurement Mission"
+        },
+        {
+          "type": "video",
+          "id": "jOb2DQWvDvc",
+          "title": "Planetary Defenders (NASA+ Original Documentary)"
+        },
+        {
+          "type": "video",
+          "id": "beeD3GRTkpQ",
+          "title": "Meet NASA's 2020 Earth Expeditions"
+        },
+        {
+          "type": "video",
+          "id": "f-2F3QD_UyA",
+          "title": "Cosmic Cycles: Earth, Our Home"
+        }
+      ],
+      "filter": {
+        "minSeconds": 300,
+        "maxSeconds": 0
+      }
+    }
+  }
+}

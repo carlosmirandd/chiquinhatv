@@ -1,0 +1,270 @@
+{
+  "id": "code-lab",
+  "number": 204,
+  "name": {
+    "pt": "Code Lab",
+    "en": "Code Lab"
+  },
+  "description": {
+    "pt": "Explicações de programação em inglês: conceitos-relâmpago de manhã, desafios criativos e design de software à tarde e cursos completos de madrugada.",
+    "en": "Programming explainers in English: lightning-fast concepts in the morning, creative challenges and software design in the afternoon, and full courses after midnight."
+  },
+  "lang": "en",
+  "category": "tech",
+  "timezone": "America/Sao_Paulo",
+  "tags": [],
+  "fallback": "lab_codingtrain",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "04:00",
+      "program": "lab_fcc"
+    },
+    {
+      "days": "daily",
+      "start": "04:00",
+      "end": "06:00",
+      "program": "lab_codingtrain"
+    },
+    {
+      "days": "daily",
+      "start": "06:00",
+      "end": "08:00",
+      "program": "lab_fireship"
+    },
+    {
+      "days": "daily",
+      "start": "08:00",
+      "end": "10:00",
+      "program": "lab_wds"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "12:00",
+      "program": "lab_codingtrain"
+    },
+    {
+      "days": "daily",
+      "start": "12:00",
+      "end": "13:00",
+      "program": "lab_fireship"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "15:00",
+      "program": "lab_arjan"
+    },
+    {
+      "days": "daily",
+      "start": "15:00",
+      "end": "17:00",
+      "program": "lab_wds"
+    },
+    {
+      "days": "daily",
+      "start": "17:00",
+      "end": "19:00",
+      "program": "lab_codingtrain"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "21:00",
+      "program": "lab_lague"
+    },
+    {
+      "days": "daily",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "lab_arjan"
+    }
+  ],
+  "programs": {
+    "lab_fireship": {
+      "title": {
+        "pt": "Bytes Rápidos",
+        "en": "Quick Bytes"
+      },
+      "description": {
+        "pt": "O Fireship apresenta linguagens, ferramentas e conceitos de computação em vídeos curtíssimos e cheios de humor.",
+        "en": "Fireship introduces languages, tools and computer science concepts in super short, witty videos."
+      },
+      "creator": "Fireship",
+      "creatorUrl": "https://www.youtube.com/@Fireship",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PL0vfts4VzfNiI1BsIK5u7LpPaIDKMJIDN",
+          "title": "100 Seconds of Code"
+        },
+        {
+          "type": "playlist",
+          "id": "PL0vfts4VzfNjQOM9VClyL5R0LeuTxlAR3",
+          "title": "CS101"
+        }
+      ],
+      "filter": {
+        "minSeconds": 90,
+        "maxSeconds": 0
+      }
+    },
+    "lab_codingtrain": {
+      "title": {
+        "pt": "Desafios de Código Criativo",
+        "en": "Creative Coding Challenges"
+      },
+      "description": {
+        "pt": "Daniel Shiffman encara desafios de programação criativa, de fractais a simulações de física, com uma alegria contagiante.",
+        "en": "Daniel Shiffman takes on creative coding challenges, from fractals to physics simulations, with contagious joy."
+      },
+      "creator": "The Coding Train",
+      "creatorUrl": "https://www.youtube.com/@TheCodingTrain",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH",
+          "title": "Coding Challenges"
+        },
+        {
+          "type": "playlist",
+          "id": "PLRqwX-V7Uu6ZV4yEcW3uDwOgGXKUUsPOM",
+          "title": "The Nature of Code"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "lab_wds": {
+      "title": {
+        "pt": "Cantinho do Código Limpo",
+        "en": "Clean Code Corner"
+      },
+      "description": {
+        "pt": "O Web Dev Simplified explica termos de programação, código limpo, SOLID, algoritmos e autenticação na web com exemplos diretos.",
+        "en": "Web Dev Simplified explains programming terms, clean code, SOLID, algorithms and web authentication with straightforward examples."
+      },
+      "creator": "Web Dev Simplified",
+      "creatorUrl": "https://www.youtube.com/@WebDevSimplified",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLZlA0Gpn_vH9hxdAGR9BmHOg_b-TXtNau",
+          "title": "Programming Terms Explained"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZlA0Gpn_vH-xGQ-nQ87rXI7QkM6W3E79",
+          "title": "Clean Code"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZlA0Gpn_vH9kocFX7R7BAe_CvvOCO_p9",
+          "title": "SOLID Design Principles"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZlA0Gpn_vH8ShxSPO48q8u0SeQBuCdnN",
+          "title": "Algorithms Explained"
+        },
+        {
+          "type": "playlist",
+          "id": "PLZlA0Gpn_vH9yI1hwDVzWqu5sAfajcsBQ",
+          "title": "Web App Security/Authentication"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 7200
+      }
+    },
+    "lab_arjan": {
+      "title": {
+        "pt": "Oficina de Design de Software",
+        "en": "Software Design Workshop"
+      },
+      "description": {
+        "pt": "Arjan refatora código Python na tela para mostrar design patterns e conceitos de programação funcionando de verdade.",
+        "en": "Arjan refactors Python code on screen to show design patterns and programming concepts working for real."
+      },
+      "creator": "ArjanCodes",
+      "creatorUrl": "https://www.youtube.com/@ArjanCodes",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLC0nd42SBTaMh0i0EU71MYViEhacGLDW9",
+          "title": "Programming Concepts"
+        },
+        {
+          "type": "playlist",
+          "id": "PLC0nd42SBTaNf0bVJVd9e2oBV-mcUuxS0",
+          "title": "Design Patterns"
+        }
+      ],
+      "filter": {
+        "minSeconds": 180,
+        "maxSeconds": 0
+      }
+    },
+    "lab_lague": {
+      "title": {
+        "pt": "Aventuras em Simulação",
+        "en": "Simulation Adventures"
+      },
+      "description": {
+        "pt": "Sebastian Lague transforma curiosidades em projetos de código lindos: nuvens, planetas, xadrez, ecossistemas e computadores feitos de portas lógicas.",
+        "en": "Sebastian Lague turns curiosities into beautiful code projects: clouds, planets, chess, ecosystems and computers made of logic gates."
+      },
+      "creator": "Sebastian Lague",
+      "creatorUrl": "https://www.youtube.com/@SebastianLague",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLFt_AvWsXl0ehjAfLFsp1PGaatzAwo0uK",
+          "title": "Coding Adventures"
+        },
+        {
+          "type": "playlist",
+          "id": "PLFt_AvWsXl0dPhqVsKt1Ni_46ARyiCGSq",
+          "title": "Exploring How Computers Work"
+        }
+      ],
+      "filter": {
+        "minSeconds": 240,
+        "maxSeconds": 0
+      }
+    },
+    "lab_fcc": {
+      "title": {
+        "pt": "Madrugada de Cursos",
+        "en": "Full Course Night Shift"
+      },
+      "description": {
+        "pt": "Cursos completos do freeCodeCamp de front-end e back-end, longos o bastante para atravessar a madrugada estudando.",
+        "en": "Complete freeCodeCamp front-end and back-end courses, long enough to carry you through the small hours."
+      },
+      "creator": "freeCodeCamp.org",
+      "creatorUrl": "https://www.youtube.com/@freecodecamp",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLWKjhJtqVAbn21gs5UnLhCQ82f923WCgM",
+          "title": "Back End Developer Learning Path"
+        },
+        {
+          "type": "playlist",
+          "id": "PLWKjhJtqVAbmMuZ3saqRIBimAKIMYkt0E",
+          "title": "Front End Developer Learning Path"
+        }
+      ],
+      "filter": {
+        "minSeconds": 600,
+        "maxSeconds": 14400
+      }
+    }
+  }
+}

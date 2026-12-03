@@ -1,0 +1,317 @@
+{
+  "id": "sons-da-natureza",
+  "number": 402,
+  "name": {
+    "pt": "Sons da Natureza",
+    "en": "Nature Sounds"
+  },
+  "description": {
+    "pt": "Chuva, floresta, mar e lareira em vídeos longos e sem música, sempre na mesma ordem todos os dias.",
+    "en": "Rain, forest, sea and fireside in long, music-free videos, always in the same order every day."
+  },
+  "lang": "multi",
+  "category": "music",
+  "timezone": "America/Sao_Paulo",
+  "tags": [
+    "calm",
+    "tea"
+  ],
+  "fallback": "natureza_paisagens",
+  "schedule": [
+    {
+      "days": "daily",
+      "start": "00:00",
+      "end": "04:00",
+      "program": "natureza_chuva"
+    },
+    {
+      "days": "daily",
+      "start": "04:00",
+      "end": "07:00",
+      "program": "natureza_floresta"
+    },
+    {
+      "days": "daily",
+      "start": "07:00",
+      "end": "10:00",
+      "program": "natureza_paisagens"
+    },
+    {
+      "days": "daily",
+      "start": "10:00",
+      "end": "13:00",
+      "program": "natureza_mar"
+    },
+    {
+      "days": "daily",
+      "start": "13:00",
+      "end": "16:00",
+      "program": "natureza_floresta"
+    },
+    {
+      "days": "daily",
+      "start": "16:00",
+      "end": "19:00",
+      "program": "natureza_paisagens"
+    },
+    {
+      "days": "daily",
+      "start": "19:00",
+      "end": "21:00",
+      "program": "natureza_lareira"
+    },
+    {
+      "days": "daily",
+      "start": "21:00",
+      "end": "24:00",
+      "program": "natureza_chuva"
+    }
+  ],
+  "programs": {
+    "natureza_floresta": {
+      "title": {
+        "pt": "Despertar da Floresta",
+        "en": "Forest Awakening"
+      },
+      "description": {
+        "pt": "Passarinhos, riachos e cachoeiras gravados de verdade na mata, sem nenhuma música por cima.",
+        "en": "Real birdsong, brooks and waterfalls recorded in the woods, with no music layered on top."
+      },
+      "creator": "johnnielawson",
+      "creatorUrl": "https://www.youtube.com/@johnnielawson",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLSL6QA1BpX0I",
+          "title": "100% Real Nature Sounds - 8 Hour videos"
+        },
+        {
+          "type": "video",
+          "id": "K3nD7GC-VnI",
+          "title": "Relaxing Forest Waterfall Nature Sounds with Birds Chirping for Sleeping-Calm Birdsong sound"
+        },
+        {
+          "type": "video",
+          "id": "5l5yWrMpX7E",
+          "title": "Relaxing Nature Sounds for Sleeping - Calming Birds Chirping Meditation & Water Sound for Studying"
+        },
+        {
+          "type": "video",
+          "id": "2G8LAiHSCAs",
+          "title": "Forest Birdsong Nature Sounds-Relaxing Bird Sounds for Sleeping-Calming Birds Chirping Ambience"
+        },
+        {
+          "type": "video",
+          "id": "d0tU18Ybcvk",
+          "title": "Forest River Nature Sounds-Gentle Stream Sleeping Sound-Natural Calming Meditation Birdsong Ambience"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1800,
+        "maxSeconds": 0
+      }
+    },
+    "natureza_paisagens": {
+      "title": {
+        "pt": "Janelas do Mundo",
+        "en": "Windows on the World"
+      },
+      "description": {
+        "pt": "Praias, florestas tropicais e montanhas filmadas em 4K, só com o som do próprio lugar.",
+        "en": "Beaches, rainforests and mountains filmed in 4K, with only the sound of the place itself."
+      },
+      "creator": "Nature Relaxation Films",
+      "creatorUrl": "https://www.youtube.com/@naturerelaxationfilms",
+      "sources": [
+        {
+          "type": "playlist",
+          "id": "PLdhB2hC90YEtzqvf0Tg1yX9WqsRQpUzd4",
+          "title": "SIGNATURE FILMS WITH NATURE SOUNDS | by Nature Relaxation™"
+        },
+        {
+          "type": "video",
+          "id": "SS5Mm8cysk8",
+          "title": "\"A Day In Paradise\" (No Music) 4.5 Hour Pure Nature Relaxation Film - Fiji HD [Remastered 4K]"
+        },
+        {
+          "type": "video",
+          "id": "rV_ERKtNyNA",
+          "title": "8 Hours of Beautiful Birds (No Music) 4K Nature Relaxation™ - Washington State"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1800,
+        "maxSeconds": 0
+      }
+    },
+    "natureza_mar": {
+      "title": {
+        "pt": "Beira-Mar",
+        "en": "By the Sea"
+      },
+      "description": {
+        "pt": "Ondas quebrando na areia de praias reais filmadas em 4K, por horas a fio, para respirar no ritmo da maré.",
+        "en": "Waves rolling onto real beaches filmed in 4K, for hours on end, to breathe along with the tide."
+      },
+      "creator": "Nature Relaxation Films",
+      "creatorUrl": "https://www.youtube.com/@naturerelaxationfilms",
+      "sources": [
+        {
+          "type": "video",
+          "id": "gnMajPQgkiA",
+          "title": "12 HOUR 4K Ocean Waves Video & Sounds: Perfect Beach Scene \"White Sand, Blue Water\" Fiji Islands"
+        },
+        {
+          "type": "video",
+          "id": "IK0fb-0IeSY",
+          "title": "Paradise Beach 🏝️ 8HR Nature Relaxation™ Scene + Wave Sounds in 4K"
+        },
+        {
+          "type": "video",
+          "id": "synvRrWQMMI",
+          "title": "White Sand, Blue Water & Waves [4K UHD] 2 Hours - Fiji Islands - Nature Relaxation™"
+        },
+        {
+          "type": "video",
+          "id": "tPB4pHd8Frw",
+          "title": "“Blue Lagoon Vista” 4K 2 Hour Nature Scene: Tropical Beach, Palm Tree, Blue Sky & White Sand - Fiji"
+        },
+        {
+          "type": "video",
+          "id": "-1izmrnJ_78",
+          "title": "2 Hour Paradise Beach Scene in HD | Nature Relaxation™ Still Video from Fiji Islands"
+        },
+        {
+          "type": "video",
+          "id": "7bHltyWh_Qc",
+          "title": "2 HR 4K Still Nature Video \"Sparkling Coastal Waves\" Ocean Beach, San Diego"
+        },
+        {
+          "type": "video",
+          "id": "w6P-AaGwTMM",
+          "title": "2 HR 4K Nature: \"Crystal Pier Sunset\" San Diego Pacific Beach Real Time Relaxation Video"
+        },
+        {
+          "type": "video",
+          "id": "PkU4a6jJpJ0",
+          "title": "PERFECT CARIBBEAN BEACH in 4K | Antigua | 1 HR Static Screensaver Scene by Nature Relaxation™"
+        },
+        {
+          "type": "video",
+          "id": "-eXfXTA1P2M",
+          "title": "The Perfect 4K Beach Scene: Fiji 1 Hour Glistening Island Beach plus Nature Sounds UHD"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1800,
+        "maxSeconds": 0
+      }
+    },
+    "natureza_chuva": {
+      "title": {
+        "pt": "Chuva Mansa",
+        "en": "Gentle Rain"
+      },
+      "description": {
+        "pt": "Chuva fina no telhado, na janela e na mata, sem trovões e com tela escurecida para quem já vai dormir.",
+        "en": "Soft rain on roofs, windows and woods, with no thunder and a darkened screen for anyone heading to bed."
+      },
+      "creator": "The Relaxed Guy",
+      "creatorUrl": "https://www.youtube.com/@therelaxedguy",
+      "sources": [
+        {
+          "type": "video",
+          "id": "Yp60yUb6nYo",
+          "title": "Rain Sounds for Sleeping - 8 Hours of Gentle Night Rain + Dark Screen"
+        },
+        {
+          "type": "video",
+          "id": "c1XOgrBz6sU",
+          "title": "10 HOURS Gentle Rain Sounds on Window | Calm Rain | Black Screen Rain for Sleep, Study"
+        },
+        {
+          "type": "video",
+          "id": "7JyE47-Ykjo",
+          "title": "Gentle Night Rain 12 HOURS Rain Sounds for Sleeping - DARK SCREEN to Sleep Fast & End Insomnia"
+        },
+        {
+          "type": "video",
+          "id": "nBD-4ZDWJr8",
+          "title": "8 HOURS Gentle Rain at Night,  Rain, Raining. Soothing Rain for Sleep, Noise Block,Headaches, Study,"
+        },
+        {
+          "type": "video",
+          "id": "q76bMs-NwRk",
+          "title": "3 Hours of Gentle Night Rain, Rain Sounds for Sleeping - Dark Screen to Beat insomnia, Relax, Study"
+        },
+        {
+          "type": "video",
+          "id": "og7GStKOr_o",
+          "title": "Gentle Rain in Mountains 4K, Sound of Rain with Darkened Screen for Sleep, Relaxing, Study, insomnia"
+        },
+        {
+          "type": "video",
+          "id": "8Jvl_ELHYng",
+          "title": "RAIN on a Tin Roof 8hrs, Sound of Rain on a Roof to Relax, Sleep, Study, reduce Stress & Insomnia"
+        },
+        {
+          "type": "video",
+          "id": "xRM65RZEwzo",
+          "title": "Gentle Rain on Leaves to Sleep Fast. Gentle Rain Sounds for Insomnia Relief | to Relax, Study"
+        },
+        {
+          "type": "video",
+          "id": "Ix7jCfjAFEg",
+          "title": "Gentle Rain on Leaves to Beat Insomnia, Rain Sounds to Sleep Quickly, Study Better, Relax me"
+        },
+        {
+          "type": "video",
+          "id": "yjG_kqE9Wtw",
+          "title": "Rainy Day in Forest 10hrs. Peaceful RAIN sounds for relaxation and Sleep | Rain Showers in Forest"
+        },
+        {
+          "type": "video",
+          "id": "fG93pDVRQuQ",
+          "title": "Gentle Rain at Misty Lake for 10 Hours for Relaxing, Sleeping, Studying. RAIN Sounds, Sound of Rain"
+        },
+        {
+          "type": "video",
+          "id": "J0rb56Wegq4",
+          "title": "Soft Rain Sounds in Countryside 10 Hours, Sound of Rain to Relax, Sleep, Study, Beat insomnia"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1800,
+        "maxSeconds": 0
+      }
+    },
+    "natureza_lareira": {
+      "title": {
+        "pt": "Lareira Acesa",
+        "en": "Fireside"
+      },
+      "description": {
+        "pt": "Uma lareira estalando devagar para aquecer o fim do dia, só com o som do fogo.",
+        "en": "A slowly crackling fireplace to warm up the end of the day, with nothing but the sound of the fire."
+      },
+      "creator": "Lofi Girl",
+      "creatorUrl": "https://www.youtube.com/@LofiGirl",
+      "sources": [
+        {
+          "type": "live",
+          "id": "q_4KI-ChIIs",
+          "title": "fireplace ambience 🔥 cozy sound to chill to"
+        },
+        {
+          "type": "video",
+          "id": "3YvRSHMhNmo",
+          "title": "12 hours of crackling fireplace 🔥 cozy ambience to chill/sleep to"
+        }
+      ],
+      "filter": {
+        "minSeconds": 1800,
+        "maxSeconds": 0
+      }
+    }
+  }
+}
