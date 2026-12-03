@@ -154,8 +154,18 @@ export interface GradeProblem {
 export const GRADE_ISSUE_TITLE = 'Vídeos indisponíveis na grade';
 export const GRADE_ISSUE_LABEL = 'grade';
 export const GRADE_ISSUE_MARKER = '<!-- chiquinhatv:grade-revalidation -->';
-const IDS_MARKER_RE = /<!-- chiquinhatv:ids ([A-Za-z0-9_,-]*) -->/;
+const IDS_MARKER_RE = /<!-- chiquinhatv:ids ([A-Za-z0-9_,-]*)(?: truncated)? -->/;
 const MAX_ROWS = 200;
+/**
+ * GitHub refuses issue bodies over 65,536 characters (422), and a body that is always too big would make every
+ * weekly run fail while the breakage lasts. The body is kept under this budget (JS length counts UTF-16 units, at
+ * least as many as GitHub's characters).
+ */
+export const MAX_BODY_CHARS = 60_000;
+/** Ids kept in the hidden marker (about 12 characters each); ids beyond it simply count as new next week. */
+export const MAX_MARKER_IDS = 1500;
+/** Programs listed in the "left without any playable video" warning. */
+const MAX_EMPTIED = 30;
 
 export const REASON_LABELS: Record<ProblemReason, string> = {
   'not-found': 'Removido, privado ou inexistente',
@@ -216,9 +226,10 @@ export interface GradeIssueMeta {
   units: number;
 }
 
-/** Hidden list of the problem ids, so the next run can tell what is new. */
+/** Hidden list of the problem ids, so the next run can tell what is new (capped at `MAX_MARKER_IDS`). */
 export function problemIdsMarker(problems: GradeProblem[]): string {
-  return `<!-- chiquinhatv:ids ${problems.map((p) => p.videoId).join(',')} -->`;
+  const ids = problems.slice(0, MAX_MARKER_IDS).map((p) => p.videoId);
+  return `<!-- chiquinhatv:ids ${ids.join(',')}${problems.length > ids.length ? ' truncated' : ''} -->`;
 }
 
 export function problemIdsFromBody(body: string | null | undefined): string[] {
@@ -253,11 +264,12 @@ export function buildGradeIssueBody(
       );
     }
   }
-  const shown = rows.slice(0, MAX_ROWS);
   const emptied = emptiedPrograms(grade, problems);
   const partial = meta.checked < meta.total;
+  const channelList = (channels: number[]): string =>
+    channels.length > 10 ? `${channels.slice(0, 10).join(', ')}…` : channels.join(', ');
 
-  return [
+  const head = [
     GRADE_ISSUE_MARKER,
     problemIdsMarker(problems),
     `A revalidação semanal encontrou **${plural(problems.length, 'vídeo', 'vídeos')}** com problema na grade publicada ` +
@@ -268,18 +280,21 @@ export function buildGradeIssueBody(
           `> [!WARNING]`,
           `> ${emptied.length === 1 ? 'Este programa ficou' : 'Estes programas ficaram'} sem nenhum vídeo tocável. O próximo ` +
             '`npm run grade:build` vai falhar até ganharem novas fontes:',
-          ...emptied.map(
-            (p) => `> - ${mdInline(p.title, 60)} (${code(p.programId)}, canal ${p.channels.join(', ')})`,
-          ),
+          ...emptied
+            .slice(0, MAX_EMPTIED)
+            .map(
+              (p) => `> - ${mdInline(p.title, 60)} (${code(p.programId)}, canal ${channelList(p.channels)})`,
+            ),
+          ...(emptied.length > MAX_EMPTIED
+            ? [`> …e mais ${plural(emptied.length - MAX_EMPTIED, 'programa', 'programas')}.`]
+            : []),
           '',
         ]
       : []),
     '| Canal | Programa | Vídeo | Motivo |',
     '| --- | --- | --- | --- |',
-    ...shown,
-    ...(rows.length > shown.length
-      ? ['', `…e mais ${plural(rows.length - shown.length, 'linha', 'linhas')}.`]
-      : []),
+  ];
+  const tail = [
     '',
     '**O que fazer**',
     '',
@@ -292,7 +307,22 @@ export function buildGradeIssueBody(
       `${partial ? ` de ${meta.total.toLocaleString('pt-BR')} (a grade é revisada em partes, semana a semana)` : ''}` +
       ` · ${plural(meta.units, 'unidade', 'unidades')} da cota da YouTube Data API. ` +
       'Esta issue é atualizada pelo Worker toda segunda-feira e fechada sozinha quando tudo voltar ao normal.</sub>',
-  ].join('\n');
+  ];
+
+  // Rows fill what is left of the budget (and at most MAX_ROWS); the rest is summarized in one line.
+  const size = (lines: string[]): number => lines.reduce((n, line) => n + line.length + 1, 0);
+  let budget = MAX_BODY_CHARS - size(head) - size(tail) - 64;
+  const shown: string[] = [];
+  for (const row of rows.slice(0, MAX_ROWS)) {
+    if (row.length + 1 > budget) break;
+    budget -= row.length + 1;
+    shown.push(row);
+  }
+  const more =
+    rows.length > shown.length
+      ? ['', `…e mais ${plural(rows.length - shown.length, 'linha', 'linhas')}.`]
+      : [];
+  return [...head, ...shown, ...more, ...tail].join('\n');
 }
 
 /** A comment for an existing issue, only when new problems appeared (comments notify watchers; edits do not). */

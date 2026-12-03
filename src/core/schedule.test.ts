@@ -156,9 +156,70 @@ describe('resolveSlot', () => {
     expect(a.replaced?.id).toBe(base.episode.id);
     expect(a.episode.id).not.toBe(base.episode.id);
     expect(a.episode.id).toBe(b.episode.id);
+    expect(a.unplayable).toBeUndefined();
+    // The stand-in starts with the broken episode's slot, and plays from the same second of it.
     expect(a.episodeStart).toBe(base.episodeStart);
-    expect(a.episodeEnd).toBe(base.episodeEnd);
-    expect(a.playFrom).toBe(base.offset % a.episode.duration);
+    expect(a.episodeEnd).toBeLessThanOrEqual(base.episodeEnd);
+    expect(a.playFrom).toBe(base.offset);
+    // The rest of the day does not move: the next scheduled episode starts when it always did.
+    const next = resolveSlot(channel, programs, base.episodeEnd)!;
+    expect(resolveSlot(channel, programs, base.episodeEnd, failed)!.episodeStart).toBe(next.episodeStart);
+  });
+
+  it('chains stand-ins across the whole broken slot, with no dead air', () => {
+    for (const minute of [0, 20, 40]) {
+      const base = resolveSlot(channel, programs, at(7, minute))!;
+      const failed = new Set([base.episode.id]);
+      let t = base.episodeStart;
+      let pieces = 0;
+      while (t < base.episodeEnd) {
+        const s = resolveSlot(channel, programs, t, failed)!;
+        expect(s.replaced?.id).toBe(base.episode.id);
+        expect(s.episodeStart).toBe(t);
+        expect(s.playFrom).toBe(0);
+        expect(s.episodeEnd).toBeGreaterThan(t);
+        // A stand-in never runs past its own length: the engine reloads at each piece instead of going quiet.
+        expect(s.episodeEnd - s.episodeStart).toBeLessThanOrEqual(s.episode.duration * 1000);
+        if (s.episodeEnd < base.episodeEnd) expect(s.nextEpisode?.start).toBe(s.episodeEnd);
+        t = s.episodeEnd;
+        pieces++;
+      }
+      expect(t).toBe(base.episodeEnd);
+      expect(pieces).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps a short stand-in playing through a long live airing (same answer on every device)', () => {
+    const lofi: Channel = {
+      ...channel,
+      id: 'lofi',
+      fallback: 'mixes',
+      schedule: [{ days: 'daily', start: '09:00', end: '12:00', program: 'streams' }],
+    };
+    const progs: Record<string, Program> = { streams: program('streams', [0, 0], true), mixes: program('mixes', [1800]) };
+    const failed = new Set(progs.streams!.episodes.map((e) => e.id));
+    const key = (s: { episode: { id: string }; episodeStart: number }) => `${s.episode.id}|${s.episodeStart}`;
+
+    const s0900 = resolveSlot(lofi, progs, at(9, 0), failed)!;
+    const s0929 = resolveSlot(lofi, progs, at(9, 29), failed)!;
+    const s0931 = resolveSlot(lofi, progs, at(9, 31), failed)!;
+    const s1035 = resolveSlot(lofi, progs, at(10, 35), failed)!;
+    const s1150 = resolveSlot(lofi, progs, at(11, 50), failed)!;
+
+    expect(s0900.episode.id).toBe(progs.mixes!.episodes[0]!.id);
+    expect(s0900.replaced?.live).toBe(true);
+    expect(key(s0929)).toBe(key(s0900));
+    expect(s0929.playFrom).toBe(29 * 60);
+    expect(s0900.episodeEnd).toBe(at(9, 30));
+    expect(s0900.nextEpisode).toEqual({ episode: progs.mixes!.episodes[0], start: at(9, 30) });
+
+    // A new piece every 30 minutes: the engine sees a new key and reloads instead of showing an intermission.
+    expect(key(s0931)).not.toBe(key(s0900));
+    expect([s0931.episodeStart, s0931.episodeEnd, s0931.playFrom]).toEqual([at(9, 30), at(10, 0), 60]);
+    expect([s1035.episodeStart, s1035.episodeEnd, s1035.playFrom]).toEqual([at(10, 30), at(11, 0), 300]);
+    expect([s1150.episodeStart, s1150.episodeEnd, s1150.playFrom]).toEqual([at(11, 30), at(12, 0), 1200]);
+    expect(s1150.nextEpisode).toBeNull();
+    expect(resolveSlot(lofi, progs, at(11, 50), new Set(failed))).toEqual(s1150);
   });
 
   it('falls back to the fallback program when the whole program is broken', () => {
@@ -166,6 +227,26 @@ describe('resolveSlot', () => {
     const slot = resolveSlot(channel, programs, at(7, 0), failed)!;
     expect(slot.episode.id.startsWith('night')).toBe(true);
     expect(episodePool(channel, programs, 'morning')).toHaveLength(3);
+  });
+
+  it('looks for a stand-in in the other programs of the channel before giving up', () => {
+    const failed = new Set([...programs.morning!.episodes, ...programs.night!.episodes].map((e) => e.id));
+    const slot = resolveSlot(channel, programs, at(7, 0), failed)!;
+    expect(slot.episode.id.startsWith('afternoon')).toBe(true);
+    expect(slot.replaced?.id.startsWith('morning')).toBe(true);
+    expect(slot.unplayable).toBeUndefined();
+  });
+
+  it('marks the slot unplayable when nothing on the channel can play (no known-broken video handed out)', () => {
+    const solo: Channel = { ...channel, id: 'solo', fallback: 'night', schedule: [] };
+    const failed = new Set(programs.night!.episodes.map((e) => e.id));
+    const slot = resolveSlot(solo, programs, at(7, 0), failed)!;
+    // The airing is still described (the guide needs it), but the engine must not load it.
+    expect(slot.airing.programId).toBe('night');
+    expect(slot.episode.id).toBe(programs.night!.episodes[0]!.id);
+    expect(slot.replaced).toBeUndefined();
+    expect(slot.unplayable).toBe(true);
+    expect(resolveSlot(solo, programs, at(7, 0))!.unplayable).toBeUndefined();
   });
 
   it('lets a live stream fill the whole airing', () => {

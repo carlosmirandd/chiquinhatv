@@ -20,8 +20,11 @@ export const CHANNEL_ID_RE = /^UC[A-Za-z0-9_-]{22}$/;
 const HANDLE_RE = /^@[\p{L}\p{N}._·-]{3,30}$/u;
 /** Prefixes that identify a bare playlist id. */
 const PLAYLIST_PREFIX_RE = /^(?:PL|OLAK5uy_|UU|FL|LL|RD|UL|PU|EL|CL|SP|TL|WL|VLPL|VLOLAK5uy_)/;
-/** Auto-generated or personal lists the Data API cannot read with an API key (mixes, liked, watch later). */
-const UNREADABLE_PLAYLIST_RE = /^(?:RD|UL|LL|WL)/;
+/**
+ * Auto-generated, personal or temporary lists the Data API cannot read with an API key (mixes, liked, watch later,
+ * the watch queue TL…). Same list as src/data/youtubeUrls.ts.
+ */
+const UNREADABLE_PLAYLIST_RE = /^(?:RD|UL|LL|WL|TL)/;
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'music.youtube.com', 'youtube-nocookie.com']);
 
 /** Most items one playlist contributes (4 pages of 50): plenty for a TV program, with a bounded quota cost. */

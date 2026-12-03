@@ -7,6 +7,7 @@
  */
 import {
   MAX_IDS_PER_CALL,
+  MAX_PLAYLIST_ITEMS,
   VIDEO_ID_RE,
   YouTubeApiError,
   missingVideo,
@@ -143,6 +144,22 @@ export async function resolveRef(
     channelTitle: check.channelTitle,
     videos: [toResolvedVideo(check)],
   };
+}
+
+/**
+ * Worst-case quota cost of `resolveRef`, reserved from the daily budget before calling YouTube (the unused part is
+ * given back afterwards): 1 for a video; 9 for a playlist or a handle (1 for `playlists.list` or `channels.list`,
+ * plus up to 4 pages of `playlistItems.list` and 4 `videos.list` calls for 200 videos).
+ */
+export function maxResolveUnits(ref: YouTubeRef): number {
+  if (ref.kind === 'video') return 1;
+  const calls = Math.ceil(MAX_PLAYLIST_ITEMS / MAX_IDS_PER_CALL);
+  return 1 + calls + calls;
+}
+
+/** Worst-case quota cost of `lookupVideos`: one `videos.list` call per 50 ids. */
+export function maxVideosUnits(ids: readonly string[]): number {
+  return Math.max(1, Math.ceil(ids.length / MAX_IDS_PER_CALL));
 }
 
 /** Quota cost: 1 unit for up to 50 ids. */

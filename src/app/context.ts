@@ -49,7 +49,8 @@ export function createContext(): Omit<AppContext, 'player'> & { player: LivePlay
   const offset = clockOffset();
   const clock = new Clock(CONFIG.workerUrl);
   const now = () => clock.now() + offset;
-  const failed = new FailedVideos(now);
+  // Failure expiries count real elapsed time (they are saved for later visits): never the ?t= demo shift.
+  const failed = new FailedVideos(() => clock.now());
   const grade = new GradeService(bus);
 
   const ctx = {
@@ -74,8 +75,10 @@ export function createContext(): Omit<AppContext, 'player'> & { player: LivePlay
     zap(delta: 1 | -1) {
       const list = zappableChannels(grade.channels(), store.get());
       if (!list.length) return;
-      const idx = list.findIndex((c) => c.id === store.get().channelId);
-      const next = list[(idx + delta + list.length) % list.length] ?? list[0]!;
+      let idx = list.findIndex((c) => c.id === store.get().channelId);
+      // From a channel outside the list (hidden by a filter), CH+ starts at the first and CH− at the last.
+      if (idx < 0) idx = delta > 0 ? -1 : 0;
+      const next = list[(idx + delta + list.length) % list.length]!;
       ctx.tune(next.id);
     },
     lastChannel() {

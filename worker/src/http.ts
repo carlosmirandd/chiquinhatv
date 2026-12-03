@@ -4,7 +4,9 @@
  * CORS policy:
  * - a request without `Origin` (curl, server-to-server) is served without CORS headers;
  * - an allowed `Origin` gets `Access-Control-Allow-Origin: <origin>` + `Vary: Origin`;
- * - any other `Origin` is refused with 403 before the Worker spends YouTube quota or GitHub calls on it.
+ * - any other `Origin` is refused with 403 before the Worker spends YouTube quota or GitHub calls on it;
+ * - browsers leave `Origin` out of `<img>`/`<script>`/no-cors GETs and of navigations, so on the routes that spend
+ *   quota a request without `Origin` that another site started (`foreignBrowserRequest`) is refused too.
  *
  * `ALLOWED_ORIGINS` is a comma-separated list of exact origins (`https://example.github.io`), port wildcards
  * (`http://localhost:*`), leftmost-subdomain wildcards (`https://*.example.pages.dev`) or `*` (everyone).
@@ -76,6 +78,59 @@ export function decideCors(originHeader: string | null, rules: readonly OriginRu
   if (originHeader === null || originHeader === '') return { kind: 'none' };
   const origin = normalizeOrigin(originHeader);
   return origin && isOriginAllowed(origin, rules) ? { kind: 'allow', origin } : { kind: 'deny' };
+}
+
+/**
+ * True for a request without `Origin` that a browser made on behalf of ANOTHER site: an `<img>`, `<script>`,
+ * `<link>` or no-cors `fetch` subresource, or a navigation (link, frame, form GET) from another site. Such requests
+ * cannot read the answer, but each one would still spend YouTube quota from the visitor's own IP.
+ *
+ * Browsers send `Sec-Fetch-Site` (Chrome 76+, Firefox 90+, Safari 16.4+): `cross-site` and `same-site` mean another
+ * site; `same-origin` (the Worker's own pages) and `none` (typed in the address bar) are fine. Without it (older
+ * browsers), a `Referer` from an origin that is neither the Worker nor an allowed origin counts as another site.
+ * curl and servers send neither header and are served as before.
+ */
+export function foreignBrowserRequest(
+  headers: Headers,
+  selfOrigin: string,
+  rules: readonly OriginRule[],
+): boolean {
+  const site = headers.get('Sec-Fetch-Site')?.trim().toLowerCase();
+  if (site) return site === 'cross-site' || site === 'same-site';
+  const referer = headers.get('Referer');
+  const from = referer ? normalizeOrigin(referer) : null;
+  return !!from && from !== normalizeOrigin(selfOrigin) && !isOriginAllowed(from, rules);
+}
+
+/**
+ * Reads a request body as UTF-8 text, giving up (null) as soon as it passes `maxBytes`: a chunked upload without
+ * `Content-Length` is never buffered beyond the limit. `null` body = empty text.
+ */
+export async function readTextLimited(
+  body: ReadableStream<Uint8Array> | null,
+  maxBytes: number,
+): Promise<string | null> {
+  if (!body) return '';
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 /** Headers added to every response for an allowed origin. */

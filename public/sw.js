@@ -2,10 +2,12 @@
  * ChiquinhaTV service worker.
  *
  * Goals: open instantly, keep working on a flaky connection and show the app shell offline, while never storing
- * anything that belongs to YouTube (videos, thumbnails, API data) or to the viewer.
+ * anything that belongs to YouTube (videos, thumbnails) or to the viewer. grade.json does carry YouTube API data
+ * (titles, durations), which may not be kept for more than 30 days: a copy is stored and served only while its
+ * `generatedAt` is less than 30 days old, and deleted after that.
  *
  *   navigations (index, /kids/, privacidade, travar-tela)  network first (4 s), cached shell as fallback
- *   grade.json                                 network first (4 s), cached copy as fallback
+ *   grade.json                                 network first (4 s), cached copy (< 30 days old) as fallback
  *   /assets/* (hashed, immutable)              cache first
  *   other same-origin files (icons, manifests) stale-while-revalidate
  *
@@ -16,17 +18,26 @@
  * The version below is stamped at build time by scripts/build-pages.ts (hash of the built pages), so every deploy
  * installs a new worker; the page shows "Nova versão disponível" and activates it only when the viewer agrees
  * (message {type: 'SKIP_WAITING'}).
+ *
+ * Cache names carry the app's path (chiquinhatv-/chiquinhatv/-shell-<version>): CacheStorage belongs to the whole
+ * origin, so two deployments on one origin (user.github.io/chiquinhatv/ and user.github.io/chiquinhatv-beta/) must
+ * not delete each other's caches when they update.
  */
 const VERSION = '__BUILD_VERSION__';
-const PREFIX = 'chiquinhatv-';
-const SHELL = `${PREFIX}shell-${VERSION}`;
-const RUNTIME = `${PREFIX}runtime-${VERSION}`;
-const ASSETS = `${PREFIX}assets-${VERSION}`;
-const NETWORK_TIMEOUT_MS = 4000;
 
 /** App root, e.g. https://user.github.io/chiquinhatv/ (the worker lives at the root and controls it). */
 const ROOT = new URL('./', self.registration.scope).href;
 const at = (path) => new URL(path, ROOT).href;
+
+const PREFIX = `chiquinhatv-${new URL(ROOT).pathname}-`;
+const SHELL = `${PREFIX}shell-${VERSION}`;
+const RUNTIME = `${PREFIX}runtime-${VERSION}`;
+const ASSETS = `${PREFIX}assets-${VERSION}`;
+/** Names used by workers from before the names carried the path (chiquinhatv-shell-<version>…). */
+const UNSCOPED_CACHE = /^chiquinhatv-(?:shell|runtime|assets)-/;
+const NETWORK_TIMEOUT_MS = 4000;
+/** YouTube API data may be kept for at most 30 days (Developer Policies III.E.4). */
+const API_DATA_MAX_AGE_MS = 30 * 86_400_000;
 
 const ROOT_PAGE = at('./');
 const KIDS_PAGE = at('kids/');
@@ -56,7 +67,12 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const keep = new Set([SHELL, RUNTIME, ASSETS]);
       const names = await caches.keys();
-      await Promise.all(names.filter((n) => n.startsWith(PREFIX) && !keep.has(n)).map((n) => caches.delete(n)));
+      await Promise.all(names.filter((n) => isOldCache(n, keep)).map((n) => caches.delete(n)));
+      // A version that waited long before taking over may hold an expired grade.json (never fail activation over it).
+      await caches
+        .open(RUNTIME)
+        .then(freshCachedGrade)
+        .catch(() => undefined);
       if (self.registration.navigationPreload) {
         try {
           await self.registration.navigationPreload.enable();
@@ -126,7 +142,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.href.split('?')[0] === GRADE) {
-    event.respondWith(networkFirst(request, RUNTIME, GRADE));
+    event.respondWith(gradeNetworkFirst(request));
     return;
   }
   if (url.href.startsWith(ASSETS_DIR)) {
@@ -137,6 +153,14 @@ self.addEventListener('fetch', (event) => {
 });
 
 // ---------------------------------------------------------------------------------------------------------------
+
+/** An older version of this deployment's caches, or one from a worker that did not scope its names. */
+function isOldCache(name, keep) {
+  if (keep.has(name)) return false;
+  if (UNSCOPED_CACHE.test(name)) return true;
+  // Only <kind>-<version> right after our own prefix: never a cache of a deployment whose path merely starts like ours.
+  return name.startsWith(PREFIX) && /^(?:shell|runtime|assets)-[^/]*$/.test(name.slice(PREFIX.length));
+}
 
 async function precache() {
   const shell = await caches.open(SHELL);
@@ -173,7 +197,8 @@ async function precache() {
   await Promise.allSettled(
     SHELL_FILES.map(async (url) => {
       const res = await fetch(url, { cache: 'reload' });
-      if (res.ok) await (url.endsWith('.html') ? shell : runtime).put(url, res);
+      if (!res.ok || (url === GRADE && !(await isFreshGrade(res)))) return;
+      await (url.endsWith('.html') ? shell : runtime).put(url, res);
     }),
   );
 }
@@ -235,17 +260,37 @@ async function navigation(event) {
   }
 }
 
-async function networkFirst(request, cacheName, key) {
-  const cache = await caches.open(cacheName);
+/** grade.json: network first; on a slow or missing network, the cached copy while its data is fresh. */
+async function gradeNetworkFirst(request) {
+  const cache = await caches.open(RUNTIME);
   const network = fetch(request).then(async (res) => {
-    if (res.ok) await cache.put(key, res.clone());
+    if (res.ok && (await isFreshGrade(res))) await cache.put(GRADE, res.clone());
     return res;
   });
   try {
     return await withTimeout(network, NETWORK_TIMEOUT_MS);
   } catch {
-    return (await cache.match(key)) || network;
+    return (await freshCachedGrade(cache)) || network;
   }
+}
+
+/** True when a grade.json response was generated less than 30 days ago (its YouTube data may still be kept). */
+async function isFreshGrade(res) {
+  try {
+    const { generatedAt } = await res.clone().json();
+    return Date.now() - Date.parse(generatedAt) < API_DATA_MAX_AGE_MS;
+  } catch {
+    return false;
+  }
+}
+
+/** The cached grade.json while it is fresh; an expired copy is deleted, never served. */
+async function freshCachedGrade(cache) {
+  const hit = await cache.match(GRADE);
+  if (!hit) return undefined;
+  if (await isFreshGrade(hit)) return hit;
+  await cache.delete(GRADE);
+  return undefined;
 }
 
 async function cacheFirst(request, cacheName) {

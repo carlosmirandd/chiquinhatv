@@ -292,7 +292,12 @@ export function mountScreens(screen: HTMLElement, deps: ScreensDeps): Screens {
     const retry = button('btn btn--outline player-own__btn-light', 'refresh', t('common.retry'), () => {
       // The YouTube API never loaded (network, blocker): only a reload can bring the player back.
       if (!ctx.player.iframe && store.get().consented) location.reload();
-      else ctx.player.refresh();
+      else {
+        // Every video that could fill this slot failed on this device: forget those failures and try them again
+        // (otherwise the engine would keep showing this screen until they expire).
+        if (ctx.player.slot?.unplayable) ctx.failed.clear();
+        ctx.player.refresh();
+      }
     });
     const next = button('btn btn--primary', 'chevronRight', t('player.error.next'), () => ctx.zap(1));
     return {

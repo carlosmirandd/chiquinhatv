@@ -1,6 +1,10 @@
 /**
  * App state: one small observable store, persisted (partially) to localStorage.
  * Nothing leaves the browser.
+ *
+ * Several windows of the app can be open at once (the installed PWA and a browser tab, say). Each one writes only
+ * the keys it changed, merged into what is stored, so a window holding stale prefs never undoes another window's
+ * changes; and the data meant to be shared (SHARED) follows the other windows' changes live ('storage' event).
  */
 import type { CategoryId, Lang } from '../types';
 
@@ -100,6 +104,21 @@ const PERSISTED: (keyof AppState)[] = [
   'guideTimeZone',
 ];
 
+/**
+ * Persisted keys taken live from the other open windows: what the viewer set up and expects everywhere. The rest
+ * (channel tuned, sound, modes, guide filters and layout) belongs to each window; there the next load simply starts
+ * from the window that changed it last.
+ */
+const SHARED: (keyof AppState)[] = [
+  'lang',
+  'theme',
+  'favorites',
+  'reminders',
+  'bedtime',
+  'kidsSettings',
+  'consented',
+];
+
 export function defaultLang(): Lang {
   const langs = typeof navigator !== 'undefined' ? navigator.languages || [navigator.language] : [];
   return langs.some((l) => l?.toLowerCase().startsWith('pt')) || !langs.length ? 'pt' : 'en';
@@ -183,36 +202,85 @@ export function createStore<T extends object>(initial: T, onChange?: (s: T) => v
   };
 }
 
-function loadPersisted(): Partial<AppState> {
+/** The stored prefs object as is ({} when missing or unreadable). */
+function readStored(): Record<string, unknown> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const data = JSON.parse(raw) as Partial<AppState>;
-    const out: Partial<AppState> = {};
-    for (const k of PERSISTED) if (k in data) (out as Record<string, unknown>)[k] = data[k];
-    if (out.bedtime) out.bedtime = { ...DEFAULT_STATE.bedtime, ...out.bedtime };
-    if (out.kidsSettings) out.kidsSettings = { ...DEFAULT_STATE.kidsSettings, ...out.kidsSettings };
-    return out;
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') as unknown;
+    return data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>) : {};
   } catch {
     return {};
   }
 }
 
-let saveTimer: ReturnType<typeof setTimeout> | undefined;
-function persist(state: AppState): void {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try {
-      const out: Partial<AppState> = {};
-      for (const k of PERSISTED) (out as Record<string, unknown>)[k] = state[k];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
-    } catch {}
-  }, 150);
+/** The persisted keys of a stored prefs object, nested settings completed with their defaults. */
+function pickPersisted(data: Record<string, unknown>): Partial<AppState> {
+  const out: Partial<AppState> = {};
+  for (const k of PERSISTED) if (k in data) (out as Record<string, unknown>)[k] = data[k];
+  if (out.bedtime) out.bedtime = { ...DEFAULT_STATE.bedtime, ...out.bedtime };
+  if (out.kidsSettings) out.kidsSettings = { ...DEFAULT_STATE.kidsSettings, ...out.kidsSettings };
+  return out;
 }
 
+const SAVE_DELAY = 150;
+
 export function createAppStore(): Store<AppState> {
-  const saved = loadPersisted();
-  return createStore<AppState>({ ...DEFAULT_STATE, lang: defaultLang(), ...saved, guideDay: 0, hadGesture: false }, persist);
+  const saved = pickPersisted(readStored());
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  const initial: AppState = {
+    ...DEFAULT_STATE,
+    lang: defaultLang(),
+    ...saved,
+    guideDay: 0,
+    hadGesture: false,
+  };
+  const store = createStore<AppState>(initial, () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, SAVE_DELAY);
+  });
+
+  // Per key, the value this window last read from or wrote to storage. A key is written only when this window has
+  // changed it since, so the stale copies of other keys stay out of the write.
+  const known: Record<string, unknown> = {};
+  for (const k of PERSISTED) known[k] = store.get()[k];
+
+  function save(): void {
+    const state = store.get() as unknown as Record<string, unknown>;
+    const changed = PERSISTED.filter((k) => !same(state[k], known[k]));
+    if (!changed.length) return;
+    try {
+      const out = readStored();
+      for (const k of changed) out[k] = state[k];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
+      for (const k of changed) known[k] = state[k];
+    } catch {}
+  }
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', (e: Pick<StorageEvent, 'key' | 'newValue'>) => {
+      // Erased (e.g. "Apagar meus dados" in another window, which reloads it): nothing to take.
+      if (e.key !== STORAGE_KEY || e.newValue === null) return;
+      let remote: Partial<AppState>;
+      try {
+        const data = JSON.parse(e.newValue) as unknown;
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+        remote = pickPersisted(data as Record<string, unknown>);
+      } catch {
+        return;
+      }
+      const state = store.get() as unknown as Record<string, unknown>;
+      const patch: Record<string, unknown> = {};
+      for (const k of SHARED) {
+        if (!(k in remote)) continue;
+        // A change of this window not saved yet wins: it is written in a moment.
+        if (!same(state[k], known[k])) continue;
+        const value = (remote as Record<string, unknown>)[k];
+        known[k] = value;
+        if (!same(state[k], value)) patch[k] = value;
+      }
+      if (Object.keys(patch).length) store.set(patch as Partial<AppState>);
+    });
+  }
+  return store;
 }
 
 /** Small helper for modules that keep their own localStorage data. */

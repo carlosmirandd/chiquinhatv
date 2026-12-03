@@ -142,11 +142,12 @@ describe('toMetadataVideo', () => {
     });
   });
 
-  it('keeps the old title and duration of a video that disappeared, marked unavailable', () => {
+  describe('a video that disappeared', () => {
     const previous = {
       title: 'Antigo',
       duration: 200,
       channelTitle: 'Velho',
+      madeForKids: true,
       ok: true,
       checkedAt: daysAgo(7),
     };
@@ -159,13 +160,54 @@ describe('toMetadataVideo', () => {
       ok: false,
       reason: 'not-found',
     };
-    expect(toMetadataVideo(missing, previous, 'now')).toEqual({
-      title: 'Antigo',
-      duration: 200,
-      channelTitle: 'Velho',
-      ok: false,
-      reason: 'not-found',
-      checkedAt: 'now',
+
+    it('keeps the old title and duration, marked unavailable, with the date they were fetched', () => {
+      expect(toMetadataVideo(missing, previous, now.toISOString())).toEqual({
+        title: 'Antigo',
+        duration: 200,
+        channelTitle: 'Velho',
+        madeForKids: true,
+        ok: false,
+        reason: 'not-found',
+        checkedAt: daysAgo(7),
+      });
+    });
+
+    it('drops the old API data once it is 30 days old instead of re-stamping it', () => {
+      const old = { ...previous, checkedAt: daysAgo(30) };
+      expect(toMetadataVideo(missing, old, now.toISOString())).toEqual({
+        title: '',
+        duration: 0,
+        ok: false,
+        reason: 'not-found',
+        checkedAt: now.toISOString(),
+      });
+    });
+
+    it('expires through mergeMetadata 30 days after the data was really fetched', () => {
+      let metadata: Metadata = {
+        generatedAt: daysAgo(40),
+        playlists: {},
+        videos: { [A]: { ...previous, checkedAt: daysAgo(40) } },
+      };
+      // Week after week the curation still lists the deleted video: its API title must not live forever.
+      for (const day of [0, 7, 14, 45]) {
+        const at = new Date(now.getTime() + day * 86_400_000);
+        const videos = { [A]: toMetadataVideo(missing, metadata.videos[A], at.toISOString()) };
+        metadata = mergeMetadata({ previous: metadata, playlists: {}, videos, now: at }).metadata;
+        expect(metadata.videos[A]).toMatchObject({ title: '', duration: 0, ok: false, reason: 'not-found' });
+        expect(metadata.videos[A]).not.toHaveProperty('channelTitle');
+      }
+    });
+  });
+
+  it('never copies older API fields into a fresh verdict', () => {
+    const previous = { title: 'Antigo', duration: 200, channelTitle: 'Velho', madeForKids: true, ok: true, checkedAt: daysAgo(40) };
+    expect(toMetadataVideo(check(A, { channelTitle: '' }), previous, now.toISOString())).toEqual({
+      title: `Vídeo ${A}`,
+      duration: 300,
+      ok: true,
+      checkedAt: now.toISOString(),
     });
   });
 

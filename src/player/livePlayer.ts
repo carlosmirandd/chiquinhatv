@@ -32,9 +32,19 @@ export interface LivePlayerDeps {
 
 /** Seconds of drift tolerated before seeking (keyframe seeks are ~2 s early; ads push us late). */
 const DRIFT_TOLERANCE = 6;
-/** Seconds without reaching PLAYING before the load is retried, then the video is skipped. */
+/**
+ * Seconds without reaching PLAYING before the load is retried, then the video is skipped. Counted from the first
+ * load of the episode (the retry does not restart it) on the monotonic clock, so a clock correction is not a stall.
+ */
 const STALL_RETRY = 15;
 const STALL_SKIP = 35;
+/**
+ * Seconds a load may stay UNSTARTED (or CUED) before it counts as a refused autoplay: some browsers refuse it without
+ * YouTube sending onAutoplayBlocked. Shorter than STALL_RETRY, so such a load is never reloaded in a loop.
+ */
+const AUTOPLAY_WAIT = 8;
+/** Milliseconds to wait for the embed's onReady before showing the error screen (embed host blocked). */
+const READY_TIMEOUT = 20_000;
 
 /** bedtime / sleep timer / daily screen-time limit / kids "tap to continue" between programs / manual. */
 export type PowerReason = 'bedtime' | 'sleep' | 'limit' | 'hold' | 'manual';
@@ -42,11 +52,22 @@ export type PowerReason = 'bedtime' | 'sleep' | 'limit' | 'hold' | 'manual';
 export class LivePlayer {
   private player: YTPlayer | null = null;
   private ready = false;
+  /** The YouTube API or the embed could not be loaded: the error screen stays until the embed gets ready. */
+  private initFailed = false;
   private loadedKey = '';
+  /** Video id passed to the last loadVideoById (empty while nothing of ours is loading). */
+  private loadedId = '';
   /** Episode that ended before its slot: the player is stopped and our own "up next" screen is shown. */
   private endedKey = '';
+  /** performance.now() of the episode's first load (kept by the stall retry). */
   private loadedAt = 0;
+  /** performance.now() since which the load has been seen UNSTARTED/CUED without a break (0: not seen). */
+  private unstartedSince = 0;
   private retried = false;
+  /** Bumped for every YouTube player created: events and timers of a replaced player are ignored. */
+  private generation = 0;
+  /** Captions preference the current player was created with (cc_load_policy is fixed at creation). */
+  private builtCaptions: boolean | null = null;
   private playingConfirmed = false;
   private powered = true;
   private powerReason: PowerReason | undefined;
@@ -73,25 +94,14 @@ export class LivePlayer {
     store.select((s) => s.muted, () => this.applyAudio());
     store.select((s) => s.volume, () => this.applyAudio());
     store.select((s) => s.hadGesture, () => this.applyAudio());
-    store.select((s) => s.captions, (on) => this.applyCaptions(on));
+    store.select((s) => s.captions, (on) => this.onCaptionsPref(on));
     store.select((s) => s.channelId, () => {
       this.retriedError.clear();
       this.sync(true);
     });
 
-    // Autoplay only while at least half of the player is on screen.
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(
-        (entries) => {
-          const e = entries[entries.length - 1];
-          if (!e) return;
-          const wasVisible = this.visible;
-          this.visible = e.intersectionRatio >= 0.5;
-          if (this.visible && !wasVisible) this.sync(true);
-        },
-        { threshold: [0, 0.5, 1] },
-      ).observe(host);
-    }
+    // Autoplay only while at least half of the player is on screen (below the sticky header).
+    this.observeVisibility();
 
     // No background play: stop when the page is hidden, re-tune live when it comes back.
     document.addEventListener('visibilitychange', () => {
@@ -100,11 +110,29 @@ export class LivePlayer {
     });
   }
 
-  /** Create the YouTube player. Call only after the viewer consented (privacy policy + YouTube Terms). */
+  /**
+   * Create the YouTube player. Call only after the viewer consented (privacy policy + YouTube Terms).
+   * Rejects when the IFrame API cannot load or the embed never gets ready; the engine then stays on the error
+   * screen (whose Retry reloads the page), and still comes back by itself if the embed gets ready later.
+   */
   async init(): Promise<void> {
     if (this.player) return;
+    try {
+      await this.create();
+    } catch (err) {
+      this.initFailed = true;
+      this.sync(true);
+      throw err;
+    }
+    this.sync(true);
+  }
+
+  private async create(): Promise<void> {
+    const gen = ++this.generation;
+    const current = () => gen === this.generation;
     const YT = await loadYouTubeApi();
     const s = this.deps.store.get();
+    this.builtCaptions = s.captions;
     // Documented "existing iframe" route, so we can use the privacy-enhanced host (youtube-nocookie.com).
     const params = new URLSearchParams({
       enablejsapi: '1',
@@ -122,7 +150,8 @@ export class LivePlayer {
     });
     const iframe = document.createElement('iframe');
     iframe.id = 'yt-player';
-    iframe.src = `${YT_HOST}/embed/${this.current?.episode.id ?? ''}?${params}`;
+    const first = this.current && !this.current.unplayable ? this.current.episode.id : '';
+    iframe.src = `${YT_HOST}/embed/${first}?${params}`;
     iframe.title = 'YouTube';
     iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -130,32 +159,141 @@ export class LivePlayer {
     iframe.tabIndex = -1;
     this.mount.replaceChildren(iframe);
 
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
+      // A player replaced meanwhile (see rebuild) settles quietly: only the current one may report a failure.
+      const timer = setTimeout(
+        () => (current() ? reject(new Error('YouTube player did not get ready')) : resolve()),
+        READY_TIMEOUT,
+      );
       this.player = new YT.Player(iframe, {
         events: {
           onReady: () => {
+            if (!current()) return;
+            clearTimeout(timer);
             this.ready = true;
             this.applyAudio();
+            this.host.classList.add('has-player');
+            if (this.initFailed) {
+              // Ready after init() gave up (slow network): the player works after all.
+              this.initFailed = false;
+              this.sync(true);
+            }
+            // The captions preference changed while this player was getting ready.
+            if (this.deps.store.get().captions !== this.builtCaptions) setTimeout(() => void this.rebuild(), 0);
             resolve();
           },
-          onStateChange: (e) => this.onState(e.data),
-          onError: (e) => this.onError(e.data),
-          onAutoplayBlocked: () => {
-            this.deps.store.set({ muted: true });
-            try {
-              this.player?.mute();
-              this.player?.playVideo();
-            } catch {}
-            // If even muted autoplay is refused (e.g. iOS Low Power Mode), the UI offers "tap to watch".
-            setTimeout(() => {
-              if (this.status !== 'playing') this.setStatus('blocked');
-            }, 1500);
-          },
+          onStateChange: (e) => current() && this.onState(e.data),
+          onError: (e) => current() && this.onError(e.data),
+          onAutoplayBlocked: () => current() && this.autoplayRefused(),
         },
       });
     });
-    this.host.classList.add('has-player');
+  }
+
+  /**
+   * Captions are set with the documented player parameters (cc_load_policy, cc_lang_pref), which only apply when the
+   * player is created: a new preference re-creates the player, which then re-tunes live.
+   */
+  private onCaptionsPref(on: boolean): void {
+    // Not ready yet: onReady compares the preference with the one the player was built with.
+    if (this.player && this.ready && on !== this.builtCaptions) void this.rebuild();
+  }
+
+  /** Replace the YouTube player by a new one (same mount, current preferences) and re-tune live. */
+  private async rebuild(): Promise<void> {
+    const old = this.player;
+    if (!old || !this.ready) return;
+    this.ready = false;
+    this.player = null;
+    this.loadedKey = '';
+    this.loadedId = '';
+    this.host.classList.remove('has-player');
+    try {
+      old.destroy();
+    } catch {}
+    const created = this.create(); // bumps the generation now: the old player's events no longer count
     this.sync(true);
+    try {
+      await created;
+    } catch (err) {
+      console.warn('[player] the player could not be re-created', err);
+      this.initFailed = true;
+    }
+    this.sync(true);
+  }
+
+  /**
+   * The browser refused autoplay (onAutoplayBlocked): retry muted, and if even that is refused (e.g. iOS Low Power
+   * Mode) offer "tap to watch". Only for a load of ours that is still waiting to start on screen: never restart a
+   * video stopped meanwhile (a sheet, the TV off, a hidden tab), nor cover an error or an intermission.
+   */
+  private autoplayRefused(): void {
+    if (!this.waitingToPlay()) return;
+    this.deps.store.set({ muted: true });
+    try {
+      this.player?.mute();
+      this.player?.playVideo();
+    } catch {}
+    const key = this.loadedKey;
+    setTimeout(() => {
+      const waiting = this.status === 'tuning' || this.status === 'paused';
+      if (waiting && key === this.loadedKey && this.waitingToPlay()) this.setStatus('blocked');
+    }, 1500);
+  }
+
+  /** A load of ours is waiting to start: TV on, nothing covering the player, tab shown, player on screen. */
+  private waitingToPlay(): boolean {
+    return (
+      this.powered &&
+      !this.holds.size &&
+      !document.hidden &&
+      this.visible &&
+      !!this.loadedKey &&
+      !this.playingConfirmed &&
+      !this.isStale()
+    );
+  }
+
+  /**
+   * Visibility of the player for the "at least half on screen" rule, measured below the sticky, translucent app
+   * header (it covers the top of the page): the observer's root is inset by the header's height, re-measured when
+   * the header resizes.
+   */
+  private observeVisibility(): void {
+    if (!('IntersectionObserver' in window)) return;
+    const header = document.getElementById('app-header');
+    let observer: IntersectionObserver | null = null;
+    let inset = -1;
+    const observe = (): void => {
+      const height = Math.max(0, Math.round(header?.getBoundingClientRect().height ?? 0));
+      if (height === inset) return;
+      inset = height;
+      observer?.disconnect();
+      observer = new IntersectionObserver((entries) => this.onVisibility(entries), {
+        rootMargin: `${-height}px 0px 0px 0px`,
+        threshold: [0, 0.5, 1],
+      });
+      observer.observe(this.host);
+    };
+    observe();
+    if (header && 'ResizeObserver' in window) new ResizeObserver(observe).observe(header);
+  }
+
+  private onVisibility(entries: readonly { intersectionRatio: number }[]): void {
+    const e = entries[entries.length - 1];
+    if (!e) return;
+    const wasVisible = this.visible;
+    this.visible = e.intersectionRatio >= 0.5;
+    if (this.visible && !wasVisible) {
+      // Back on screen: a load still waiting to start gets a fresh wait (time spent off-screen is not a stall).
+      if (!this.playingConfirmed) this.restartWait();
+      this.sync(true);
+    }
+  }
+
+  private restartWait(): void {
+    this.loadedAt = performance.now();
+    this.unstartedSince = 0;
   }
 
   get slot(): LiveSlot | null {
@@ -183,7 +321,9 @@ export class LivePlayer {
     }
   }
 
+  /** The player's iframe, or null while there is no usable player (not created, or the embed never got ready). */
   get iframe(): HTMLIFrameElement | null {
+    if (this.initFailed) return null;
     try {
       return this.player?.getIframe() ?? null;
     } catch {
@@ -207,6 +347,17 @@ export class LivePlayer {
     const p = this.player;
     const slot = this.current;
     if (!p || !slot || !this.powered || this.holds.size) return;
+    if (!this.loadedKey || slot.unplayable) {
+      // Nothing of ours is loaded (stopped off-screen, skipped, or nothing on this slot can play): never resume
+      // whatever the iframe still holds. Tune the slot instead; sync loads it, within this gesture, when allowed.
+      this.sync(true);
+      return;
+    }
+    if (!this.playingConfirmed) {
+      // "Tap to watch" after autoplay was refused: the wait for PLAYING starts now, not at the load.
+      this.restartWait();
+      this.retried = false;
+    }
     try {
       if (this.deps.store.get().hadGesture && !this.deps.store.get().muted) p.unMute();
       if (slot.episode.live) p.playVideo();
@@ -267,9 +418,13 @@ export class LivePlayer {
 
   // ---------------------------------------------------------------------------
 
+  /**
+   * Stop the video. `endedKey` is kept on purpose: an episode that already ended keeps its "up next" screen after a
+   * sheet, a hidden tab or a power cycle instead of being loaded again past its real end. load() clears it.
+   */
   private stop(): void {
     this.loadedKey = '';
-    this.endedKey = '';
+    this.loadedId = '';
     try {
       this.player?.stopVideo();
     } catch {}
@@ -289,10 +444,11 @@ export class LivePlayer {
   }
 
   private sync(force: boolean): void {
-    const { store, failed } = this.deps;
+    const { store } = this.deps;
+    const failed = this.deps.failed.asSet();
     const id = store.get().channelId;
     const channel = id ? this.deps.channel(id) : undefined;
-    const slot = channel ? resolveSlot(channel, this.deps.programs(), this.deps.now(), failed.asSet()) : null;
+    const slot = channel ? resolveSlot(channel, this.deps.programs(), this.deps.now(), failed) : null;
     this.current = slot;
 
     // Announce program/episode changes (the UI updates titles, progress, guide highlight).
@@ -303,6 +459,11 @@ export class LivePlayer {
     }
 
     if (!this.powered) return;
+    if (this.initFailed) {
+      // The YouTube API or the embed did not load: keep the error screen (its Retry reloads the page).
+      this.setStatus('error');
+      return;
+    }
     if (!this.player) {
       this.setStatus(store.get().consented ? 'tuning' : 'consent');
       return;
@@ -311,7 +472,11 @@ export class LivePlayer {
       this.setStatus('standby');
       return;
     }
-    if (!slot) {
+    if (!slot || slot.unplayable || failed.has(slot.episode.id)) {
+      // Nothing tuned, or every video that could fill this slot failed on this device. Never leave the old video
+      // playing under the "no signal" screen, and never load a video known to be broken (that would load, fail and
+      // skip in a loop). Each tick looks again, so it plays as soon as the schedule moves on or the failed list changes.
+      if (this.loadedKey) this.stop();
       this.setStatus('error');
       return;
     }
@@ -325,7 +490,9 @@ export class LivePlayer {
     }
     if (key !== this.loadedKey) {
       if (!this.visible) {
-        // Not allowed to start playback off-screen: wait until the player is visible again.
+        // Not allowed to start playback off-screen: stop what was playing (another channel or episode) and wait
+        // until the player is visible again.
+        if (this.loadedKey) this.stop();
         this.setStatus('tuning');
         return;
       }
@@ -335,12 +502,19 @@ export class LivePlayer {
     this.watch(slot);
   }
 
-  private load(slot: LiveSlot, key: string): void {
+  /** Load the slot's episode at the live position. `retry`: the same episode again after a stall. */
+  private load(slot: LiveSlot, key: string, retry = false): void {
     const p = this.player!;
     this.loadedKey = key;
+    this.loadedId = slot.episode.id;
     this.endedKey = '';
-    this.loadedAt = this.deps.now();
-    this.retried = false;
+    if (!retry) {
+      this.loadedAt = performance.now();
+      this.retried = false;
+    } else {
+      this.retried = true;
+    }
+    this.unstartedSince = 0;
     this.playingConfirmed = false;
     this.setStatus('tuning');
     try {
@@ -371,24 +545,38 @@ export class LivePlayer {
     } catch {
       return;
     }
-    const sinceLoad = (this.deps.now() - this.loadedAt) / 1000;
-
-    if (!this.playingConfirmed && state !== PlayerState.PAUSED) {
+    if (!this.playingConfirmed) {
       if (state === PlayerState.PLAYING) {
         this.playingConfirmed = true;
-      } else if (sinceLoad > STALL_SKIP) {
-        this.skip(slot.episode.id, -1, false);
-        return;
-      } else if (sinceLoad > STALL_RETRY && !this.retried) {
-        this.retried = true;
-        this.loadedKey = '';
-        this.sync(false);
-        return;
+      } else if (state !== PlayerState.PAUSED && this.status !== 'blocked' && this.visible) {
+        // Not while 'blocked' (waiting for the viewer's tap after autoplay was refused is not a stall), nor while
+        // the player is off-screen (playback may not start there; the wait restarts when it is back).
+        const t = performance.now();
+        if (state === PlayerState.UNSTARTED || state === PlayerState.CUED) {
+          // Never started, and YouTube said nothing: some browsers refuse autoplay without onAutoplayBlocked.
+          // Offer "tap to watch" instead of reloading (it would stay unstarted again) or skipping a good video.
+          if (!this.unstartedSince) this.unstartedSince = t;
+          else if (t - this.unstartedSince > AUTOPLAY_WAIT * 1000) {
+            this.setStatus('blocked');
+            return;
+          }
+        } else {
+          this.unstartedSince = 0;
+        }
+        const sinceLoad = (t - this.loadedAt) / 1000;
+        if (sinceLoad > STALL_SKIP) {
+          this.skip(slot.episode.id, -1, false);
+          return;
+        }
+        if (sinceLoad > STALL_RETRY && !this.retried) {
+          this.load(slot, this.loadedKey, true);
+          return;
+        }
       }
     }
 
     if (state === PlayerState.PAUSED) {
-      if (this.status !== 'paused') this.setStatus('paused');
+      if (this.status !== 'paused' && !this.awaitingTap()) this.setStatus('paused');
       return;
     }
     if (slot.episode.live) return;
@@ -413,6 +601,14 @@ export class LivePlayer {
     }
   }
 
+  /**
+   * "Tap to watch" is up and the video never played: a PAUSED state then is the refused autoplay itself (the viewer
+   * cannot reach the hidden player), so it must not swap the tap card for a "paused" video that never started.
+   */
+  private awaitingTap(): boolean {
+    return this.status === 'blocked' && !this.playingConfirmed;
+  }
+
   /** The video ended before its slot (shorter than announced): stop it and show our own "up next" screen. */
   private intermission(): void {
     this.endedKey = this.loadedKey;
@@ -426,12 +622,33 @@ export class LivePlayer {
     this.deps.failed.add(videoId, persistent);
     this.deps.bus.emit('player:skipped', { videoId, code });
     this.loadedKey = '';
-    // The scheduler now picks a deterministic stand-in for the same slot.
+    this.loadedId = '';
+    // The scheduler now picks a deterministic stand-in for the same slot (or marks it unplayable).
     setTimeout(() => this.sync(true), 250);
+  }
+
+  /** The video the iframe says it holds ('' when unknown). */
+  private reportedId(): string {
+    try {
+      return this.player?.getVideoData?.()?.video_id ?? '';
+    } catch {
+      return '';
+    }
+  }
+
+  /**
+   * Iframe events arrive by postMessage, after any loadVideoById we made meanwhile: an event left over from the
+   * previous video (after a zap or an episode change) must not be credited to the one we just loaded.
+   */
+  private isStale(): boolean {
+    if (!this.loadedId) return false;
+    const reported = this.reportedId();
+    return reported !== '' && reported !== this.loadedId;
   }
 
   private onState(state: number): void {
     if (!this.powered || this.holds.size) return;
+    if (this.isStale()) return;
     const slot = this.current;
     if (state === PlayerState.PLAYING) {
       this.playingConfirmed = true;
@@ -447,11 +664,15 @@ export class LivePlayer {
         try {
           duration = this.player?.getDuration() ?? 0;
         } catch {}
-        if (duration > 0) this.deps.bus.emit('player:duration', { videoId: slot.episode.id, duration: Math.floor(duration) });
+        // Only a duration the iframe positively attributes to our video (it rewrites user channels' schedules).
+        const id = slot.episode.id;
+        if (duration > 0 && id === this.loadedId && this.reportedId() === id) {
+          this.deps.bus.emit('player:duration', { videoId: id, duration: Math.floor(duration) });
+        }
       }
       this.applyAudio();
     } else if (state === PlayerState.PAUSED) {
-      this.setStatus('paused');
+      if (!this.awaitingTap()) this.setStatus('paused');
     } else if (state === PlayerState.ENDED) {
       if (slot && this.deps.now() < slot.episodeEnd - 1500) this.intermission();
     } else if (state === PlayerState.BUFFERING && this.status !== 'playing' && this.status !== 'paused') {
@@ -460,18 +681,20 @@ export class LivePlayer {
   }
 
   private onError(code: number): void {
-    const slot = this.current;
     if (code === 153) {
       // The embed did not receive a Referer: a site configuration problem, not a broken video.
       this.setStatus('config-error');
       return;
     }
-    if (!slot) return;
-    const id = slot.episode.id;
+    // The error belongs to the video we loaded; ignore it when nothing of ours is loading (stopped, already
+    // skipped) or when the iframe still reports the previous video.
+    const id = this.loadedId;
+    if (!id || this.isStale()) return;
     if (code === 5 && !this.retriedError.has(id)) {
       // HTML5 player error: retry once at the live position.
       this.retriedError.add(id);
       this.loadedKey = '';
+      this.loadedId = '';
       setTimeout(() => this.sync(true), 800);
       return;
     }
@@ -487,19 +710,6 @@ export class LivePlayer {
       if (s.muted || !s.hadGesture) p.mute();
       else p.unMute();
       p.setVolume(s.volume);
-    } catch {}
-  }
-
-  private applyCaptions(on: boolean): void {
-    const p = this.player;
-    if (!p || !this.ready) return;
-    try {
-      if (on) {
-        p.loadModule('captions');
-        p.setOption('captions', 'track', { languageCode: this.deps.store.get().lang === 'pt' ? 'pt' : 'en' });
-      } else {
-        p.unloadModule('captions');
-      }
     } catch {}
   }
 }

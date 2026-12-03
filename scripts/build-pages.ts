@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { airingsInRange, pickText } from '../src/core/schedule';
 import { tzOffset, zonedParts } from '../src/core/time';
 import type { Channel, Grade, Program } from '../src/types';
+import { annotate } from './github-actions';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
@@ -42,14 +43,33 @@ export function escapeXml(text: string): string {
 }
 
 /**
+ * An http(s) site URL with a trailing slash, or null when `value` cannot be one. A bare domain ("tv.example.com",
+ * as in a CNAME file) gets https://. Query and hash are dropped.
+ */
+export function normalizeSiteUrl(value: string): string | null {
+  const raw = value.trim();
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return null;
+  }
+  if ((url.protocol !== 'https:' && url.protocol !== 'http:') || !url.hostname) return null;
+  const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+  return `${url.origin}${path}`;
+}
+
+/**
  * Public URL of the site (with a trailing slash), or '' when unknown.
  * Priority: SITE_URL › custom domain in public/CNAME › https://<owner>.github.io/<repo>/ from GITHUB_REPOSITORY.
+ * A SITE_URL or CNAME that is not a usable URL is skipped (main() warns), so it cannot break the deploy.
  */
 export function siteUrlFrom(env: Record<string, string | undefined>, cname?: string): string {
-  const explicit = env.SITE_URL?.trim();
-  if (explicit) return explicit.endsWith('/') ? explicit : `${explicit}/`;
-  const domain = cname?.trim();
-  if (domain) return `https://${domain.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/`;
+  const explicit = env.SITE_URL?.trim() ? normalizeSiteUrl(env.SITE_URL) : null;
+  if (explicit) return explicit;
+  const domain = cname?.trim() ? normalizeSiteUrl(cname) : null;
+  if (domain) return domain;
   const repo = env.GITHUB_REPOSITORY?.trim();
   if (repo && /^[^/]+\/[^/]+$/.test(repo)) {
     const [owner, name] = repo.split('/') as [string, string];
@@ -285,7 +305,15 @@ function main(): void {
 
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { version: string };
   const cnamePath = join(ROOT, 'public', 'CNAME');
-  const siteUrl = siteUrlFrom(process.env, existsSync(cnamePath) ? readFileSync(cnamePath, 'utf8') : undefined);
+  const cname = existsSync(cnamePath) ? readFileSync(cnamePath, 'utf8') : undefined;
+  for (const [name, value] of [['SITE_URL', process.env.SITE_URL], ['public/CNAME', cname]] as const) {
+    if (value?.trim() && !normalizeSiteUrl(value)) {
+      const message = `${name} "${value.trim()}" is not a usable http(s) URL and was ignored (e.g. https://tv.example.com/)`;
+      console.warn(`⚠ ${message}`);
+      annotate('warning', 'Site URL', [message]);
+    }
+  }
+  const siteUrl = siteUrlFrom(process.env, cname);
   const basePath = process.env.BASE_PATH || (siteUrl ? new URL(siteUrl).pathname : '/');
   const grade: Grade | null = existsSync(join(DIST, 'grade.json')) ? (JSON.parse(read('grade.json')) as Grade) : null;
   if (!grade) {

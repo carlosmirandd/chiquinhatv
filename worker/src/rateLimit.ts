@@ -123,9 +123,71 @@ export function secondsToWindowEnd(now: number, windowMs: number): number {
   return Math.max(1, Math.ceil((windowMs - (now % windowMs)) / 1000));
 }
 
+const HEXTET_RE = /^[0-9a-f]{1,4}$/;
+const IPV4_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+
+/** The 8 hextets of an IPv6 address (`::`, embedded IPv4 and zone ids handled), or null when it is not one. */
+function ipv6Hextets(ip: string): number[] | null {
+  const raw = ip.trim().toLowerCase().replace(/%.*$/, '');
+  if (!raw.includes(':')) return null;
+  const halves = raw.split('::');
+  if (halves.length > 2) return null;
+  const parse = (part: string): number[] | null => {
+    if (!part) return [];
+    const out: number[] = [];
+    const groups = part.split(':');
+    for (const [i, group] of groups.entries()) {
+      const v4 = i === groups.length - 1 ? IPV4_RE.exec(group) : null;
+      if (v4) {
+        const bytes = v4.slice(1).map(Number);
+        if (bytes.some((b) => b > 255)) return null;
+        const [a = 0, b = 0, c = 0, d = 0] = bytes;
+        out.push((a << 8) | b, (c << 8) | d);
+      } else if (HEXTET_RE.test(group)) {
+        out.push(parseInt(group, 16));
+      } else {
+        return null;
+      }
+    }
+    return out;
+  };
+  const head = parse(halves[0] ?? '');
+  const tail = halves.length === 2 ? parse(halves[1] ?? '') : [];
+  if (!head || !tail) return null;
+  if (halves.length === 1) return head.length === 8 ? head : null;
+  const missing = 8 - head.length - tail.length;
+  return missing >= 1 ? [...head, ...Array<number>(missing).fill(0), ...tail] : null;
+}
+
+/** `2001:db8:1:2::/64` for any address of that /64 (`bits` is rounded down to whole hextets), or null. */
+export function ipv6Prefix(ip: string, bits = 64): string | null {
+  const hextets = ipv6Hextets(ip);
+  if (!hextets) return null;
+  const keep = Math.max(1, Math.min(8, Math.floor(bits / 16)));
+  return `${hextets
+    .slice(0, keep)
+    .map((h) => h.toString(16))
+    .join(':')}::/${keep * 16}`;
+}
+
 /**
- * Stable, non-reversible rate-limit key: SHA-256 of a secret salt, the scope and the client IP, truncated.
- * The salt is a Worker secret, so the hash cannot be brute-forced back into an IPv4 address.
+ * Who a rate limit counts: the IPv4 address, or the /64 of an IPv6 address. Every IPv6 subscriber gets at least a /64
+ * (2^64 addresses), so counting single addresses would let one client rotate past every limit. IPv4-mapped
+ * addresses (`::ffff:a.b.c.d`) count as the IPv4 client.
+ */
+export function rateLimitSubject(ip: string): string {
+  const hextets = ipv6Hextets(ip);
+  if (!hextets) return ip.trim();
+  if (hextets.slice(0, 5).every((h) => h === 0) && hextets[5] === 0xffff) {
+    const [hi = 0, lo = 0] = hextets.slice(6);
+    return [hi >> 8, hi & 0xff, lo >> 8, lo & 0xff].join('.');
+  }
+  return ipv6Prefix(ip, 64) ?? ip.trim();
+}
+
+/**
+ * Stable, non-reversible rate-limit key: SHA-256 of a secret salt, the scope and the client (see `rateLimitSubject`),
+ * truncated. The salt is a Worker secret, so the hash cannot be brute-forced back into an IPv4 address.
  */
 export async function clientKey(ip: string, scope: string, salt: string): Promise<string> {
   const data = new TextEncoder().encode(`${salt}\u0000${scope}\u0000${ip}`);

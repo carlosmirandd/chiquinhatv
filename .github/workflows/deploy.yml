@@ -2,7 +2,13 @@
 #
 # Runs on every push to main, by hand (Actions → Deploy → Run workflow) and every Monday at 10:00 UTC: the weekly run
 # refreshes the YouTube data (titles, durations, availability) so nothing published is older than 30 days, as the
-# YouTube API Services policies require. data/metadata.json is regenerated here and never committed.
+# YouTube API Services policies require. data/metadata.json is regenerated here and never committed. If GitHub
+# disables the weekly schedule (60 days without commits), the Cloudflare Worker re-enables it and starts this
+# workflow through workflow_dispatch (worker/src/refresh.ts), so keep both triggers.
+#
+# Until the repository is set up (right after the first push) the run is skipped, green, with a notice in the job
+# summary instead of failing: without the YOUTUBE_API_KEY secret there is no data to publish, and without GitHub
+# Pages (source: GitHub Actions) there is nowhere to publish it. docs/SETUP.md, steps 1 and 2.
 #
 # Repository settings used (Settings → Secrets and variables → Actions):
 #   secret   YOUTUBE_API_KEY   YouTube Data API v3 key, used only by `npm run grade:sync` (docs/SETUP.md, step 2)
@@ -28,8 +34,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    name: Check the setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - name: Check the YouTube API key and GitHub Pages
+        id: check
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          SETUP_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/docs/SETUP.md
+        run: |
+          # skip <title> <what happened> <SETUP.md step>: ends this step green and tells the owner what to do.
+          skip() {
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Deploy skipped - $1::$2 See docs/SETUP.md, $3."
+            {
+              echo "### Deploy skipped: $1"
+              echo
+              echo "$2"
+              echo
+              echo "Follow [docs/SETUP.md, $3]($SETUP_URL), then run this workflow again (Actions → Deploy → Run workflow)."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+
+          if [ -z "$YOUTUBE_API_KEY" ]; then
+            skip "YOUTUBE_API_KEY is not set" \
+              "The site is built from fresh YouTube data, so nothing was built or published. Add the repository secret YOUTUBE_API_KEY (Settings → Secrets and variables → Actions)." \
+              "step 2"
+          fi
+
+          # GitHub Pages must be on, with the source GitHub Actions. 404 = off (or a private repository on a free plan).
+          if source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' 2> pages-error.txt); then
+            if [ "$source" = "legacy" ]; then
+              skip "GitHub Pages publishes from a branch" \
+                "GitHub Pages is set to deploy from a branch, so this workflow cannot publish. In Settings → Pages → Build and deployment → Source, choose GitHub Actions." \
+                "step 1"
+            fi
+          elif grep -q "HTTP 404" pages-error.txt; then
+            skip "GitHub Pages is not enabled" \
+              "Nothing was published because GitHub Pages is off for this repository (or the repository is private on a free plan). In Settings → Pages → Build and deployment → Source, choose GitHub Actions." \
+              "step 1"
+          else
+            echo "::warning title=GitHub Pages settings not readable::$(head -n 1 pages-error.txt) Publishing anyway."
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build
+    needs: gate
+    if: needs.gate.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -47,16 +105,6 @@ jobs:
           npm ci
           npm rebuild esbuild
 
-      # The site cannot be published without fresh YouTube data: stop here, with the fix, when the key is missing.
-      - name: Check for the YouTube API key
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: |
-          if [ -z "$YOUTUBE_API_KEY" ]; then
-            echo "::error title=YOUTUBE_API_KEY is not set::Without it grade:sync cannot generate data/metadata.json, so there is no schedule to publish. Add the secret (Settings → Secrets and variables → Actions; docs/SETUP.md, step 2) and run this workflow again."
-            exit 1
-          fi
-
       - name: Sync YouTube metadata
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -66,8 +114,9 @@ jobs:
         env:
           VITE_WORKER_URL: ${{ vars.VITE_WORKER_URL }}
           SITE_URL: ${{ vars.SITE_URL }}
-          # Days of programmes in dist/guide.xml (XMLTV).
-          GUIDE_DAYS: 7
+          # Days of programmes in dist/guide.xml (XMLTV): more than a week, so each weekly guide still covers the next
+          # Monday's deploy when that run is late or fails once (build-pages caps it at 14).
+          GUIDE_DAYS: 10
         run: npm run build
 
       - name: Configure GitHub Pages

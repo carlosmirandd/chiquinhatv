@@ -7,6 +7,7 @@ import {
   buildXmltv,
   channelPage,
   escapeXml,
+  normalizeSiteUrl,
   notFoundPage,
   siteUrlFrom,
   stampServiceWorker,
@@ -54,6 +55,25 @@ describe('site URL', () => {
     expect(siteUrlFrom({ GITHUB_REPOSITORY: 'Ana/chiquinhatv' })).toBe('https://ana.github.io/chiquinhatv/');
     expect(siteUrlFrom({ GITHUB_REPOSITORY: 'ana/ana.github.io' })).toBe('https://ana.github.io/');
     expect(siteUrlFrom({})).toBe('');
+  });
+
+  it('accepts a SITE_URL without a scheme (a bare domain), like the CNAME', () => {
+    expect(siteUrlFrom({ SITE_URL: 'chiquinhatv.com.br' })).toBe('https://chiquinhatv.com.br/');
+    expect(siteUrlFrom({ SITE_URL: ' tv.example.com/sub ' })).toBe('https://tv.example.com/sub/');
+    expect(siteUrlFrom({ SITE_URL: 'http://localhost:4173/tv/' })).toBe('http://localhost:4173/tv/');
+    expect(siteUrlFrom({}, 'https://tv.example.com/\n')).toBe('https://tv.example.com/');
+    // Whatever is accepted can be parsed by main() (`new URL(siteUrl).pathname`).
+    expect(new URL(siteUrlFrom({ SITE_URL: 'chiquinhatv.com.br' })).pathname).toBe('/');
+  });
+
+  it('ignores an unusable SITE_URL and falls back to the CNAME or the repository', () => {
+    expect(normalizeSiteUrl('ftp://tv.example.com')).toBeNull();
+    expect(normalizeSiteUrl('https://')).toBeNull();
+    expect(normalizeSiteUrl('not a url')).toBeNull();
+    expect(normalizeSiteUrl('https://tv.example.com/?a=1#x')).toBe('https://tv.example.com/');
+    expect(siteUrlFrom({ SITE_URL: 'not a url', GITHUB_REPOSITORY: 'Ana/chiquinhatv' })).toBe('https://ana.github.io/chiquinhatv/');
+    expect(siteUrlFrom({ SITE_URL: 'https://' }, 'tv.example.com')).toBe('https://tv.example.com/');
+    expect(siteUrlFrom({ SITE_URL: 'not a url' })).toBe('');
   });
 });
 

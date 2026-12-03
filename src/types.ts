@@ -114,8 +114,16 @@ export interface LiveSlot {
   airing: Airing;
   /** The video to play now (the scheduled one, or its deterministic stand-in if that one is broken). */
   episode: Episode;
-  /** The scheduled episode when `episode` is a stand-in for a broken video. */
+  /**
+   * The scheduled episode when `episode` is a stand-in for a broken video. Stand-ins play back to back over the
+   * broken episode's time, so `episodeStart`/`episodeEnd` are then those of the stand-in now playing.
+   */
   replaced?: Episode;
+  /**
+   * The scheduled episode is broken on this device and no other video of the channel can stand in for it. The slot
+   * still describes the airing (for the guide), but `episode` must not be loaded.
+   */
+  unplayable?: boolean;
   /** Second of `episode` to start from (equals `offset` unless it is a stand-in). */
   playFrom: number;
   /** Epoch ms when this episode started (or starts) inside the airing. */

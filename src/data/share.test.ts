@@ -101,6 +101,47 @@ describe('share payload', () => {
     const shared = toShared(channel());
     expect(fromWire(JSON.parse(JSON.stringify(toWire(shared))))).toEqual(shared);
   });
+
+  it('gives received loop channels every source in every period, like a channel built here', async () => {
+    // What the wizard stores for a loop channel: every pasted source ticked in every period.
+    const all = [`p:${LIST}`, `v:${ids[2]}`];
+    const sender = channel({
+      mode: 'loop',
+      programs: [
+        { slot: 'all', title: 'Tudo', sources: [] },
+        { slot: 'night', title: '', sources: all },
+        { slot: 'morning', title: 'Manhã', sources: all },
+        { slot: 'afternoon', title: '', sources: all },
+        { slot: 'evening', title: '', sources: all },
+      ],
+    });
+    const shared = await decodeShare(await encodeShare(sender));
+    const received = sharedToUserChannel(shared, { id: 'u-new00000', number: 905, timezone: 'Europe/Lisbon', now: NOW });
+    expect(received.mode).toBe('loop');
+    expect(received.programs).toEqual(sender.programs);
+    // The typed period names still travel; only the ticks are rebuilt.
+    expect(fromWire(toWire(toShared(channel({ mode: 'loop' })))).programs).toEqual([
+      { slot: 'all', title: 'Tudo', sources: [] },
+      { slot: 'night', title: '', sources: all },
+      { slot: 'morning', title: 'Manhã', sources: all },
+      { slot: 'afternoon', title: '', sources: all },
+      { slot: 'evening', title: '', sources: all },
+    ]);
+  });
+
+  it('keeps period ticks a loop payload does carry', () => {
+    const out = fromWire({
+      n: 'X',
+      m: 'l',
+      s: [`v:${ids[0]}`, `v:${ids[1]}`],
+      v: [
+        [ids[0], 0],
+        [ids[1], 1],
+      ],
+      p: [{ k: 'night', s: [1] }],
+    });
+    expect(out.programs.map((p) => p.sources)).toEqual([[], [`v:${ids[1]}`], [], [], []]);
+  });
 });
 
 describe('strict validation of untrusted payloads', () => {

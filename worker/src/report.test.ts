@@ -84,6 +84,13 @@ describe('sanitizeNote', () => {
     );
   });
 
+  it('removes links glued to the previous word (GitHub would still link them)', () => {
+    expect(sanitizeNote('veja _www.evil.example/login')).toBe('veja _(link removido)');
+    expect(sanitizeNote('veja x_https://evil.example/phish')).toBe('veja x_(link removido)');
+    expect(sanitizeNote('veja 1https://evil.example/p')).toBe('veja 1(link removido)');
+    expect(sanitizeNote(`ver:https://youtu.be/${VID}`)).toBe(`ver:https://youtu.be/${VID}`);
+  });
+
   it('neutralizes @mentions so nobody is notified', () => {
     const out = sanitizeNote('oi @octocat e @github/team');
     expect(out).not.toMatch(/(^|\s)@[a-z]/);

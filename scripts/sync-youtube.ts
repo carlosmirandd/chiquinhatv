@@ -20,6 +20,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { annotate } from './github-actions';
 import { channelFileSchema, metadataSchema, type ChannelFile, type Metadata } from './schema';
 import {
   MAX_AGE_DAYS,
@@ -208,8 +209,12 @@ async function main(): Promise<number> {
       `⚠ playlist ${p.id}: ${p.reason}${keptOld ? ` (keeping the copy checked < ${MAX_AGE_DAYS} days ago)` : ''}`,
     );
   }
-  if (ended.length)
-    console.warn(`⚠ live source(s) no longer live (replace the id with the new stream): ${list(ended)}`);
+  if (ended.length) {
+    // grade:build leaves these out (a replay is not a 24/7 stream); the curator has to point them at the new stream.
+    const message = `live source(s) no longer live, left out of the grade (replace each id with the channel's current stream): ${list(ended)}`;
+    console.warn(`⚠ ${message}`);
+    annotate('warning', 'Live source ended', [message]);
+  }
   if (diff.lost.length) console.warn(`⚠ became unavailable since the last sync: ${list(diff.lost)}`);
   if (diff.recovered.length) console.log(`✔ playable again: ${list(diff.recovered)}`);
   if (kept.videos || kept.playlists || dropped.videos || dropped.playlists) {

@@ -96,9 +96,23 @@ export class JsonCache {
     }
   }
 
-  /** Small integer counter for the persistent hourly report limit (the TTL bounds it to its window). */
+  /**
+   * Small integer counter for the persistent hourly report limit (the TTL bounds it to its window). Unlike `get`, it
+   * always reads the shared edge copy too and keeps the larger value: another isolate may have counted since this
+   * one last did, and writing back a stale memory value would lower the shared count.
+   */
   async getCount(key: string): Promise<number> {
-    const value = await this.get<number>(key);
-    return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+    const asCount = (value: unknown): number =>
+      typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+    let count = asCount(this.memory.get(key));
+    if (this.edge) {
+      try {
+        const res = await this.edge.match(this.request(key));
+        if (res) count = Math.max(count, asCount(await res.json()));
+      } catch {
+        // An unreadable edge entry counts as zero; the memory value still applies.
+      }
+    }
+    return count;
   }
 }

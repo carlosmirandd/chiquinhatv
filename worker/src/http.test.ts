@@ -3,10 +3,12 @@ import {
   apiError,
   corsHeaders,
   decideCors,
+  foreignBrowserRequest,
   isOriginAllowed,
   normalizeOrigin,
   parseAllowedOrigins,
   preflightHeaders,
+  readTextLimited,
   withHeaders,
 } from './http';
 
@@ -123,5 +125,65 @@ describe('apiError', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     expect(res.headers.get('Retry-After')).toBe('30');
     expect(await res.json()).toEqual({ error: 'rate-limited' });
+  });
+});
+
+describe('foreignBrowserRequest (requests without Origin)', () => {
+  const self = 'https://chiquinhatv.example.workers.dev';
+  const check = (headers: Record<string, string>) => foreignBrowserRequest(new Headers(headers), self, rules);
+
+  it('refuses what another site makes a browser load: images, scripts, no-cors fetches, frames, links', () => {
+    expect(
+      check({ 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'no-cors', 'Sec-Fetch-Dest': 'image' }),
+    ).toBe(true);
+    expect(check({ 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate' })).toBe(true);
+    expect(check({ 'Sec-Fetch-Site': 'same-site', 'Sec-Fetch-Mode': 'no-cors' })).toBe(true);
+  });
+
+  it('accepts curl and servers, the address bar and same-origin pages', () => {
+    expect(check({})).toBe(false);
+    expect(check({ 'Sec-Fetch-Site': 'none', 'Sec-Fetch-Mode': 'navigate' })).toBe(false);
+    expect(check({ 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors' })).toBe(false);
+  });
+
+  it('falls back to Referer for browsers that do not send Sec-Fetch-*', () => {
+    expect(check({ Referer: 'https://evil.example/page' })).toBe(true);
+    expect(check({ Referer: 'https://carlosmirandd.github.io/chiquinhatv/' })).toBe(false);
+    expect(check({ Referer: `${self}/` })).toBe(false);
+    expect(check({ Referer: 'not a url' })).toBe(false);
+  });
+});
+
+describe('readTextLimited', () => {
+  const stream = (chunks: Uint8Array[], pulled: { count: number }) =>
+    new ReadableStream<Uint8Array>({
+      pull(controller) {
+        const next = chunks.shift();
+        if (!next) return controller.close();
+        pulled.count += next.byteLength;
+        controller.enqueue(next);
+      },
+    });
+
+  it('reads a small body as UTF-8', async () => {
+    const pulled = { count: 0 };
+    const bytes = new TextEncoder().encode('{"note":"olá"}');
+    expect(await readTextLimited(stream([bytes.slice(0, 5), bytes.slice(5)], pulled), 4096)).toBe(
+      '{"note":"olá"}',
+    );
+    expect(await readTextLimited(null, 4096)).toBe('');
+  });
+
+  it('stops reading as soon as the body is too large, without buffering the rest', async () => {
+    const pulled = { count: 0 };
+    const chunks = Array.from({ length: 1000 }, () => new Uint8Array(1024));
+    expect(await readTextLimited(stream(chunks, pulled), 4096)).toBeNull();
+    expect(pulled.count).toBeLessThanOrEqual(8 * 1024);
+  });
+
+  it('counts bytes, not characters', async () => {
+    const pulled = { count: 0 };
+    const text = 'é'.repeat(3000); // 3,000 characters, 6,000 bytes
+    expect(await readTextLimited(stream([new TextEncoder().encode(text)], pulled), 4096)).toBeNull();
   });
 });

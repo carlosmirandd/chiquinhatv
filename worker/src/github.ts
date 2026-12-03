@@ -1,8 +1,10 @@
 /**
- * Minimal GitHub REST client (issues only) built on `fetch`.
+ * Minimal GitHub REST client built on `fetch`: issues, plus the few Actions calls of the weekly site refresh.
  *
  * The token is a fine-grained personal access token restricted to this repository with "Issues: read and write"
- * and nothing else, so even a leaked token can only touch issues.
+ * and "Actions: read and write" and nothing else, so even a leaked token can only touch issues and workflow runs;
+ * it cannot change code, workflow files or secrets. Without the Actions permission, reports and the revalidation
+ * issue keep working and only the weekly refresh fails (logged).
  */
 import type { FetchFn } from './youtube';
 
@@ -32,6 +34,20 @@ export interface IssuePatch {
   body?: string;
   state?: 'open' | 'closed';
   state_reason?: 'completed' | 'not_planned' | 'reopened';
+}
+
+export interface Workflow {
+  id: number;
+  /** `active`, `disabled_inactivity` (GitHub's 60-day rule), `disabled_manually`, `disabled_fork`… */
+  state: string;
+}
+
+export interface WorkflowRun {
+  id: number;
+  created_at: string;
+  conclusion?: string | null;
+  /** What started the run: `schedule`, `push`, `workflow_dispatch`… */
+  event?: string;
 }
 
 export class GitHubError extends Error {
@@ -119,5 +135,43 @@ export class GitHubClient {
 
   updateIssue(issueNumber: number, patch: IssuePatch): Promise<GitHubIssue> {
     return this.request<GitHubIssue>('PATCH', `/issues/${issueNumber}`, patch);
+  }
+
+  // Actions ("Actions: read" for the GETs, "Actions: read and write" for enable and dispatch). `workflow` is the
+  // file name, e.g. `deploy.yml`.
+
+  workflow(workflow: string): Promise<Workflow> {
+    return this.request<Workflow>('GET', `/actions/workflows/${encodeURIComponent(workflow)}`);
+  }
+
+  /**
+   * The newest successful run of `workflow` on `branch` (only runs started by `event`, e.g. `schedule`, when given),
+   * or null when there is none.
+   */
+  async latestSuccessfulRun(workflow: string, branch: string, event?: string): Promise<WorkflowRun | null> {
+    const query = new URLSearchParams({
+      branch,
+      ...(event ? { event } : {}),
+      status: 'success',
+      per_page: '1',
+      exclude_pull_requests: 'true',
+    });
+    const res = await this.request<{ workflow_runs?: WorkflowRun[] }>(
+      'GET',
+      `/actions/workflows/${encodeURIComponent(workflow)}/runs?${query}`,
+    );
+    return res.workflow_runs?.[0] ?? null;
+  }
+
+  /** Turns a disabled workflow back on (its schedule included). */
+  async enableWorkflow(workflow: string): Promise<void> {
+    await this.request<unknown>('PUT', `/actions/workflows/${encodeURIComponent(workflow)}/enable`);
+  }
+
+  /** Starts `workflow` on `ref` (the workflow must have a `workflow_dispatch` trigger). */
+  async dispatchWorkflow(workflow: string, ref: string): Promise<void> {
+    await this.request<unknown>('POST', `/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, {
+      ref,
+    });
   }
 }

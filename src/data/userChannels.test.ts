@@ -7,6 +7,8 @@ import {
   cleanText,
   duplicateChannel,
   ESTIMATED_DURATION,
+  expireDurationCache,
+  expireMetadata,
   learnDuration,
   loadUserChannels,
   MAX_DATA_AGE_MS,
@@ -193,6 +195,54 @@ describe('stored data', () => {
   it('never keeps a title without a timestamp', () => {
     const raw = channel({ videos: [{ id: ids[0]!, src: `p:${LIST}`, title: 'Untimed' }] });
     expect(sanitizeChannel(raw, NOW, TZ)!.videos[0]).toEqual({ id: ids[0], src: `p:${LIST}` });
+  });
+
+  it('forgets YouTube metadata that expires while the app stays open', () => {
+    const fetched = NOW - DAY;
+    const ch = channel({
+      sources: [
+        { type: 'playlist', id: LIST, title: 'Playlist', fetchedAt: fetched },
+        { type: 'video', id: ids[3]! },
+      ],
+      videos: [
+        { id: ids[0]!, src: `p:${LIST}`, title: 'Title', author: 'Author', fetchedAt: fetched, duration: 300, durationAt: fetched },
+        { id: ids[1]!, src: `p:${LIST}`, title: 'Rádio', live: true, fetchedAt: fetched },
+        { id: ids[2]!, src: `p:${LIST}`, title: 'Recent', fetchedAt: NOW, duration: 200, durationAt: NOW },
+        { id: ids[3]!, src: `v:${ids[3]}` },
+      ],
+    });
+    const chs = [ch];
+    // Nothing is old yet: the very same array comes back (nothing to persist).
+    expect(expireMetadata(chs, NOW)).toBe(chs);
+    expect(expireMetadata(chs, fetched + MAX_DATA_AGE_MS)).toBe(chs);
+
+    // Weeks later, without a reload and without a working Worker.
+    const later = NOW + MAX_DATA_AGE_MS - DAY / 2;
+    const out = expireMetadata(chs, later);
+    expect(out).not.toBe(chs);
+    expect(out[0]!.sources).toEqual([
+      { type: 'playlist', id: LIST },
+      { type: 'video', id: ids[3] },
+    ]);
+    expect(out[0]!.videos).toEqual([
+      { id: ids[0], src: `p:${LIST}` },
+      { id: ids[1], src: `p:${LIST}` },
+      { id: ids[2], src: `p:${LIST}`, title: 'Recent', fetchedAt: NOW, duration: 200, durationAt: NOW },
+      { id: ids[3], src: `v:${ids[3]}` },
+    ]);
+    // Same result as reloading the page at that moment.
+    expect(out).toEqual(loadUserChannels(JSON.parse(JSON.stringify(serializeUserChannels(chs))), later, TZ));
+    // The input is not mutated.
+    expect(ch.videos[0]!.title).toBe('Title');
+    // Channels with nothing old are kept as they are.
+    const other = channel({ id: 'u-other999', videos: [{ id: ids[0]!, src: `p:${LIST}` }] });
+    expect(expireMetadata([ch, other], later)[1]).toBe(other);
+  });
+
+  it('expires the learned-durations cache while the app stays open', () => {
+    const cache = { [ids[0]!]: { d: 100, at: NOW }, [ids[1]!]: { d: 200, at: NOW - 20 * DAY } };
+    expect(expireDurationCache(cache, NOW)).toBe(cache);
+    expect(expireDurationCache(cache, NOW + 15 * DAY)).toEqual({ [ids[0]!]: { d: 100, at: NOW } });
   });
 });
 

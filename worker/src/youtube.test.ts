@@ -71,6 +71,15 @@ describe('parseYouTubeInput', () => {
     expect(parseYouTubeInput(`https://www.youtube.com/watch?v=${VID}&list=RD${VID}`)).toEqual(video());
   });
 
+  it('keeps the video when the list is the temporary watch queue (TL…), as the app does', () => {
+    expect(parseYouTubeInput(`https://www.youtube.com/watch?v=${VID}&list=TLPQMDMxMjIwMjZ3x1Yz`)).toEqual(
+      video(),
+    );
+    expect(parseYouTubeInput('https://www.youtube.com/playlist?list=TLGGa1b2c3d4e5f6g7h8')).toEqual(
+      error('unsupported-playlist'),
+    );
+  });
+
   it('understands channel handles', () => {
     expect(parseYouTubeInput('https://www.youtube.com/@LofiGirl/videos')).toEqual({
       ok: true,

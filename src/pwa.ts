@@ -110,10 +110,13 @@ async function registerWorker(): Promise<void> {
   let accepted = false;
   let reloading = false;
   let offered: ServiceWorker | null = null;
+  let offeredAt = 0;
 
   const offer = (worker: ServiceWorker) => {
-    if (offered === worker) return;
+    // The same version is offered again only once its toast is gone: nobody may have seen it (an always-on TV).
+    if (offered === worker && Date.now() - offeredAt < UPDATE_TOAST_MS) return;
     offered = worker;
+    offeredAt = Date.now();
     toast(t('pwa.update'), {
       icon: 'sparkles',
       duration: UPDATE_TOAST_MS,
@@ -126,17 +129,27 @@ async function registerWorker(): Promise<void> {
       },
     });
   };
-
-  // A version downloaded during an earlier visit may already be waiting.
-  if (registration.waiting && navigator.serviceWorker.controller) offer(registration.waiting);
-
-  registration.addEventListener('updatefound', () => {
-    const worker = registration.installing;
-    if (!worker) return;
+  const offerWaiting = () => {
+    // Not while a newer one installs: that one is offered when it is ready.
+    if (registration.waiting && !registration.installing && navigator.serviceWorker.controller) {
+      offer(registration.waiting);
+    }
+  };
+  const watch = (worker: ServiceWorker) => {
     worker.addEventListener('statechange', () => {
       // "installed" while a controller exists = an update. The very first install has no controller: stay quiet.
       if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker);
     });
+  };
+
+  // A version downloaded during an earlier visit may already be waiting, or still be installing: the browser checks
+  // for updates on navigation, so `updatefound` may have fired before this ran.
+  offerWaiting();
+  if (registration.installing) watch(registration.installing);
+
+  registration.addEventListener('updatefound', () => {
+    const worker = registration.installing;
+    if (worker) watch(worker);
   });
 
   // The new worker took over after "Atualizar": reload once so page and worker match. The first install also
@@ -148,12 +161,16 @@ async function registerWorker(): Promise<void> {
   });
 
   let lastCheck = Date.now();
-  const check = () => {
+  const check = async () => {
     lastCheck = Date.now();
-    registration.update().catch(() => undefined);
+    try {
+      await registration.update();
+    } catch {}
+    // Nothing new to download, but a version still waiting (its toast went unnoticed): offer it again.
+    offerWaiting();
   };
-  setInterval(check, UPDATE_CHECK_INTERVAL);
+  setInterval(() => void check(), UPDATE_CHECK_INTERVAL);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && Date.now() - lastCheck > UPDATE_CHECK_MIN_GAP) check();
+    if (!document.hidden && Date.now() - lastCheck > UPDATE_CHECK_MIN_GAP) void check();
   });
 }

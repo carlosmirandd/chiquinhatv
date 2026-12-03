@@ -109,27 +109,35 @@ export function collectSources(channels: readonly ChannelFile[]): SourceSet {
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
- * A metadata entry from a fresh verdict. When YouTube no longer returns a video, the previous title and duration
- * are kept for the curator's reference, but the entry is marked unavailable.
+ * A metadata entry from a fresh verdict: only what the API returned now, stamped `checkedAt`.
+ *
+ * When YouTube no longer returns a video (`not-found`), the previous title, duration and channel are kept for the
+ * curator's reference, marked unavailable, but only together with the date they were really fetched: they expire 30
+ * days after that, like any API data, instead of being re-stamped by every sync. Older ones are dropped.
  */
 export function toMetadataVideo(
   check: VideoCheck,
   previous: MetadataVideo | undefined,
   checkedAt: string,
 ): MetadataVideo {
-  const missing = check.reason === 'not-found';
-  const entry: MetadataVideo = {
-    title: check.title || previous?.title || '',
-    duration: missing ? (previous?.duration ?? 0) : check.duration,
-    ok: check.ok,
-    checkedAt,
-  };
+  if (check.reason === 'not-found') {
+    const keep = previous && isFresh(previous.checkedAt, new Date(checkedAt)) ? previous : undefined;
+    const entry: MetadataVideo = {
+      title: keep?.title ?? '',
+      duration: keep?.duration ?? 0,
+      ok: false,
+      reason: check.reason,
+      checkedAt: keep?.checkedAt ?? checkedAt,
+    };
+    if (keep?.channelTitle) entry.channelTitle = keep.channelTitle;
+    if (keep?.madeForKids !== undefined) entry.madeForKids = keep.madeForKids;
+    return entry;
+  }
+  const entry: MetadataVideo = { title: check.title, duration: check.duration, ok: check.ok, checkedAt };
   if (check.live) entry.live = true;
-  const channelTitle = check.channelTitle || previous?.channelTitle;
-  if (channelTitle) entry.channelTitle = channelTitle;
+  if (check.channelTitle) entry.channelTitle = check.channelTitle;
   if (check.reason) entry.reason = check.reason;
-  const madeForKids = check.madeForKids ?? previous?.madeForKids;
-  if (madeForKids !== undefined) entry.madeForKids = madeForKids;
+  if (check.madeForKids !== undefined) entry.madeForKids = check.madeForKids;
   return entry;
 }
 

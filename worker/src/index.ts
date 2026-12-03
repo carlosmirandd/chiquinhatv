@@ -6,12 +6,24 @@
  *   GET  /resolve   ?url=<YouTube video/playlist URL, id or @handle> → playlist/video with availability (cached 6 h)
  *   GET  /videos    ?ids=a,b,c (≤ 50) → availability of each video (cached 6 h)
  *   POST /report    {channelId, programId?, videoId?, kind, note?} → GitHub issue (or comment), 204
- *   cron (Mon 09:00 UTC) re-checks the published grade and keeps the "Vídeos indisponíveis na grade" issue in sync.
+ *   cron (Mon 09:00 UTC) starts the site's Deploy workflow when the weekly one did not succeed (refresh.ts), then
+ *        re-checks the published grade and keeps the "Vídeos indisponíveis na grade" issue in sync.
  *
- * It is not an open YouTube proxy: inputs are validated, every route is rate limited per IP, only the origins in
- * ALLOWED_ORIGINS may call it from a browser, and answers are cached to spend as little quota as possible.
+ * It is not an open YouTube proxy: inputs are validated, every route is rate limited per IP (per /64 for IPv6), only
+ * the origins in ALLOWED_ORIGINS may call it from a browser, cache misses are paid from a daily quota budget
+ * (quota.ts), and answers are cached to spend as little quota as possible.
  */
-import { ApiFailure, lookupVideos, parseIdList, refCacheKey, resolveRef } from './api';
+import {
+  ApiFailure,
+  lookupVideos,
+  maxResolveUnits,
+  maxVideosUnits,
+  parseIdList,
+  refCacheKey,
+  resolveRef,
+  toResolvedVideo,
+  type VideosResponse,
+} from './api';
 import { JsonCache, MemoryCache } from './cache';
 import { GitHubClient, USER_AGENT, isValidRepo } from './github';
 import { parseGrade, reportContext, type GradeData } from './grade';
@@ -19,23 +31,37 @@ import {
   apiError,
   corsHeaders,
   decideCors,
+  foreignBrowserRequest,
   json,
   parseAllowedOrigins,
   preflightHeaders,
+  readTextLimited,
   withHeaders,
   type CorsDecision,
   type OriginRule,
 } from './http';
+import {
+  DurableQuotaStore,
+  MemoryQuotaStore,
+  quotaDay,
+  quotaLimits,
+  type QuotaDecision,
+  type QuotaEnv,
+  type QuotaOp,
+  type QuotaStore,
+} from './quota';
 import {
   HOUR_MS,
   MemoryRateLimiter,
   POLICIES,
   REPORTS_PER_HOUR,
   clientKey,
+  rateLimitSubject,
   secondsToWindowEnd,
   windowIndex,
   type RateDecision,
 } from './rateLimit';
+import { refreshSite } from './refresh';
 import {
   REPORT_LABEL,
   REPORT_MAX_BYTES,
@@ -46,12 +72,18 @@ import {
   reportMarker,
 } from './report';
 import { revalidateGrade } from './revalidate';
-import { YouTubeApiError, YouTubeClient, parseYouTubeInput } from './youtube';
+import { YouTubeApiError, YouTubeClient, missingVideo, parseYouTubeInput } from './youtube';
 
-export interface Env {
+/** The Durable Object class behind the `QUOTA` binding must be exported by the Worker's main module. */
+export { QuotaCounter } from './quota';
+
+export interface Env extends QuotaEnv {
   /** Secret: YouTube Data API v3 key (`wrangler secret put YOUTUBE_API_KEY`). */
   YOUTUBE_API_KEY?: string;
-  /** Secret: fine-grained token for GITHUB_REPO with "Issues: read and write" only. */
+  /**
+   * Secret: fine-grained token for GITHUB_REPO with "Issues: read and write" (reports, revalidation issue) and
+   * "Actions: read and write" (weekly site refresh), nothing else.
+   */
   GITHUB_TOKEN?: string;
   /** Comma-separated origins allowed to call the API from a browser. */
   ALLOWED_ORIGINS?: string;
@@ -65,6 +97,8 @@ export interface Env {
   API_LIMITER?: RateLimit;
   YOUTUBE_LIMITER?: RateLimit;
   REPORT_LIMITER?: RateLimit;
+  /** Optional Durable Object (class QuotaCounter) counting the daily quota budget; per-isolate memory without it. */
+  QUOTA?: DurableObjectNamespace;
 }
 
 export const VERSION = '1.0.0';
@@ -85,6 +119,14 @@ const limiters = {
 };
 let quotaBlockedUntil = 0;
 let originRules: { raw: string | undefined; rules: OriginRule[] } | null = null;
+/** Daily quota budget without the QUOTA binding (or while it fails). */
+const memoryQuota = new MemoryQuotaStore();
+/**
+ * Budgets this isolate already saw run out today (`<day>:<limit>[:<client>]`), so a flood of refused requests does
+ * not reach the Durable Object again and again. Short-lived: calls in flight give unused units back.
+ */
+const spentBudgets = new MemoryCache<true>(2000);
+const SPENT_BUDGET_TTL_MS = 60_000;
 
 function log(event: string, data: Record<string, unknown> = {}): void {
   // Structured logs for `wrangler tail` / Workers Logs. Never log IPs, keys, tokens or report notes.
@@ -117,7 +159,7 @@ interface RequestContext {
   env: Env;
   ctx: ExecutionContext;
   cache: JsonCache;
-  /** Salted hash of the client IP for one rate-limit scope. */
+  /** Salted hash of the client (IPv4 address or IPv6 /64) for one rate-limit scope. */
   key(scope: string): Promise<string>;
 }
 
@@ -160,17 +202,85 @@ function youtubeClient(rc: RequestContext): YouTubeClient {
   return new YouTubeClient({ apiKey: rc.env.YOUTUBE_API_KEY ?? '' });
 }
 
-/** Shared flow of the two YouTube routes: cache → quota guard → per-IP quota limiter → YouTube → cache. */
+interface QuotaReservation {
+  store: QuotaStore;
+  day: string;
+  client: string;
+  units: number;
+}
+
+/**
+ * Reserves the worst-case cost of one cache miss from the daily budgets (quota.ts): everyone's and this client's.
+ * Refused: 503 `quota-exceeded` when everyone's budget is used up (the app shows "try again later"), 429
+ * `rate-limited` when only this client's is. Both carry `Retry-After` = seconds until the quota resets.
+ */
+async function reserveQuota(
+  rc: RequestContext,
+  units: number,
+): Promise<{ ok: true; reservation: QuotaReservation } | { ok: false; response: Response }> {
+  const { day, secondsLeft } = quotaDay(Date.now());
+  const limits = quotaLimits(rc.env);
+  const client = await rc.key('quota');
+  const spentKeys = { daily: `${day}:${limits.daily}`, client: `${day}:${limits.perClient}:${client}` };
+  const refuse = (scope: 'daily' | 'client') => ({
+    ok: false as const,
+    response:
+      scope === 'daily'
+        ? apiError('quota-exceeded', 503, { 'Retry-After': String(secondsLeft) })
+        : tooMany(secondsLeft),
+  });
+  if (spentBudgets.get(spentKeys.daily)) return refuse('daily');
+  if (spentBudgets.get(spentKeys.client)) return refuse('client');
+
+  const op: QuotaOp = { op: 'reserve', day, client, units, limits };
+  let store: QuotaStore = rc.env.QUOTA ? new DurableQuotaStore(rc.env.QUOTA) : memoryQuota;
+  let decision: QuotaDecision;
+  try {
+    decision = await store.apply(op);
+  } catch (error) {
+    // Never fail a request because the counter is unreachable: count in this isolate meanwhile.
+    log('quota-budget-error', { message: (error as Error).message });
+    store = memoryQuota;
+    decision = await store.apply(op);
+  }
+  if (!decision.ok) {
+    if (decision.remaining <= 0)
+      spentBudgets.set(spentKeys[decision.scope], true, Math.min(SPENT_BUDGET_TTL_MS, secondsLeft * 1000));
+    log('quota-budget-refused', { scope: decision.scope, units, remaining: decision.remaining });
+    return refuse(decision.scope);
+  }
+  return { ok: true, reservation: { store, day, client, units } };
+}
+
+/** Gives back (or, never expected, charges) the difference between what was reserved and what was spent. */
+function settleQuota(rc: RequestContext, reservation: QuotaReservation, spent: number): void {
+  const units = spent - reservation.units;
+  if (units === 0) return;
+  const { store, day, client } = reservation;
+  rc.ctx.waitUntil(
+    store
+      .apply({ op: 'settle', day, client, units })
+      .catch((error: unknown) => log('quota-budget-error', { message: (error as Error).message })),
+  );
+}
+
+/**
+ * Shared flow of the two YouTube routes: cache → quota guard → per-IP limiter → daily quota budget → YouTube → cache.
+ * `maxUnits` is the worst-case cost of `produce`; `present` shapes the (cached or fresh) body for this request.
+ */
 async function cachedYouTube<T>(
   rc: RequestContext,
   route: string,
   cacheKey: string,
+  maxUnits: number,
   produce: (youtube: YouTubeClient) => Promise<T>,
+  present: (body: T) => T = (body) => body,
 ): Promise<Response> {
   if (!rc.env.YOUTUBE_API_KEY) return apiError('youtube-not-configured', 501);
 
   const cached = await rc.cache.get<T>(cacheKey);
-  if (cached !== undefined) return json(cached, 200, { 'Cache-Control': BROWSER_CACHE, 'X-Cache': 'HIT' });
+  if (cached !== undefined)
+    return json(present(cached), 200, { 'Cache-Control': BROWSER_CACHE, 'X-Cache': 'HIT' });
 
   if (Date.now() < quotaBlockedUntil) {
     return apiError('quota-exceeded', 503, {
@@ -179,12 +289,14 @@ async function cachedYouTube<T>(
   }
   const limit = await rateLimit(rc.env.YOUTUBE_LIMITER, limiters.youtube, await rc.key('youtube'));
   if (!limit.ok) return tooMany(limit.retryAfter);
+  const budget = await reserveQuota(rc, maxUnits);
+  if (!budget.ok) return budget.response;
 
   const youtube = youtubeClient(rc);
   try {
     const body = await produce(youtube);
     rc.ctx.waitUntil(rc.cache.put(cacheKey, body, API_CACHE_TTL));
-    return json(body, 200, { 'Cache-Control': BROWSER_CACHE, 'X-Cache': 'MISS' });
+    return json(present(body), 200, { 'Cache-Control': BROWSER_CACHE, 'X-Cache': 'MISS' });
   } catch (error) {
     if (error instanceof ApiFailure) return apiError(error.code, error.status);
     if (error instanceof YouTubeApiError) {
@@ -197,6 +309,7 @@ async function cachedYouTube<T>(
     }
     throw error;
   } finally {
+    settleQuota(rc, budget.reservation, youtube.units);
     log('youtube-quota', { route, units: youtube.units, byEndpoint: youtube.unitsByEndpoint });
   }
 }
@@ -207,8 +320,12 @@ function handleResolve(rc: RequestContext): Promise<Response> | Response {
   const parsed = parseYouTubeInput(input);
   if (!parsed.ok) return apiError(parsed.error, 400);
   const region = regionOf(rc.env);
-  return cachedYouTube(rc, 'resolve', `resolve:v1:${region}:${refCacheKey(parsed.ref)}`, (youtube) =>
-    resolveRef(youtube, parsed.ref, region),
+  return cachedYouTube(
+    rc,
+    'resolve',
+    `resolve:v1:${region}:${refCacheKey(parsed.ref)}`,
+    maxResolveUnits(parsed.ref),
+    (youtube) => resolveRef(youtube, parsed.ref, region),
   );
 }
 
@@ -216,8 +333,20 @@ function handleVideos(rc: RequestContext): Promise<Response> | Response {
   const parsed = parseIdList(rc.url.searchParams.get('ids'));
   if (!parsed.ok) return apiError(parsed.error, 400);
   const region = regionOf(rc.env);
+  // One cache entry per set of ids, whatever their order; each answer follows the order of its own request.
   const key = `videos:v1:${region}:${[...parsed.ids].sort().join(',')}`;
-  return cachedYouTube(rc, 'videos', key, (youtube) => lookupVideos(youtube, parsed.ids, region));
+  const inRequestOrder = (body: VideosResponse): VideosResponse => {
+    const byId = new Map(body.videos.map((video) => [video.id, video]));
+    return { videos: parsed.ids.map((id) => byId.get(id) ?? toResolvedVideo(missingVideo(id))) };
+  };
+  return cachedYouTube(
+    rc,
+    'videos',
+    key,
+    maxVideosUnits(parsed.ids),
+    (youtube) => lookupVideos(youtube, parsed.ids, region),
+    inRequestOrder,
+  );
 }
 
 /** grade.json from GRADE_URL (cached 1 h), or null when it is not configured or unreachable. */
@@ -274,8 +403,9 @@ async function handleReport(rc: RequestContext): Promise<Response> {
   if (Number(request.headers.get('Content-Length') ?? 0) > REPORT_MAX_BYTES)
     return apiError('payload-too-large', 413);
 
-  const text = await request.text();
-  if (text.length > REPORT_MAX_BYTES) return apiError('payload-too-large', 413);
+  // A chunked body has no Content-Length: stop reading (in bytes) as soon as it passes the limit.
+  const text = await readTextLimited(request.body, REPORT_MAX_BYTES);
+  if (text === null) return apiError('payload-too-large', 413);
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -321,15 +451,20 @@ interface Route {
   methods: readonly string[];
   /** Rate limited with the general per-IP API policy (the health check is not). */
   limited: boolean;
+  /**
+   * Spends YouTube quota or GitHub calls: a browser request without `Origin` that another site started (`<img>`,
+   * `<script>`, no-cors fetch, link) is refused. The health check and the clock stay open to every caller.
+   */
+  guarded: boolean;
   handle(rc: RequestContext): Response | Promise<Response>;
 }
 
 const ROUTES: Record<string, Route> = {
-  '/': { methods: ['GET'], limited: false, handle: handleHealth },
-  '/time': { methods: ['GET'], limited: true, handle: handleTime },
-  '/resolve': { methods: ['GET'], limited: true, handle: handleResolve },
-  '/videos': { methods: ['GET'], limited: true, handle: handleVideos },
-  '/report': { methods: ['POST'], limited: true, handle: handleReport },
+  '/': { methods: ['GET'], limited: false, guarded: false, handle: handleHealth },
+  '/time': { methods: ['GET'], limited: true, guarded: false, handle: handleTime },
+  '/resolve': { methods: ['GET'], limited: true, guarded: true, handle: handleResolve },
+  '/videos': { methods: ['GET'], limited: true, guarded: true, handle: handleVideos },
+  '/report': { methods: ['POST'], limited: true, guarded: true, handle: handleReport },
 };
 
 async function route(
@@ -343,13 +478,20 @@ async function route(
   const target = ROUTES[path];
   if (!target) return apiError('not-found', 404);
   if (cors.kind === 'deny') return apiError('origin-not-allowed', 403);
+  if (
+    cors.kind === 'none' &&
+    target.guarded &&
+    foreignBrowserRequest(request.headers, url.origin, rulesFor(env))
+  )
+    return apiError('origin-not-allowed', 403);
   if (request.method === 'OPTIONS')
     return new Response(null, { status: 204, headers: preflightHeaders(target.methods) });
   if (!target.methods.includes(request.method)) {
     return apiError('method-not-allowed', 405, { Allow: [...target.methods, 'OPTIONS'].join(', ') });
   }
 
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  // IPv4 address or IPv6 /64: one subscriber controls a whole /64, so single IPv6 addresses would never hit a limit.
+  const subject = rateLimitSubject(request.headers.get('CF-Connecting-IP') ?? 'unknown');
   const salt = env.YOUTUBE_API_KEY || env.GITHUB_TOKEN || 'chiquinhatv';
   const rc: RequestContext = {
     request,
@@ -357,7 +499,7 @@ async function route(
     env,
     ctx,
     cache: new JsonCache(url.origin, memoryCache, edgeCache()),
-    key: (scope) => clientKey(ip, scope, salt),
+    key: (scope) => clientKey(subject, scope, salt),
   };
 
   if (target.limited) {
@@ -365,6 +507,19 @@ async function route(
     if (!limit.ok) return tooMany(limit.retryAfter);
   }
   return target.handle(rc);
+}
+
+/**
+ * Starts the site's Deploy workflow when its weekly schedule stopped working (refresh.ts), so the published YouTube
+ * data never gets older than 30 days. Best effort: skipped without GITHUB_TOKEN/GITHUB_REPO, never throws.
+ */
+async function runSiteRefresh(env: Env, scheduledTime: number): Promise<void> {
+  if (!reportsConfigured(env)) {
+    log('site-refresh-skipped', { github: false });
+    return;
+  }
+  const github = new GitHubClient({ token: env.GITHUB_TOKEN ?? '', repo: env.GITHUB_REPO ?? '' });
+  log('site-refresh', { ...(await refreshSite(github, new Date(scheduledTime))) });
 }
 
 async function runRevalidation(env: Env, scheduledTime: number): Promise<void> {
@@ -406,6 +561,8 @@ export default {
   },
 
   async scheduled(controller, env): Promise<void> {
+    // The refresh goes first and never throws, so a failed revalidation cannot keep the site from being rebuilt.
+    await runSiteRefresh(env, controller.scheduledTime);
     await runRevalidation(env, controller.scheduledTime);
   },
 } satisfies ExportedHandler<Env>;

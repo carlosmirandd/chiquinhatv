@@ -11,13 +11,20 @@ const SESSION = 30 * 60_000;
 export class FailedVideos {
   private map: Map<string, number>;
   private cache: Set<string> | null = null;
-  /** Incremented on every change, so callers can memoize. */
+  /** The snapshot is valid until the earliest expiry among its entries. */
+  private cacheUntil = Infinity;
+  /** Incremented on every change (including an entry expiring), so callers can memoize. */
   version = 0;
 
   constructor(private now: () => number = Date.now) {
     const saved = storage.read<Record<string, number>>(KEY, {});
     const t = this.now();
-    this.map = new Map(Object.entries(saved).filter(([, exp]) => exp > t));
+    // No entry is saved for longer than a week: a later expiry was written under a ?t= preview of a future date
+    // (a day of slack for a device clock that is behind, before the shared clock corrects it).
+    const latest = t + WEEK + 86_400_000;
+    this.map = new Map(
+      Object.entries(saved).filter(([, exp]) => typeof exp === 'number' && exp > t && exp <= latest),
+    );
   }
 
   add(videoId: string, persistent: boolean): void {
@@ -40,12 +47,24 @@ export class FailedVideos {
     this.save();
   }
 
-  /** Snapshot used by the scheduler. */
+  /** Snapshot used by the scheduler. Rebuilt when an entry expires, so a transient failure ends on time. */
   asSet(): ReadonlySet<string> {
-    if (!this.cache) {
-      const t = this.now();
-      this.cache = new Set([...this.map].filter(([, exp]) => exp > t).map(([id]) => id));
+    const t = this.now();
+    if (this.cache && t < this.cacheUntil) return this.cache;
+    const expiring = !!this.cache;
+    const ids: string[] = [];
+    let until = Infinity;
+    for (const [id, exp] of this.map) {
+      if (exp > t) {
+        ids.push(id);
+        until = Math.min(until, exp);
+      } else {
+        this.map.delete(id);
+      }
     }
+    this.cache = new Set(ids);
+    this.cacheUntil = until;
+    if (expiring) this.version++;
     return this.cache;
   }
 

@@ -211,22 +211,63 @@ export function airingTimeline(channel: Channel, programs: Programs, airing: Air
 }
 
 /**
- * Deterministic stand-in for a broken video: another working video of the same program (or of the
- * fallback program), chosen by a hash of the slot, so every viewer who hits the same broken video
- * sees the same replacement.
+ * The working videos a stand-in may come from: those of the same program, else of the fallback program, else of
+ * the other programs on the channel's schedule (in schedule order). Empty when nothing on the channel can play.
  */
-export function standIn(
-  channel: Channel,
-  programs: Programs,
-  programId: string,
-  slotStart: number,
-  failed: ReadonlySet<string>,
-): Episode | null {
-  const pick = (list: Episode[]) => {
-    const ok = list.filter((e) => !failed.has(e.id));
-    return ok.length ? (ok[hashString(`${channel.id}|${slotStart}`) % ok.length] as Episode) : null;
-  };
-  return pick(programs[programId]?.episodes ?? []) ?? pick(programs[channel.fallback]?.episodes ?? []);
+function standInPool(channel: Channel, programs: Programs, programId: string, failed: ReadonlySet<string>): Episode[] {
+  const seen = new Set<string>();
+  for (const id of [programId, channel.fallback, ...channel.schedule.map((b) => b.program)]) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const ok = (programs[id]?.episodes ?? []).filter((e) => !failed.has(e.id));
+    if (ok.length) return ok;
+  }
+  return [];
+}
+
+/**
+ * First stand-in for a broken video, chosen in the pool by a hash of the slot, so every viewer who hits the same
+ * broken video sees the same replacement. resolveSlot chains the next ones (see chainStandIns).
+ */
+function standInIndex(channel: Channel, slotStart: number, size: number): number {
+  return hashString(`${channel.id}|${slotStart}`) % size;
+}
+
+/**
+ * Fill the broken episode's time with stand-ins played back to back (from `ok`, starting at index `first`), like a
+ * small playlist: a stand-in shorter than the slot is followed by the next one instead of leaving dead air, and each
+ * piece gets its own start, so the engine loads it as a new episode. A live stand-in fills whatever is left.
+ * Only depends on the slot, so every device that hits the same broken video plays the same piece at the same second.
+ */
+function chainStandIns(slot: LiveSlot, ok: Episode[], first: number): void {
+  const rangeEnd = slot.episodeEnd;
+  const lengths = ok.map((e) => (e.live ? Infinity : episodeSeconds(e)));
+  const total = lengths.reduce((a, b) => a + b, 0);
+  let cursor = slot.offset; // seconds since the broken episode's start
+  let base = slot.episodeStart;
+  if (Number.isFinite(total) && cursor >= total) {
+    const cycles = Math.floor(cursor / total);
+    cursor -= cycles * total;
+    base += cycles * total * 1000;
+  }
+  let idx = first;
+  // Terminates within ok.length steps: cursor < total, or a live entry (Infinity) stops it.
+  while (cursor >= (lengths[idx] as number)) {
+    const len = lengths[idx] as number;
+    cursor -= len;
+    base += len * 1000;
+    idx = (idx + 1) % ok.length;
+  }
+  const sub = ok[idx] as Episode;
+  const rawEnd = base + (lengths[idx] as number) * 1000;
+  slot.replaced = slot.episode;
+  slot.episode = sub;
+  slot.episodeStart = base;
+  slot.episodeEnd = Math.min(rawEnd, rangeEnd);
+  slot.offset = cursor;
+  slot.playFrom = sub.live ? 0 : cursor;
+  // Inside the broken range the next piece follows; at its end, the schedule's own next episode (kept as is).
+  if (rawEnd < rangeEnd) slot.nextEpisode = { episode: ok[(idx + 1) % ok.length] as Episode, start: rawEnd };
 }
 
 /** Exactly what is on air on `channel` at instant `t` (epoch ms). */
@@ -283,12 +324,11 @@ export function resolveSlot(
   }
 
   if (slot && failed?.has(slot.episode.id)) {
-    const sub = standIn(channel, programs, airing.programId, slot.episodeStart, failed);
-    if (sub) {
-      slot.replaced = slot.episode;
-      slot.episode = sub;
-      slot.playFrom = sub.live ? 0 : slot.offset % episodeSeconds(sub);
-    }
+    const ok = standInPool(channel, programs, airing.programId, failed);
+    // Nothing on the channel can play on this device: say so instead of handing out a known-broken video
+    // (the engine would load it, fail, skip and load it again forever).
+    if (!ok.length) slot.unplayable = true;
+    else chainStandIns(slot, ok, standInIndex(channel, slot.episodeStart, ok.length));
   }
   return slot;
 }

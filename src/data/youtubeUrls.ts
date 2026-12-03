@@ -43,11 +43,15 @@ export function isPlaylistId(value: unknown): value is string {
 }
 
 /**
- * Personal or auto-generated lists that no API can read: Mixes (RD…), Watch later (WL), Liked videos (LL…).
- * A link carrying one of them is imported as its single video, when it has one.
+ * Personal, temporary or auto-generated lists that no API can read: Mixes (RD…), Watch later (WL), Liked videos
+ * (LL…), UL… lists and the temporary watch queue (TL…, e.g. TLPQ…/TLGG… when a video is shared from the queue).
+ * The Worker answers 400 or 404 for all of them. A link carrying one of them is imported as its single video, when
+ * it has one.
  */
+const UNREADABLE_LIST = /^(?:RD|UL|LL|TL)/;
+
 function isUnreadableList(id: string): boolean {
-  return id === 'WL' || id.startsWith('RD') || id.startsWith('LL');
+  return id === 'WL' || UNREADABLE_LIST.test(id);
 }
 
 const URL_LIKE = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be)(?:[/?#]|$)/i;

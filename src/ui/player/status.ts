@@ -1,8 +1,7 @@
 /**
  * Single source of truth for the player status as the page shows it: `#screen[data-status]` plus the
  * `has-player` class the engine adds once the YouTube player exists. Watching the attribute (not only the
- * `player:status` event) also catches statuses set directly on the element, e.g. by main.ts when the
- * YouTube API fails to load.
+ * `player:status` event) also catches statuses set directly on the element.
  */
 import type { PlayerStatus } from '../../state/events';
 import { parseStatus } from './state';

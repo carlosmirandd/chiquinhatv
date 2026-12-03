@@ -702,11 +702,66 @@ export function staleVideoIds(channels: readonly UserChannel[], now: number, aft
   return [...ids];
 }
 
+/** A YouTube data timestamp that may no longer be used: missing, older than 30 days or absurdly in the future. */
+function expired(at: number | undefined, now: number): boolean {
+  return freshStamp(at, now, MAX_DATA_AGE_MS) === undefined;
+}
+
+/**
+ * Drop the YouTube metadata older than 30 days from channels already in memory, with the same rules `sanitizeChannel`
+ * applies on load: titles, authors and live flags go with their `fetchedAt`, durations with their `durationAt`,
+ * playlist titles with theirs. A TV can keep the app open for weeks while the Worker is unreachable (nothing gets
+ * refreshed then), so this runs on every refresh tick too. Returns the same array when nothing expired.
+ */
+export function expireMetadata(channels: UserChannel[], now: number): UserChannel[] {
+  let changed = false;
+  const out = channels.map((ch) => {
+    let touched = false;
+    const sources = ch.sources.map((s) => {
+      if ((s.title === undefined && s.fetchedAt === undefined) || !expired(s.fetchedAt, now)) return s;
+      touched = true;
+      return { type: s.type, id: s.id };
+    });
+    const videos = ch.videos.map((v) => {
+      const hasMeta = v.title !== undefined || v.author !== undefined || v.live !== undefined || v.fetchedAt !== undefined;
+      const dropMeta = hasMeta && expired(v.fetchedAt, now);
+      const dropDuration = (v.duration !== undefined || v.durationAt !== undefined) && expired(v.durationAt, now);
+      if (!dropMeta && !dropDuration) return v;
+      touched = true;
+      const next: UserVideo = { ...v };
+      if (dropMeta) {
+        delete next.title;
+        delete next.author;
+        delete next.live;
+        delete next.fetchedAt;
+      }
+      if (dropDuration) {
+        delete next.duration;
+        delete next.durationAt;
+      }
+      return next;
+    });
+    if (!touched) return ch;
+    changed = true;
+    return { ...ch, sources, videos };
+  });
+  return changed ? out : channels;
+}
+
 // ---------- learned-durations cache ----------
 
 /** videoId → { d: seconds, at: epoch ms } */
 export type DurationCache = Record<string, { d: number; at: number }>;
 const DURATION_CACHE_MAX = 3000;
+
+/** Drop the cached durations older than 30 days (see `expireMetadata`). Returns the same object when none expired. */
+export function expireDurationCache(cache: DurationCache, now: number): DurationCache {
+  const ids = Object.keys(cache).filter((id) => expired(cache[id]?.at, now));
+  if (!ids.length) return cache;
+  const next: DurationCache = { ...cache };
+  for (const id of ids) delete next[id];
+  return next;
+}
 
 export function sanitizeDurationCache(raw: unknown, now: number): DurationCache {
   const out: DurationCache = {};

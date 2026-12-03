@@ -4,6 +4,7 @@
 import './styles/tokens.css';
 import './styles/base.css';
 
+import { onFirstActivation } from './app/activation';
 import { createBurstNotice } from './app/burst';
 import { createContext, defaultChannelId, type AppContext } from './app/context';
 import { applyI18n, registerStrings, setLang, t, tx } from './i18n';
@@ -42,6 +43,14 @@ registerStrings({
 
 /** At most one "video skipped" toast per this many ms. */
 const SKIPPED_TOAST_GAP = 10_000;
+/** The clock is re-measured this often, and when the tab comes back after at least the gap (ms). */
+const CLOCK_RESYNC_INTERVAL = 30 * 60_000;
+const CLOCK_RESYNC_MIN_GAP = 10 * 60_000;
+/** A flapping connection re-measures at most this often (ms). */
+const CLOCK_ONLINE_MIN_GAP = 60_000;
+/** grade.json changes with every deploy: looked for this often, and when the tab comes back after the gap (ms). */
+const GRADE_REFRESH_INTERVAL = 3 * 60 * 60_000;
+const GRADE_REFRESH_MIN_GAP = 30 * 60_000;
 
 function applyTheme(theme: 'auto' | 'light' | 'dark'): void {
   const root = document.documentElement;
@@ -144,20 +153,34 @@ async function boot(): Promise<void> {
     }),
   );
   bus.on('toast', ({ message, icon, action }) => toast(message, { icon, action }));
-  bus.on('grade:changed', () => ctx.player.refresh());
+  bus.on('grade:changed', () => {
+    // A newer grade (deploy) or a viewer channel removed in another window may have taken the tuned channel away.
+    const id = store.get().channelId;
+    if (id && !ctx.grade.channel(id)) {
+      const fallback = defaultChannelId(ctx);
+      if (fallback) ctx.tune(fallback);
+    }
+    ctx.player.refresh();
+  });
 
-  // First gesture unlocks sound (browser autoplay policy).
-  const unlock = () => {
-    store.set({ hadGesture: true });
-    window.removeEventListener('pointerdown', unlock, true);
-    window.removeEventListener('keydown', unlock, true);
+  // The first real user activation unlocks sound (browser autoplay policy).
+  onFirstActivation(window, () => store.set({ hadGesture: true }));
+
+  // The clock is corrected in the background; the player re-syncs when the offset changes.
+  const syncClock = (minGap?: number) => {
+    const before = ctx.clock.offset;
+    void ctx.clock.sync({ minGap }).then((after) => {
+      if (after !== before) ctx.player.refresh();
+    });
   };
-  window.addEventListener('pointerdown', unlock, true);
-  window.addEventListener('keydown', unlock, true);
 
   // The clock. One tick per second while visible; catch up immediately when the tab comes back.
   const tick = () => {
+    // A step of the device clock (NTP after boot, the viewer fixing the time) would shift every channel.
+    const offset = ctx.clock.offset;
+    if (ctx.clock.check()) syncClock();
     if (document.hidden) return;
+    if (ctx.clock.offset !== offset) ctx.player.refresh();
     const now = ctx.now();
     ctx.player.tick();
     bus.emit('tick', { now });
@@ -167,13 +190,25 @@ async function boot(): Promise<void> {
     if (!document.hidden) {
       ctx.player.refresh();
       tick();
+      syncClock(CLOCK_RESYNC_MIN_GAP);
+      void ctx.grade.refresh({ minGap: GRADE_REFRESH_MIN_GAP });
     }
   });
   tick();
+  syncClock();
 
-  // The clock is corrected in the background; the player re-syncs when the offset changes.
-  void ctx.clock.sync().then((offset) => {
-    if (offset) ctx.player.refresh();
+  // Long sessions (a TV, a kiosk) keep agreeing with everyone else: the clock and the grade are checked again
+  // from time to time, and when the connection comes back. A failed check keeps what is there.
+  // Hidden tabs skip the timers: they check when they come back (visibilitychange above).
+  setInterval(() => {
+    if (!document.hidden) syncClock();
+  }, CLOCK_RESYNC_INTERVAL);
+  setInterval(() => {
+    if (!document.hidden) void ctx.grade.refresh();
+  }, GRADE_REFRESH_INTERVAL);
+  window.addEventListener('online', () => {
+    syncClock(CLOCK_ONLINE_MIN_GAP);
+    void ctx.grade.refresh({ minGap: GRADE_REFRESH_MIN_GAP });
   });
 
   // The YouTube player is created only after the first-run consent (privacy policy + YouTube Terms).
@@ -181,9 +216,8 @@ async function boot(): Promise<void> {
     try {
       await ctx.player.init();
     } catch (err) {
+      // The engine already shows the error screen (or keeps the "TV off" one if it is off).
       console.error(err);
-      screen.dataset.status = 'error';
-      bus.emit('player:status', { status: 'error', slot: ctx.player.slot });
     }
   };
   if (store.get().consented) void startPlayer();

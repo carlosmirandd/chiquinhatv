@@ -15,6 +15,10 @@ export const PlayerState = {
 /** Error codes of onError: 2 bad id, 5 HTML5 error, 100 removed/private, 101/150 embedding disabled, 153 missing referrer. */
 export type YTErrorCode = 2 | 5 | 100 | 101 | 150 | 153;
 
+/**
+ * Documented player methods only. Captions, for instance, are set with the cc_load_policy / cc_lang_pref
+ * parameters when the player is created, not with the undocumented loadModule/setOption calls.
+ */
 export interface YTPlayer {
   loadVideoById(opts: { videoId: string; startSeconds?: number; endSeconds?: number }): void;
   cueVideoById(opts: { videoId: string; startSeconds?: number }): void;
@@ -35,9 +39,6 @@ export interface YTPlayer {
   getPlayerState(): number;
   getVideoData(): { video_id: string; title: string; author: string; isLive?: boolean };
   getIframe(): HTMLIFrameElement;
-  loadModule(name: string): void;
-  unloadModule(name: string): void;
-  setOption(module: string, option: string, value: unknown): void;
   destroy(): void;
 }
 

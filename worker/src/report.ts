@@ -76,7 +76,11 @@ const INVISIBLE_RE =
   // eslint-disable-next-line no-control-regex
   /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g;
 const EMAIL_RE = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
-const URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"]+/gi;
+/**
+ * No `\b` before the scheme: GitHub also links a URL glued to the previous word (`x_https://…`, `1https://…`,
+ * `_www.…`), so a URL is removed wherever it starts. markdown.ts breaks any autolink left as a second line of defence.
+ */
+const URL_RE = /(?:https?:\/\/|www\.)[^\s<>"]+/gi;
 /** Phone and document numbers: 8+ digits with the usual separators (`(11) 98765-4321`, `123.456.789-09`). */
 const NUMBER_RE = /[+(]?\d[\d\s().-]{6,}\d/g;
 const DATE_RE = /^(?:\d{4}-\d{2}-\d{2}|\d{2}[.-]\d{2}[.-]\d{4})$/;
@@ -91,8 +95,9 @@ function isYouTubeUrl(text: string): boolean {
 }
 
 /**
- * Makes a viewer's note safe to publish in a public issue: plain text, no personal data, no links except YouTube,
- * no @mentions (they would notify GitHub users), at most `max` characters.
+ * Makes a viewer's note safe to publish in a public issue: plain text, no personal data, no links except YouTube
+ * (kept as text: `mdQuote` makes sure GitHub does not turn them into links), no @mentions (they would notify GitHub
+ * users), at most `max` characters.
  */
 export function sanitizeNote(note: string, max = NOTE_MAX): string {
   let text = note.normalize('NFC').replace(/\r\n?/g, '\n').replace(/\t/g, ' ').replace(INVISIBLE_RE, '');

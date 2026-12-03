@@ -77,18 +77,45 @@ export function tzOffset(ms: number, timeZone: string): number {
   return asUtc - Math.floor(ms / 1000) * 1000;
 }
 
+const DAY_MS = 86_400_000;
+
 /**
  * Epoch ms of a wall-clock time in a timezone. `minutes` may be 0…1440 (1440 = next midnight).
- * During a DST gap the time is shifted forward; during an overlap the first occurrence wins.
+ * During a DST gap the time moves forward to the end of the gap (the switch itself: 02:30 on a 02:00 → 03:00 night
+ * is 03:00); during an overlap the first occurrence wins. Both hold on either side of UTC, so a day that starts at
+ * 01:00 because of a midnight switch starts on that day (never at 23:00 the day before), and later wall times never
+ * map to earlier instants (schedule blocks inside a gap shrink to nothing instead of overlapping their neighbours).
  */
 export function zonedToEpoch(year: number, month: number, day: number, minutes: number, timeZone: string): number {
   const local = Date.UTC(year, month - 1, day, 0, minutes);
-  const firstGuess = local - tzOffset(local, timeZone);
-  const offset = tzOffset(firstGuess, timeZone);
-  const result = local - offset;
-  // If the offset changed between the guess and the result we are next to a DST switch: re-check.
-  const check = tzOffset(result, timeZone);
-  return check === offset ? result : local - check;
+  // The offsets in force a day before and a day after bracket any switch next to this wall time.
+  const before = tzOffset(local - DAY_MS, timeZone);
+  const after = tzOffset(local + DAY_MS, timeZone);
+  // An offset `o` fits when the instant `local - o` really shows that offset. Two fits = overlap, none = gap.
+  const offsets = before === after ? [before] : [before, after];
+  const tried: number[] = [];
+  let best: number | null = null;
+  for (let i = 0; i < offsets.length; i++) {
+    const o = offsets[i]!;
+    const instant = local - o;
+    tried.push(instant);
+    const actual = tzOffset(instant, timeZone);
+    if (actual === o) best = best === null ? instant : Math.min(best, instant);
+    // A third offset in between (two switches in two days): try it too.
+    else if (!offsets.includes(actual)) offsets.push(actual);
+  }
+  if (best !== null) return best;
+  // Gap: the switch lies between the instants tried. Find it (to the second; only on the few gap times a year).
+  let lo = Math.min(...tried);
+  let hi = Math.max(...tried);
+  const target = tzOffset(hi, timeZone);
+  if (lo === hi || tzOffset(lo, timeZone) === target) return local - before;
+  while (hi - lo > 1000) {
+    const mid = lo + Math.floor((hi - lo) / 2000) * 1000;
+    if (tzOffset(mid, timeZone) === target) hi = mid;
+    else lo = mid;
+  }
+  return hi;
 }
 
 /** "YYYY-MM-DD" */

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ApiFailure, lookupVideos, parseIdList, refCacheKey, resolveRef, toResolvedVideo } from './api';
+import {
+  ApiFailure,
+  lookupVideos,
+  maxResolveUnits,
+  maxVideosUnits,
+  parseIdList,
+  refCacheKey,
+  resolveRef,
+  toResolvedVideo,
+} from './api';
 import { YouTubeClient, type ApiVideo, type FetchFn } from './youtube';
 
 const VID = 'dQw4w9WgXcQ';
@@ -214,5 +223,25 @@ describe('lookupVideos', () => {
       [id(1), false, 'not-found'],
       [id(2), true, undefined],
     ]);
+  });
+});
+
+describe('worst-case quota cost (reserved from the daily budget before calling YouTube)', () => {
+  it('is 1 unit for a video or up to 50 ids, 9 for a playlist or a channel', () => {
+    expect(maxResolveUnits({ kind: 'video', id: VID })).toBe(1);
+    expect(maxResolveUnits({ kind: 'playlist', id: PL })).toBe(9);
+    expect(maxResolveUnits({ kind: 'handle', handle: '@Criador' })).toBe(9);
+    expect(maxVideosUnits([VID])).toBe(1);
+    expect(maxVideosUnits(Array.from({ length: 50 }, (_, i) => id(i)))).toBe(1);
+  });
+
+  it('is never below what the call really spends', async () => {
+    const items = Array.from({ length: 250 }, (_, i) => id(i));
+    const youtube = client({
+      playlists: { [PL]: { title: 'Longa', channelTitle: 'Criador', items } },
+      videos: items.map((v) => apiVideo(v)),
+    });
+    await resolveRef(youtube, { kind: 'playlist', id: PL }, 'BR');
+    expect(youtube.units).toBe(maxResolveUnits({ kind: 'playlist', id: PL }));
   });
 });

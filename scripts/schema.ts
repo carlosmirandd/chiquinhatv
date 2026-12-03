@@ -2,11 +2,13 @@
  * Schema of the editable data in data/ (validated by scripts/build-grade.ts).
  */
 import { z } from 'zod';
+import { PLAYLIST_ID_RE, VIDEO_ID_RE } from '../worker/src/youtube';
 
 const l10n = z.object({ pt: z.string().min(1), en: z.string().min(1) });
 const text = z.union([z.string().min(1), l10n]);
 const hhmm = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/, 'expected HH:MM');
-const videoId = z.string().regex(/^[A-Za-z0-9_-]{11}$/, 'expected an 11-char YouTube video id');
+const VIDEO_ID_MESSAGE = 'expected an 11-char YouTube video id';
+const videoId = z.string().regex(VIDEO_ID_RE, VIDEO_ID_MESSAGE);
 
 export const episodeSchema = z.object({
   id: videoId,
@@ -15,12 +17,27 @@ export const episodeSchema = z.object({
   live: z.boolean().optional(),
 });
 
-export const sourceSchema = z.object({
-  type: z.enum(['playlist', 'video', 'live']),
-  id: z.string().min(5),
-  /** Free-form note (title as verified by the curator). */
-  title: z.string().optional(),
-});
+/**
+ * A video or live source is one 11-char video id; a playlist source a playlist id (the same shapes the sync and the
+ * Worker accept). A pasted URL fragment such as `dQw4w9WgXcQ&t=1` fails here, in CI, instead of silently vanishing
+ * from the grade at deploy time.
+ */
+export const sourceSchema = z
+  .object({
+    type: z.enum(['playlist', 'video', 'live']),
+    id: z.string(),
+    /** Free-form note (title as verified by the curator). */
+    title: z.string().optional(),
+  })
+  .superRefine((source, ctx) => {
+    const playlist = source.type === 'playlist';
+    if ((playlist ? PLAYLIST_ID_RE : VIDEO_ID_RE).test(source.id)) return;
+    ctx.addIssue({
+      code: 'custom',
+      path: ['id'],
+      message: playlist ? 'expected a YouTube playlist id (12 to 64 letters, digits, - or _)' : VIDEO_ID_MESSAGE,
+    });
+  });
 
 export const programSchema = z.object({
   title: text,
@@ -32,6 +49,10 @@ export const programSchema = z.object({
   /** Drop videos shorter/longer than these (filters Shorts and teasers). 0 = no limit. */
   filter: z
     .object({ minSeconds: z.number().int().nonnegative().default(0), maxSeconds: z.number().int().nonnegative().default(0) })
+    .refine((f) => f.maxSeconds === 0 || f.maxSeconds >= f.minSeconds, {
+      message: 'maxSeconds must be 0 (no limit) or at least minSeconds',
+      path: ['maxSeconds'],
+    })
     .optional(),
   /** Video ids to leave out even if a playlist contains them. */
   exclude: z.array(videoId).default([]),

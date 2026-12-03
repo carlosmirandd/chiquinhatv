@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker, { VERSION, type Env } from './index';
+import { MapStorage, QuotaCounter } from './quota';
 
 const ORIGIN = 'https://carlosmirandd.github.io';
 const VID = 'dQw4w9WgXcQ';
@@ -45,6 +46,11 @@ interface Logged {
 
 let calls: Logged[] = [];
 let openIssues: unknown[] = [];
+/** GitHub Actions as seen by the weekly refresh: newest successful Deploy and the workflow state. */
+let actions: { lastSuccess: string | null; state: string; status?: number } = {
+  lastSuccess: null,
+  state: 'active',
+};
 
 /** Fake network: YouTube Data API, GitHub REST and the published grade.json. */
 const fakeFetch = vi.fn(async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -64,6 +70,18 @@ const fakeFetch = vi.fn(async (input: string | URL | Request, init?: RequestInit
       return Response.json({ items: [{ snippet: { title: 'Cantigas', channelTitle: 'Criador' } }] });
     if (endpoint === 'playlistItems')
       return Response.json({ items: [{ contentDetails: { videoId: 'aaaaaaaaaaa' } }] });
+  }
+  if (url.hostname === 'api.github.com' && url.pathname.includes('/actions/')) {
+    if (actions.status)
+      return Response.json({ message: 'Resource not accessible' }, { status: actions.status });
+    if (url.pathname.endsWith('/runs')) {
+      const runs = actions.lastSuccess
+        ? [{ id: 1, created_at: actions.lastSuccess, conclusion: 'success' }]
+        : [];
+      return Response.json({ total_count: runs.length, workflow_runs: runs });
+    }
+    if (method === 'GET') return Response.json({ id: 9, state: actions.state });
+    return new Response(null, { status: 204 });
   }
   if (url.hostname === 'api.github.com') {
     if (method === 'GET') return Response.json(openIssues);
@@ -98,6 +116,7 @@ async function call(req: Request, env: Env = baseEnv): Promise<Response> {
 beforeEach(() => {
   calls = [];
   openIssues = [];
+  actions = { lastSuccess: null, state: 'active' };
   vi.stubGlobal('fetch', fakeFetch);
   // The Worker writes one JSON log line per event; keep the test output quiet.
   vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -239,6 +258,152 @@ describe('YouTube routes', () => {
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: 'video-not-found' });
   });
+
+  it('answers a cached /videos in the order of the new request', async () => {
+    const [a, b] = ['o1aaaaaaaaa', 'o1bbbbbbbbb'];
+    const first = await call(request(`/videos?ids=${a},${b}`), env);
+    expect(first.headers.get('X-Cache')).toBe('MISS');
+    expect(((await first.json()) as { videos: { id: string }[] }).videos.map((v) => v.id)).toEqual([a, b]);
+    const second = await call(request(`/videos?ids=${b},${a}`), env);
+    expect(second.headers.get('X-Cache')).toBe('HIT');
+    expect(((await second.json()) as { videos: { id: string }[] }).videos.map((v) => v.id)).toEqual([b, a]);
+  });
+
+  it('limits an IPv6 client by its /64, not by each of its addresses', async () => {
+    const statuses: number[] = [];
+    for (let i = 1; i <= 25; i++) {
+      const res = await call(
+        request(`/videos?ids=w1${String(i).padStart(9, '0')}`, {
+          ip: `2001:db8:1234:5678::${i.toString(16)}`,
+        }),
+        env,
+      );
+      statuses.push(res.status);
+    }
+    expect(statuses.filter((s) => s === 200)).toHaveLength(20);
+    expect(statuses.slice(20)).toEqual([429, 429, 429, 429, 429]);
+    expect(calls.filter((c) => c.url.startsWith('https://www.googleapis.com/'))).toHaveLength(20);
+  });
+});
+
+describe('daily YouTube quota budget', () => {
+  /** A QUOTA binding backed by a real QuotaCounter (one per test, like a fresh day). */
+  function quotaBinding(): DurableObjectNamespace {
+    const counter = new QuotaCounter({ storage: new MapStorage() });
+    return {
+      idFromName: (name: string) => ({ name }),
+      get: () => ({
+        fetch: (input: RequestInfo | URL, init?: RequestInit) => counter.fetch(new Request(input, init)),
+      }),
+    } as unknown as DurableObjectNamespace;
+  }
+  const youtubeCalls = () => calls.filter((c) => c.url.startsWith('https://www.googleapis.com/')).length;
+  const vid = (prefix: string, n: number) => `${prefix}${String(n).padStart(11 - prefix.length, '0')}`;
+
+  it('stops spending quota for everyone once the daily budget is used, but keeps serving the cache', async () => {
+    const env = { ...baseEnv, YOUTUBE_API_KEY: 'yt-key', YOUTUBE_DAILY_BUDGET: '10', QUOTA: quotaBinding() };
+    for (let i = 0; i < 10; i++)
+      expect((await call(request(`/videos?ids=${vid('b1', i)}`), env)).status).toBe(200);
+    const refused = await call(request(`/videos?ids=${vid('b1', 99)}`), env);
+    expect(refused.status).toBe(503);
+    expect(await refused.json()).toEqual({ error: 'quota-exceeded' });
+    expect(Number(refused.headers.get('Retry-After'))).toBeGreaterThan(0);
+    expect(refused.headers.get('Access-Control-Allow-Origin')).toBe(ORIGIN);
+    expect(youtubeCalls()).toBe(10);
+    const cached = await call(request(`/videos?ids=${vid('b1', 3)}`), env);
+    expect(cached.status).toBe(200);
+    expect(cached.headers.get('X-Cache')).toBe('HIT');
+  });
+
+  it('charges a playlist its worst case first and refunds what it did not spend', async () => {
+    // Each resolve reserves 9 units and spends 3 (playlists + playlistItems + videos): two fit in 12 units.
+    const env = { ...baseEnv, YOUTUBE_API_KEY: 'yt-key', YOUTUBE_DAILY_BUDGET: '12', QUOTA: quotaBinding() };
+    for (const letter of ['c', 'd'])
+      expect((await call(request(`/resolve?url=PL${letter.repeat(32)}`), env)).status).toBe(200);
+    expect(youtubeCalls()).toBe(6);
+  });
+
+  it('keeps one client (IP or IPv6 /64) from taking the whole budget', async () => {
+    // Noon in California: the refusal lasts until the quota resets, far more than the per-minute limiter's 60 s.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-07T20:00:00Z'));
+    try {
+      const env = {
+        ...baseEnv,
+        YOUTUBE_API_KEY: 'yt-key',
+        YOUTUBE_DAILY_BUDGET_PER_IP: '3',
+        QUOTA: quotaBinding(),
+      };
+      const statuses: number[] = [];
+      for (let i = 0; i < 4; i++)
+        statuses.push(
+          (await call(request(`/videos?ids=${vid('b2', i)}`, { ip: '2001:db8:9::1' }), env)).status,
+        );
+      expect(statuses).toEqual([200, 200, 200, 429]);
+      const sameBlock = await call(request(`/videos?ids=${vid('b2', 10)}`, { ip: '2001:db8:9::2' }), env);
+      expect(sameBlock.status).toBe(429);
+      expect(await sameBlock.json()).toEqual({ error: 'rate-limited' });
+      expect(Number(sameBlock.headers.get('Retry-After'))).toBe(12 * 3600);
+      expect((await call(request(`/videos?ids=${vid('b2', 11)}`), env)).status).toBe(200);
+      expect(youtubeCalls()).toBe(4);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('falls back to a per-isolate budget when the Durable Object fails', async () => {
+    const broken = {
+      idFromName: () => ({}),
+      get: () => ({
+        fetch: async () => {
+          throw new Error('Durable Object unavailable');
+        },
+      }),
+    } as unknown as DurableObjectNamespace;
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const res = await call(request(`/videos?ids=${vid('b3', 1)}`), {
+      ...baseEnv,
+      YOUTUBE_API_KEY: 'k',
+      QUOTA: broken,
+    });
+    expect(res.status).toBe(200);
+    expect(log.mock.calls.some(([line]) => String(line).includes('quota-budget-error'))).toBe(true);
+  });
+});
+
+describe('browser requests without Origin', () => {
+  const env = { ...baseEnv, YOUTUBE_API_KEY: 'yt-key' };
+  const noCors = { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'no-cors', 'Sec-Fetch-Dest': 'image' };
+
+  it('refuses what another site makes its visitors load (<img>, <script>, links) before spending quota', async () => {
+    for (const path of ['/videos?ids=n1aaaaaaaaa', '/resolve?url=n1bbbbbbbbb']) {
+      const res = await call(request(path, { origin: null, headers: noCors }), env);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: 'origin-not-allowed' });
+    }
+    const nav = await call(
+      request('/videos?ids=n1ccccccccc', {
+        origin: null,
+        headers: { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'navigate' },
+      }),
+      env,
+    );
+    expect(nav.status).toBe(403);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('still serves curl, the address bar, same-origin pages and the clock', async () => {
+    expect((await call(request('/videos?ids=n2aaaaaaaaa', { origin: null }), env)).status).toBe(200);
+    const typed = { 'Sec-Fetch-Site': 'none', 'Sec-Fetch-Mode': 'navigate' };
+    expect(
+      (await call(request('/videos?ids=n2bbbbbbbbb', { origin: null, headers: typed }), env)).status,
+    ).toBe(200);
+    const same = { 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors' };
+    expect(
+      (await call(request('/videos?ids=n2ccccccccc', { origin: null, headers: same }), env)).status,
+    ).toBe(200);
+    expect((await call(request('/time', { origin: null, headers: noCors }), env)).status).toBe(200);
+  });
 });
 
 describe('POST /report', () => {
@@ -274,6 +439,30 @@ describe('POST /report', () => {
     expect(await badKind.json()).toEqual({ error: 'invalid-kind' });
     const big = await call(request('/report', body({ ...valid, note: 'x'.repeat(5000) })), env);
     expect(big.status).toBe(413);
+  });
+
+  it('stops reading a body without Content-Length as soon as it passes 4 KB', async () => {
+    let pulled = 0;
+    const chunk = new Uint8Array(64 * 1024).fill(0x20);
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (pulled >= 8 * 1024 * 1024) return controller.close();
+        pulled += chunk.byteLength;
+        controller.enqueue(chunk);
+      },
+    });
+    const res = await call(
+      request('/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        duplex: 'half',
+      } as RequestInit),
+      env,
+    );
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: 'payload-too-large' });
+    expect(pulled).toBeLessThanOrEqual(256 * 1024);
   });
 
   it('refuses channels that are not in the published grade', async () => {
@@ -318,6 +507,16 @@ describe('POST /report', () => {
     expect(statuses).toEqual([204, 204, 204, 204, 204, 429]);
   });
 
+  it('counts every address of one IPv6 /64 as the same client', async () => {
+    const statuses: number[] = [];
+    for (let i = 1; i <= 6; i++)
+      statuses.push(
+        (await call(request('/report', { ...body(valid), ip: `2001:db8:aaaa:bbbb::${i}` }), env)).status,
+      );
+    expect(statuses).toEqual([204, 204, 204, 204, 204, 429]);
+    expect(calls.filter((c) => c.method === 'POST' && c.url.endsWith('/issues'))).toHaveLength(5);
+  });
+
   it('reports GitHub failures as 502', async () => {
     vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) =>
       String(input).startsWith('https://api.github.com')
@@ -340,6 +539,42 @@ describe('scheduled revalidation', () => {
   it('does nothing without GRADE_URL or the API key', async () => {
     await worker.scheduled(controller, { ...baseEnv, GRADE_URL: undefined });
     expect(calls).toHaveLength(0);
+  });
+
+  const dispatches = () => calls.filter((c) => c.method === 'POST' && c.url.endsWith('/dispatches'));
+
+  it('starts the Deploy workflow when no deploy succeeded in the last week', async () => {
+    actions = { lastSuccess: '2026-11-23T10:03:00Z', state: 'active' };
+    await worker.scheduled(controller, { ...baseEnv, GRADE_URL: undefined, GITHUB_TOKEN: 't' });
+    expect(dispatches()).toHaveLength(1);
+    expect(dispatches()[0]?.url).toBe(
+      'https://api.github.com/repos/owner/repo/actions/workflows/deploy.yml/dispatches',
+    );
+    expect(JSON.parse(dispatches()[0]?.body ?? '{}')).toEqual({ ref: 'main' });
+  });
+
+  it('leaves a healthy weekly Deploy alone', async () => {
+    actions = { lastSuccess: '2026-11-30T10:03:00Z', state: 'active' };
+    await worker.scheduled(controller, { ...baseEnv, GRADE_URL: undefined, GITHUB_TOKEN: 't' });
+    expect(dispatches()).toHaveLength(0);
+  });
+
+  it('still revalidates when GitHub refuses the dispatch (best effort)', async () => {
+    actions = { lastSuccess: null, state: 'active', status: 403 };
+    await worker.scheduled(controller, { ...baseEnv, YOUTUBE_API_KEY: 'k', GITHUB_TOKEN: 't' });
+    expect(calls.some((c) => c.url.startsWith('https://www.googleapis.com/'))).toBe(true);
+  });
+
+  it('starts Deploy even when the revalidation fails, and still reports the failure', async () => {
+    await expect(
+      worker.scheduled(controller, {
+        ...baseEnv,
+        GRADE_URL: 'https://example.invalid/grade.json',
+        YOUTUBE_API_KEY: 'k',
+        GITHUB_TOKEN: 't',
+      }),
+    ).rejects.toThrow('GRADE_URL');
+    expect(dispatches()).toHaveLength(1);
   });
 
   it('downloads the grade, checks its videos and opens the issue when one broke', async () => {

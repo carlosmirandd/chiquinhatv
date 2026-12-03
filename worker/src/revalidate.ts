@@ -80,9 +80,12 @@ export async function revalidateGrade(options: RevalidateOptions): Promise<Reval
       units: youtube.units,
     });
     if (existing) {
-      await github.updateIssue(existing.number, { body });
+      // Announce first, record second: the body carries the hidden list of known ids, so updating it before a
+      // comment that then fails would make next week treat the unannounced problems as old news. In the other
+      // order a failed update only means the same problems are announced again next week.
       const comment = buildGradeUpdateComment(problems, previousIds, now);
       if (comment) await github.comment(existing.number, comment);
+      await github.updateIssue(existing.number, { body });
       return { ...result, issue: 'updated', issueNumber: existing.number };
     }
     const created = await github.createIssue({ title: GRADE_ISSUE_TITLE, body, labels: [GRADE_ISSUE_LABEL] });

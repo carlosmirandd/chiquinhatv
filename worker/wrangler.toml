@@ -11,7 +11,8 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 upload_source_maps = true
 
-# Weekly revalidation of the published grade: Mondays 09:00 UTC (06:00 in Brasília).
+# Weekly revalidation of the published grade: Mondays 09:00 UTC (06:00 in Brasília). The same run starts the site's
+# Deploy workflow when its own weekly schedule did not run (GitHub disables it after 60 days without commits).
 # Cloudflare counts weekdays from 1 = Sunday, so the name is used to avoid ambiguity.
 [triggers]
 crons = ["0 9 * * MON"]
@@ -34,7 +35,8 @@ REGION = "BR"
 
 # Secrets (never in this file, never in git):
 #   npx wrangler secret put YOUTUBE_API_KEY --config worker/wrangler.toml   (required for /resolve, /videos, cron)
-#   npx wrangler secret put GITHUB_TOKEN --config worker/wrangler.toml      (optional: /report + revalidation issue)
+#   npx wrangler secret put GITHUB_TOKEN --config worker/wrangler.toml      (optional: /report, revalidation issue and
+#       weekly site refresh; fine-grained, this repository only, "Issues: Read and write" + "Actions: Read and write")
 # For `npm run worker:dev`, put the same names in worker/.dev.vars (git-ignored).
 
 # Per-IP rate limits shared by every isolate of a Cloudflare location. Optional: without these bindings the Worker
@@ -55,6 +57,19 @@ simple = { limit = 20, period = 60 }
 name = "REPORT_LIMITER"
 namespace_id = "47103"
 simple = { limit = 2, period = 60 }
+
+# Daily budget of YouTube quota units for /resolve and /videos (src/quota.ts), kept by ONE Durable Object so it is the
+# same for every Cloudflare location (SQLite-backed: available on the Workers free plan). Without this binding each
+# isolate counts on its own (best effort). Optional [vars]: YOUTUBE_DAILY_BUDGET (default 8000 of the 10,000 daily
+# units, so the cron and the CI deploy keep their share) and YOUTUBE_DAILY_BUDGET_PER_IP (default 1000 per IPv4
+# address or IPv6 /64). Over budget: 503 quota-exceeded (everyone) or 429 rate-limited (one client).
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "QuotaCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuotaCounter"]
 
 [dev]
 port = 8787

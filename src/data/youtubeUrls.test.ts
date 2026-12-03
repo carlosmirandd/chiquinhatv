@@ -57,6 +57,16 @@ describe('parseYouTubeInput', () => {
     });
   });
 
+  it('imports only the video of watch-queue (TL…) and UL… lists, which the Worker cannot read', () => {
+    for (const list of ['TLPQMDMxMjIwMjYabcdef', 'TLGGx0sYbCqOb8TB', 'ULabcdefghijk']) {
+      expect(parseYouTubeInput(`https://www.youtube.com/watch?v=${VID}&list=${list}`)).toEqual({ kind: 'video', id: VID });
+      expect(parseYouTubeInput(`https://youtu.be/${VID}?list=${list}`)).toEqual({ kind: 'video', id: VID });
+      expect(parseYouTubeInput(`https://www.youtube.com/playlist?list=${list}`)).toEqual({ kind: 'invalid' });
+      expect(parseYouTubeInput(list)).toEqual({ kind: 'invalid' });
+    }
+    expect(findYouTubeLinks(`https://www.youtube.com/watch?v=${VID}&list=TLPQMDMxMjIwMjYabcdef`)).toEqual([watchUrl(VID)]);
+  });
+
   it('flags shorts and channel pages', () => {
     expect(parseYouTubeInput(`https://www.youtube.com/shorts/${VID}`)).toEqual({ kind: 'short' });
     expect(parseYouTubeInput('https://www.youtube.com/@chiquinha')).toEqual({ kind: 'channel' });

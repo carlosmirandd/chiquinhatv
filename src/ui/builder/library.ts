@@ -8,6 +8,8 @@ import { sharedToUserChannel, type SharedChannel } from '../../data/share';
 import {
   applyVideoInfo,
   DURATIONS_KEY,
+  expireDurationCache,
+  expireMetadata,
   isChannelId,
   learnDuration,
   LIMITS,
@@ -182,10 +184,31 @@ export class ChannelLibrary {
   }
 
   /**
+   * Drop YouTube data older than 30 days. Loading does it too, but a TV can keep the app open for weeks while the
+   * Worker is down or missing, and nothing gets refreshed then.
+   */
+  private expire(): void {
+    const now = this.ctx.now();
+    const durations = expireDurationCache(this.durations, now);
+    if (durations !== this.durations) {
+      this.durations = durations;
+      storage.write(DURATIONS_KEY, durations);
+    }
+    const channels = expireMetadata(this.channels, now);
+    if (channels === this.channels) return;
+    this.channels = channels;
+    this.persist();
+    this.schedulePublish();
+    this.notify();
+  }
+
+  /**
    * Re-resolve, through the Worker, videos whose YouTube metadata is missing or older than 7 days (it may not be
-   * kept more than 30). Videos the Worker reports as gone are marked as failed, so the scheduler airs a stand-in.
+   * kept more than 30: what is older is dropped first, with or without a Worker). Videos the Worker reports as gone
+   * are marked as failed, so the scheduler airs a stand-in.
    */
   async refreshStale(signal?: AbortSignal): Promise<void> {
+    this.expire();
     if (!hasWorker()) return;
     const ids = staleVideoIds(this.channels, this.ctx.now());
     for (let i = 0; i < ids.length; i += 50) {

@@ -252,3 +252,68 @@ describe('selectBatch', () => {
     expect(batch).toHaveLength(3);
   });
 });
+
+describe('revalidation issue size (GitHub refuses bodies over 65,536 characters)', () => {
+  const meta = {
+    checkedAt: new Date('2026-12-07T09:00:00Z'),
+    checked: 2000,
+    total: 2000,
+    region: 'BR',
+    units: 40,
+  };
+  const ids = Array.from({ length: 2000 }, (_, i) => `v${String(i).padStart(10, '0')}`);
+  const broken = (g: GradeData, which = ids) =>
+    findProblems(collectVideoUsage(g), new Map(which.map((id) => [id, bad(id, 'not-found')])));
+
+  it('stays under the limit in a mass-breakage week, even with titles full of escaped characters', () => {
+    const big: GradeData = {
+      channels: [{ id: 'c', number: 101, name: '|'.repeat(60), programIds: ['p'] }],
+      programs: {
+        p: {
+          id: 'p',
+          title: '_'.repeat(80),
+          episodes: ids.map((id) => ({ id, title: '*'.repeat(100), live: false })),
+        },
+      },
+    };
+    const body = buildGradeIssueBody(big, broken(big), meta);
+    expect(body.length).toBeLessThanOrEqual(60_000);
+    expect(body).toContain('**O que fazer**');
+    expect(body).toMatch(/…e mais [\d.]+ linhas\./);
+    // The hidden list is capped too: ids beyond it simply count as new next week.
+    const kept = problemIdsFromBody(body);
+    expect(kept).toHaveLength(1500);
+    expect(kept).toEqual(ids.slice(0, 1500));
+  });
+
+  it('caps the list of emptied programs', () => {
+    const many: GradeData = {
+      channels: [{ id: 'c', number: 101, name: 'Canal', programIds: ids.map((_, i) => `programa_${i}`) }],
+      programs: Object.fromEntries(
+        ids.map((id, i) => [
+          `programa_${i}`,
+          {
+            id: `programa_${i}`,
+            title: `Programa ${i} ${'#'.repeat(40)}`,
+            episodes: [{ id, title: id, live: false }],
+          },
+        ]),
+      ),
+    };
+    const body = buildGradeIssueBody(many, broken(many), meta);
+    expect(body.length).toBeLessThanOrEqual(60_000);
+    expect(body).toContain('[!WARNING]');
+    expect(body).toMatch(/> …e mais [\d.]+ programas\./);
+  });
+
+  it('reads back a full (untruncated) list as before', () => {
+    const small = broken(
+      {
+        channels: [{ id: 'c', number: 101, name: 'Canal', programIds: ['p'] }],
+        programs: { p: { id: 'p', title: 'P', episodes: ids.map((id) => ({ id, title: id, live: false })) } },
+      },
+      ids.slice(0, 3),
+    );
+    expect(problemIdsFromBody(buildGradeIssueBody(grade, small, meta))).toEqual(ids.slice(0, 3));
+  });
+});

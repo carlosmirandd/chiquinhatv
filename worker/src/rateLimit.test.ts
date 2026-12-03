@@ -6,6 +6,8 @@ import {
   POLICIES,
   TokenBucket,
   clientKey,
+  ipv6Prefix,
+  rateLimitSubject,
   secondsToWindowEnd,
   windowIndex,
 } from './rateLimit';
@@ -85,6 +87,39 @@ describe('clientKey', () => {
     expect(a).not.toBe(await clientKey('203.0.113.7', 'api', 'salt'));
     expect(a).not.toBe(await clientKey('203.0.113.7', 'report', 'other-salt'));
     expect(a).not.toContain('203');
+  });
+});
+
+describe('rateLimitSubject', () => {
+  it('keeps IPv4 addresses as they are', () => {
+    expect(rateLimitSubject('198.51.100.7')).toBe('198.51.100.7');
+  });
+
+  it('limits IPv6 clients by their /64, the block one subscriber controls', () => {
+    const a = rateLimitSubject('2001:db8:1:2::1');
+    expect(a).toBe('2001:db8:1:2::/64');
+    expect(rateLimitSubject('2001:db8:1:2::ffff')).toBe(a);
+    expect(rateLimitSubject('2001:db8:1:2:aaaa:bbbb:cccc:dddd')).toBe(a);
+    expect(rateLimitSubject('2001:0DB8:0001:0002:0000:0000:0000:0001')).toBe(a);
+    expect(rateLimitSubject('2001:db8:1:3::1')).not.toBe(a);
+  });
+
+  it('expands every "::" position and drops zone ids', () => {
+    expect(rateLimitSubject('::1')).toBe('0:0:0:0::/64');
+    expect(rateLimitSubject('2001:db8::')).toBe('2001:db8:0:0::/64');
+    expect(rateLimitSubject('fe80::1%eth0')).toBe('fe80:0:0:0::/64');
+  });
+
+  it('treats IPv4-mapped IPv6 addresses as the IPv4 client they are', () => {
+    expect(rateLimitSubject('::ffff:198.51.100.7')).toBe('198.51.100.7');
+    expect(rateLimitSubject('::ffff:c633:6407')).toBe('198.51.100.7');
+  });
+
+  it('leaves anything unparseable untouched (it still gets its own bucket)', () => {
+    expect(rateLimitSubject('unknown')).toBe('unknown');
+    expect(rateLimitSubject('1:2:3')).toBe('1:2:3');
+    expect(ipv6Prefix('2001:db8::1::2')).toBeNull();
+    expect(ipv6Prefix('2001:db8:zzzz::1')).toBeNull();
   });
 });
 

@@ -112,12 +112,32 @@ describe('revalidateGrade', () => {
       now,
     });
     expect(result).toMatchObject({ problems: 2, issue: 'updated', issueNumber: 3 });
+    // The comment goes first: if it fails, the body still lists only last week's ids.
     expect(gh.calls.map((c) => `${c.method} ${c.path}`)).toEqual([
       'GET /issues',
-      'PATCH /issues/3',
       'POST /issues/3/comments',
+      'PATCH /issues/3',
     ]);
-    expect(String(gh.calls[2]?.body?.body)).toContain(B);
+    expect(String(gh.calls[1]?.body?.body)).toContain(B);
+  });
+
+  it('announces new problems before recording them, so a failed comment is retried next week', async () => {
+    // Week N: the comment fails after GitHub accepted nothing else.
+    const weekN = github([openIssue([A])]);
+    const failing = weekN.client;
+    failing.comment = async () => {
+      throw new Error('GitHub POST /issues/3/comments: 502 Bad Gateway');
+    };
+    await expect(
+      revalidateGrade({ grade, youtube: youtube([]), github: failing, region: 'BR', now }),
+    ).rejects.toThrow('502');
+    // The body (and its hidden list of known ids) was not updated, so B is still "new" next week.
+    expect(weekN.calls.map((c) => `${c.method} ${c.path}`)).toEqual(['GET /issues']);
+
+    const weekN1 = github([openIssue([A])]);
+    await revalidateGrade({ grade, youtube: youtube([]), github: weekN1.client, region: 'BR', now });
+    const comment = weekN1.calls.find((c) => c.method === 'POST' && c.path === '/issues/3/comments');
+    expect(String(comment?.body?.body)).toContain(B);
   });
 
   it('does not comment when the problems are the same as last week', async () => {

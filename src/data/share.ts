@@ -121,7 +121,8 @@ export function toWire(ch: SharedChannel): WireChannel {
   if (ch.description) wire.d = ch.description;
   const programs: NonNullable<WireChannel['p']> = [];
   for (const p of ch.programs) {
-    // Period assignments only matter in periods mode; the loop program only carries its typed name.
+    // Period assignments only matter in periods mode; the loop program only carries its typed name (fromWire ticks
+    // every source in every period of a loop channel, as the wizard does).
     const sources = ch.mode === 'periods' && p.slot !== 'all' ? p.sources.map((k) => index.get(k)).filter((i) => i !== undefined) : [];
     if (!p.title && !sources.length) continue;
     const entry: { k: string; t?: string; s?: number[] } = { k: p.slot };
@@ -192,6 +193,13 @@ export function fromWire(raw: unknown): SharedChannel {
     }
   }
 
+  const mode: ScheduleMode = w.m === 'p' ? 'periods' : 'loop';
+  // Loop links carry no period ticks (see toWire). A loop channel built here has every source ticked in every period,
+  // so that switching it to periods later airs everything everywhere: rebuild that, unless the payload has ticks.
+  if (mode === 'loop' && programs.every((p) => !p.sources.length)) {
+    for (const p of programs) if (p.slot !== 'all') p.sources = [...keys];
+  }
+
   // Drop sources no video refers to and assignments to them (same rules as stored channels).
   const normalized = normalizeChannel({
     id: 'u-shared',
@@ -214,7 +222,7 @@ export function fromWire(raw: unknown): SharedChannel {
     emoji: cleanEmoji(w.e) ?? DEFAULT_EMOJI,
     color: cleanColor(w.c) ?? DEFAULT_COLOR,
     lang: cleanLang(w.l) ?? 'pt',
-    mode: w.m === 'p' ? 'periods' : 'loop',
+    mode,
     sources: normalized.sources.map((s) => ({ type: s.type, id: s.id })),
     videos: normalized.videos.map((v) => ({ id: v.id, src: v.src })),
     programs: normalized.programs.map((p) => ({ slot: p.slot, title: p.title, sources: p.sources })),
