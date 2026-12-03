@@ -150,7 +150,12 @@ function program(id: string, durations: number[], live = false): Program {
   return {
     id,
     title: id,
-    episodes: durations.map((d, i) => ({ id: `${id}${i}`.padEnd(11, 'x').slice(0, 11), title: `${id} ${i}`, duration: d, live })),
+    episodes: durations.map((d, i) => ({
+      id: `${id}${i}`.padEnd(11, 'x').slice(0, 11),
+      title: `${id} ${i}`,
+      duration: d,
+      live,
+    })),
   };
 }
 
@@ -196,7 +201,8 @@ function setup(o: SetupOptions) {
     head: new FakeElement('head'),
     createElement: (tag: string) => new FakeElement(tag),
     getElementById: (id: string) => (id === 'app-header' ? header : null),
-    addEventListener: (type: string, fn: () => void) => docListeners.set(type, [...(docListeners.get(type) ?? []), fn]),
+    addEventListener: (type: string, fn: () => void) =>
+      docListeners.set(type, [...(docListeners.get(type) ?? []), fn]),
   };
   type IOCallback = (entries: { intersectionRatio: number }[]) => void;
   const observers: FakeIO[] = [];
@@ -287,7 +293,10 @@ function setup(o: SetupOptions) {
     },
     /** What the (current) visibility observer reports. */
     visible(ratio: number): void {
-      observers.filter((x) => !x.disconnected).at(-1)?.cb([{ intersectionRatio: ratio }]);
+      observers
+        .filter((x) => !x.disconnected)
+        .at(-1)
+        ?.cb([{ intersectionRatio: ratio }]);
     },
     resizeHeader(height: number): void {
       header.height = height;
@@ -312,7 +321,11 @@ afterEach(() => {
 
 describe('LivePlayer: a channel where nothing can play', () => {
   it('stops on the "no signal" screen instead of loading broken videos forever', async () => {
-    const h = setup({ programs: { a: program('a', [600, 600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600, 600]) },
+      channels: [channel('a', 'a')],
+      channelId: 'a',
+    });
     FakeYTPlayer.onLoad = (p) => void setTimeout(() => p.emitError(150), 100);
     await h.start();
     await h.run(10);
@@ -354,7 +367,11 @@ describe('LivePlayer: a channel where nothing can play', () => {
   });
 
   it('does not resume the stopped video under the "no signal" screen on "back to live"', async () => {
-    const h = setup({ programs: { a: program('a', [600, 600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600, 600]) },
+      channels: [channel('a', 'a')],
+      channelId: 'a',
+    });
     FakeYTPlayer.onLoad = (p) => void setTimeout(() => p.emitError(150), 100);
     await h.start();
     await h.run(10);
@@ -371,8 +388,15 @@ describe('LivePlayer: a channel where nothing can play', () => {
 describe('LivePlayer: stand-ins shorter than the broken slot', () => {
   it('reloads the next piece instead of showing an intermission until the slot ends', async () => {
     const progs = { streams: program('streams', [0], true), mixes: program('mixes', [1800]) };
-    const lofi = channel('lofi', 'mixes', { schedule: [{ days: 'daily', start: '09:00', end: '12:00', program: 'streams' }] });
-    const h = setup({ programs: progs, channels: [lofi], channelId: 'lofi', t0: Date.UTC(2026, 11, 2, 9, 0, 0) });
+    const lofi = channel('lofi', 'mixes', {
+      schedule: [{ days: 'daily', start: '09:00', end: '12:00', program: 'streams' }],
+    });
+    const h = setup({
+      programs: progs,
+      channels: [lofi],
+      channelId: 'lofi',
+      t0: Date.UTC(2026, 11, 2, 9, 0, 0),
+    });
     h.failed.add('streams0xxx', true);
     await h.start();
     expect(h.yt.loads).toEqual([{ videoId: 'mixes0xxxxx', startSeconds: 0, endSeconds: 1800 }]);
@@ -388,7 +412,12 @@ describe('LivePlayer: stand-ins shorter than the broken slot', () => {
 
 describe('LivePlayer: the YouTube player cannot be created', () => {
   it('keeps the error screen when the IFrame API is blocked', async () => {
-    const h = setup({ programs: { a: program('a', [600]) }, channels: [channel('a', 'a')], channelId: 'a', withYT: false });
+    const h = setup({
+      programs: { a: program('a', [600]) },
+      channels: [channel('a', 'a')],
+      channelId: 'a',
+      withYT: false,
+    });
     const done = h.player.init();
     const script = h.doc.head.children[0] as FakeElement;
     script.onerror?.();
@@ -421,7 +450,11 @@ describe('LivePlayer: the YouTube player cannot be created', () => {
 
 describe('LivePlayer: stalls', () => {
   it('waits for the tap while autoplay is blocked (no reloads, no skips)', async () => {
-    const h = setup({ programs: { a: program('a', [600, 600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600, 600]) },
+      channels: [channel('a', 'a')],
+      channelId: 'a',
+    });
     FakeYTPlayer.onLoad = (p) => void setTimeout(() => p.autoplayBlocked(), 50);
     await h.start();
     await h.run(120);
@@ -440,7 +473,11 @@ describe('LivePlayer: stalls', () => {
   });
 
   it('retries a stalled video once, then skips it for a stand-in', async () => {
-    const h = setup({ programs: { a: program('a', [600, 600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600, 600]) },
+      channels: [channel('a', 'a')],
+      channelId: 'a',
+    });
     // A real stall: the player starts loading and keeps buffering.
     FakeYTPlayer.onLoad = (p) => void setTimeout(() => p.emitState(PlayerState.BUFFERING), 300);
     await h.start();
@@ -454,7 +491,11 @@ describe('LivePlayer: stalls', () => {
   });
 
   it('takes a load that never starts (no autoplay event) for a refused autoplay: tap to watch, no reload loop', async () => {
-    const h = setup({ programs: { a: program('a', [600, 600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600, 600]) },
+      channels: [channel('a', 'a')],
+      channelId: 'a',
+    });
     await h.start();
     // The fake player stays UNSTARTED after loadVideoById and YouTube sends no onAutoplayBlocked.
     await h.run(5);
@@ -473,7 +514,11 @@ describe('LivePlayer: stalls', () => {
   });
 
   it('also offers the tap when the player bounces from buffering back to unstarted', async () => {
-    const h = setup({ programs: { a: program('a', [600, 600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600, 600]) },
+      channels: [channel('a', 'a')],
+      channelId: 'a',
+    });
     FakeYTPlayer.onLoad = (p) => {
       setTimeout(() => p.emitState(PlayerState.BUFFERING), 500);
       setTimeout(() => p.emitState(PlayerState.UNSTARTED), 1500);
@@ -486,7 +531,11 @@ describe('LivePlayer: stalls', () => {
   });
 
   it('does not count the wait while the player is off-screen as a stall', async () => {
-    const h = setup({ programs: { a: program('a', [600, 600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600, 600]) },
+      channels: [channel('a', 'a')],
+      channelId: 'a',
+    });
     FakeYTPlayer.onLoad = (p) => void setTimeout(() => p.emitState(PlayerState.BUFFERING), 300);
     await h.start();
     h.visible(0.1);
@@ -511,7 +560,11 @@ describe('LivePlayer: stalls', () => {
 
 describe('LivePlayer: changing channel', () => {
   it('tunes the slot on "back to live" when nothing of ours is loaded, instead of playing what the iframe holds', async () => {
-    const h = setup({ programs: { a: program('a', [600]), b: program('b', [600]) }, channels: [channel('a', 'a'), channel('b', 'b')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600]), b: program('b', [600]) },
+      channels: [channel('a', 'a'), channel('b', 'b')],
+      channelId: 'a',
+    });
     await h.start();
     h.yt.emitState(PlayerState.PLAYING);
     // The player goes off-screen and the viewer zaps: the old channel is stopped, the new one waits to be visible.
@@ -525,7 +578,11 @@ describe('LivePlayer: changing channel', () => {
   });
 
   it('stops the old channel when the new one cannot start because the player is off-screen', async () => {
-    const h = setup({ programs: { a: program('a', [600]), b: program('b', [600]) }, channels: [channel('a', 'a'), channel('b', 'b')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600]), b: program('b', [600]) },
+      channels: [channel('a', 'a'), channel('b', 'b')],
+      channelId: 'a',
+    });
     await h.start();
     h.yt.emitState(PlayerState.PLAYING);
     h.visible(0.2);
@@ -548,7 +605,11 @@ describe('LivePlayer: changing channel', () => {
   });
 
   it('does not blame the new video for an error the previous one sent', async () => {
-    const h = setup({ programs: { a: program('a', [600]), b: program('b', [600]) }, channels: [channel('a', 'a'), channel('b', 'b')], channelId: 'a' });
+    const h = setup({
+      programs: { a: program('a', [600]), b: program('b', [600]) },
+      channels: [channel('a', 'a'), channel('b', 'b')],
+      channelId: 'a',
+    });
     await h.start();
     h.yt.duration = 321;
     h.yt.emitState(PlayerState.PLAYING);
@@ -615,7 +676,11 @@ describe('LivePlayer: autoplay refused (onAutoplayBlocked)', () => {
 
   it('does not restart a video stopped meanwhile (sheet, TV off, hidden tab) nor cover those screens', async () => {
     for (const interrupt of ['sheet', 'off', 'hidden'] as const) {
-      const h = setup({ programs: { a: program('a', [600]) }, channels: [channel('a', 'a')], channelId: 'a' });
+      const h = setup({
+        programs: { a: program('a', [600]) },
+        channels: [channel('a', 'a')],
+        channelId: 'a',
+      });
       await h.start();
       h.store.set({ muted: false });
       if (interrupt === 'sheet') h.player.suspend('sheet');

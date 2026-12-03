@@ -31,7 +31,8 @@ export interface HintEnv {
 export function sanitizeHintRecord(raw: unknown): HintRecord {
   if (!raw || typeof raw !== 'object') return { visits: 0, done: false };
   const r = raw as Record<string, unknown>;
-  const visits = typeof r.visits === 'number' && Number.isFinite(r.visits) ? Math.max(0, Math.floor(r.visits)) : 0;
+  const visits =
+    typeof r.visits === 'number' && Number.isFinite(r.visits) ? Math.max(0, Math.floor(r.visits)) : 0;
   return { visits, done: r.done === true };
 }
 

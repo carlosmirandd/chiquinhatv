@@ -5,6 +5,7 @@
  * Kids mode hides adult-only controls with CSS (`[data-adult]` under `html.kids`), so switching modes is instant.
  */
 import type { AppContext } from '../../app/context';
+import type { AppEvents } from '../../state/events';
 import { locale, onLangChange, t } from '../../i18n';
 import { formatClock } from '../../core/time';
 import { h, setAttr, setText } from '../dom';
@@ -221,6 +222,61 @@ export function captionsToggle(d: PanelDeps): HTMLButtonElement {
   store.select((s) => s.captions, update);
   update();
   return adultOnly(btn);
+}
+
+/**
+ * Caption language: the video's tracks, or YouTube's automatic translation into the language chosen in "Traduzir
+ * para" (Portuguese by default). Shown only while captions are on and the player lists the tracks. Adults only.
+ */
+export function captionsLanguageRow(d: PanelDeps): HTMLElement {
+  const { store, bus } = d.ctx;
+  const trackSelect = h('select', { class: 'now-panel__select' }) as HTMLSelectElement;
+  const toSelect = h('select', { class: 'now-panel__select' }) as HTMLSelectElement;
+  const trackField = h('label', { class: 'now-panel__field' }, i18nText('player.ccLang'), trackSelect);
+  const toField = h('label', { class: 'now-panel__field' }, i18nText('player.ccLang.to'), toSelect);
+  const row = h('div', { class: 'now-panel__row now-panel__row--cc' }, trackField, toField);
+  let info: AppEvents['player:captions']['info'] = null;
+
+  const option = (value: string, label: string, selected: boolean) => {
+    const o = h('option', { text: label }) as HTMLOptionElement;
+    o.value = value;
+    o.selected = selected;
+    return o;
+  };
+  const render = () => {
+    const s = store.get();
+    const show = s.captions && !!info?.tracks.length;
+    setHidden(row, !show);
+    if (!show || !info) return;
+    const translated = info.active?.translateTo ?? null;
+    const known = info.tracks.some((tr) => tr.code === s.captionLang);
+    const pref = s.captionLang === 'translate' || s.captionLang === 'auto' || known ? s.captionLang : 'auto';
+    trackSelect.replaceChildren(
+      option('auto', t('player.ccLang.auto'), pref === 'auto'),
+      ...info.tracks.map((tr) =>
+        option(tr.code, tr.asr ? t('player.ccLang.asr', tr.name) : tr.name, pref === tr.code),
+      ),
+      ...(info.languages.length
+        ? [option('translate', t('player.ccLang.translate'), pref === 'translate')]
+        : []),
+    );
+    setHidden(toField, !info.languages.length || (pref !== 'translate' && pref !== 'auto'));
+    const languages = [...info.languages].sort((a, b) => a.name.localeCompare(b.name, locale()));
+    const current =
+      languages.find((l) => l.code === (translated ?? s.captionTranslateTo)) ??
+      languages.find((l) => l.code.split('-')[0] === s.captionTranslateTo.split('-')[0]);
+    toSelect.replaceChildren(...languages.map((l) => option(l.code, l.name, l === current)));
+  };
+  trackSelect.addEventListener('change', () => store.set({ captionLang: trackSelect.value }));
+  toSelect.addEventListener('change', () => store.set({ captionTranslateTo: toSelect.value }));
+  bus.on('player:captions', (e) => {
+    info = e.info;
+    render();
+  });
+  store.select((s) => `${s.captions}|${s.captionLang}|${s.captionTranslateTo}`, render);
+  onLangChange(render);
+  render();
+  return adultOnly(row);
 }
 
 // ---------------------------------------------------------------------------------------------- screen

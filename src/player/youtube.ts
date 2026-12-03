@@ -41,6 +41,10 @@ export interface YTPlayer {
   getIframe(): HTMLIFrameElement;
   /** Not in the reference: only used, when present, to keep captions hidden while the viewer turned them off. */
   unloadModule?(module: string): void;
+  /** Not in the reference either: the captions module's tracks and translation languages (src/player/captions.ts). */
+  loadModule?(module: string): void;
+  getOption?(module: string, option: string): unknown;
+  setOption?(module: string, option: string, value: unknown): void;
   destroy(): void;
 }
 
@@ -55,6 +59,8 @@ export interface YTPlayerOptions {
     onStateChange?: (e: { target: YTPlayer; data: number }) => void;
     onError?: (e: { target: YTPlayer; data: number }) => void;
     onAutoplayBlocked?: (e: { target: YTPlayer }) => void;
+    /** A module (such as captions) loaded or unloaded: its options can be read now. */
+    onApiChange?: (e: { target: YTPlayer }) => void;
   };
 }
 

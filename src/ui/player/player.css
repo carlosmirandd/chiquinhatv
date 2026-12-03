@@ -1319,6 +1319,35 @@ a.now-panel__creator {
   gap: var(--sp-1);
 }
 
+.now-panel__row--cc {
+  gap: var(--sp-2);
+}
+
+.now-panel__row--cc[hidden] {
+  display: none;
+}
+
+.now-panel__field {
+  display: flex;
+  flex: 1 1 10rem;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-xs, 0.8rem);
+}
+
+.now-panel__select {
+  min-height: 40px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md, 10px);
+  background: var(--surface-2, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
 .now-panel__row--channels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));

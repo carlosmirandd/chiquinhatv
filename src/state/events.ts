@@ -38,17 +38,38 @@ export interface AppEvents {
   'player:duration': { videoId: string; duration: number };
   /** Why the TV is off: shown by the off screen. */
   'player:power': { on: boolean; reason?: 'bedtime' | 'sleep' | 'limit' | 'hold' | 'manual' };
+  /** Caption tracks of the playing video and the one shown (info null: captions off or none to choose from). */
+  'player:captions': {
+    info: {
+      tracks: { code: string; name: string; asr: boolean }[];
+      languages: { code: string; name: string }[];
+      active: { code: string; translateTo: string | null } | null;
+    } | null;
+  };
   /** A video could not be played and was skipped. */
   'player:skipped': { videoId: string; code: number };
   /** Ask the UI to show a toast. */
-  toast: { message: string; icon?: 'check' | 'alert' | 'info' | 'bell' | 'link'; action?: { label: string; run: () => void } };
+  toast: {
+    message: string;
+    icon?: 'check' | 'alert' | 'info' | 'bell' | 'link';
+    action?: { label: string; run: () => void };
+  };
   /** Ask the guide to open the details of an airing. */
   'guide:open': { channelId: string; start: number };
   /** Ask the guide to scroll to the current time / focus the tuned channel. */
   'guide:focus-now': Record<string, never>;
   /** Open one of the app-level sheets. */
   'ui:open': {
-    sheet: 'settings' | 'builder' | 'shortcuts' | 'about' | 'privacy' | 'parental' | 'kids-settings' | 'sleep' | 'recent';
+    sheet:
+      | 'settings'
+      | 'builder'
+      | 'shortcuts'
+      | 'about'
+      | 'privacy'
+      | 'parental'
+      | 'kids-settings'
+      | 'sleep'
+      | 'recent';
     data?: unknown;
   };
   /** Show the channel info banner (on zap, on the Info key). Rendered outside the player. */

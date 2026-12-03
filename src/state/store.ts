@@ -35,6 +35,10 @@ export interface AppState {
   /** 0-100 */
   volume: number;
   captions: boolean;
+  /** Caption track: 'auto', 'translate' or the language code of one of the video's tracks. */
+  captionLang: string;
+  /** Language captions are translated into, and the one 'auto' looks for first. */
+  captionTranslateTo: string;
   /** Kids mode: only kids channels, locked behind a parental challenge. */
   kids: boolean;
   /** True while the kids mode was entered through the URL (?modo=kids) — the URL keeps it locked. */
@@ -100,6 +104,8 @@ const PERSISTED: (keyof AppState)[] = [
   'muted',
   'volume',
   'captions',
+  'captionLang',
+  'captionTranslateTo',
   'kids',
   'bedtime',
   'category',
@@ -145,9 +151,17 @@ export const DEFAULT_STATE: AppState = {
   muted: true,
   volume: 70,
   captions: false,
+  captionLang: 'auto',
+  captionTranslateTo: 'pt',
   kids: false,
   kidsFromUrl: false,
-  bedtime: { enabled: false, windDownAt: '19:30', offAt: '20:30', wakeAt: '07:00', channelId: 'cantigas-ninar' },
+  bedtime: {
+    enabled: false,
+    windDownAt: '19:30',
+    offAt: '20:30',
+    wakeAt: '07:00',
+    channelId: 'cantigas-ninar',
+  },
   category: 'all',
   langFilter: 'all',
   calmOnly: false,
@@ -172,12 +186,17 @@ export interface Store<T> {
   /** Called on every change. Returns an unsubscribe function. */
   subscribe(listener: Listener<T>): () => void;
   /** Called only when the selected value changes (compared with Object.is, arrays/objects by JSON). */
-  select<V>(selector: (s: T) => V, listener: (value: V, prev: V) => void, opts?: { immediate?: boolean }): () => void;
+  select<V>(
+    selector: (s: T) => V,
+    listener: (value: V, prev: V) => void,
+    opts?: { immediate?: boolean },
+  ): () => void;
 }
 
 function same(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
-  if (typeof a === 'object' && typeof b === 'object' && a && b) return JSON.stringify(a) === JSON.stringify(b);
+  if (typeof a === 'object' && typeof b === 'object' && a && b)
+    return JSON.stringify(a) === JSON.stringify(b);
   return false;
 }
 
@@ -189,7 +208,12 @@ export function createStore<T extends object>(initial: T, onChange?: (s: T) => v
     set(patch) {
       const p = typeof patch === 'function' ? patch(state) : patch;
       const next = { ...state, ...p };
-      if (Object.keys(p).every((k) => same((state as Record<string, unknown>)[k], (next as Record<string, unknown>)[k]))) return;
+      if (
+        Object.keys(p).every((k) =>
+          same((state as Record<string, unknown>)[k], (next as Record<string, unknown>)[k]),
+        )
+      )
+        return;
       const prev = state;
       state = next;
       onChange?.(state);

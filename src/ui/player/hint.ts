@@ -71,7 +71,10 @@ export function mountHint(ctx: AppContext, stage: HTMLElement): void {
     const sep = () => h('span', { class: 'player-hint__sep', attrs: { 'aria-hidden': 'true' }, text: '·' });
     text.replaceChildren(
       h('strong', { class: 'player-hint__lead', text: t('player.hint.lead') }),
-      item(t('player.hint.zap'), { up: keyCap('↑', t('player.hint.up')), down: keyCap('↓', t('player.hint.down')) }),
+      item(t('player.hint.zap'), {
+        up: keyCap('↑', t('player.hint.up')),
+        down: keyCap('↓', t('player.hint.down')),
+      }),
       sep(),
       item(t('player.hint.guide'), { key: keyCap('G') }),
       sep(),
@@ -85,7 +88,12 @@ export function mountHint(ctx: AppContext, stage: HTMLElement): void {
   function update(): void {
     if (finished) return;
     const s = store.get();
-    const show = hintSuits({ finePointer: !!fine?.matches, kids: s.kids, tvMode: s.tvMode, consented: s.consented });
+    const show = hintSuits({
+      finePointer: !!fine?.matches,
+      kids: s.kids,
+      tvMode: s.tvMode,
+      consented: s.consented,
+    });
     el.hidden = !show;
     if (show && !counted) {
       counted = true;

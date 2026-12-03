@@ -22,6 +22,7 @@ import { icon } from '../icons';
 import { parentalGate } from '../kids/gate';
 import { tunedChannel } from './actions';
 import {
+  captionsLanguageRow,
   captionsToggle,
   channelButton,
   clockLabel,
@@ -241,6 +242,7 @@ export function mountNowPanel(
       captionsToggle(d),
       fullscreenButton(d),
     ),
+    captionsLanguageRow(d),
     h(
       'div',
       { class: 'now-panel__row now-panel__row--channels' },

@@ -19,6 +19,7 @@ import type { EventBus } from '../state/events';
 import type { AppState, Store } from '../state/store';
 import type { Channel, LiveSlot } from '../types';
 import type { FailedVideos } from './failed';
+import { normalizeLanguages, normalizeTracks, pickCaption, trackOption, trackOptions } from './captions';
 import { loadYouTubeApi, PlayerState, YT_HOST, type YTPlayer } from './youtube';
 
 export interface LivePlayerDeps {
@@ -106,6 +107,10 @@ export class LivePlayer {
     store.select(
       (s) => s.captions,
       (on) => this.onCaptionsPref(on),
+    );
+    store.select(
+      (s) => `${s.captionLang}|${s.captionTranslateTo}`,
+      () => this.syncCaptions(),
     );
     store.select(
       (s) => s.channelId,
@@ -202,6 +207,7 @@ export class LivePlayer {
           onStateChange: (e) => current() && this.onState(e.data),
           onError: (e) => current() && this.onError(e.data),
           onAutoplayBlocked: () => current() && this.autoplayRefused(),
+          onApiChange: () => current() && this.syncCaptions(),
         },
       });
     });
@@ -221,11 +227,44 @@ export class LivePlayer {
    * iframe remembers, still shows them. When the viewer turned captions off, the captions module is unloaded too
    * (best effort: the method is optional and any failure is ignored).
    */
-  private hideCaptionsIfOff(): void {
-    if (this.deps.store.get().captions) return;
+  private appliedCaption = '';
+
+  private syncCaptions(): void {
+    const player = this.player;
+    if (!player || !this.ready) return;
+    const s = this.deps.store.get();
+    if (!s.captions) {
+      try {
+        player.unloadModule?.('captions');
+      } catch {}
+      this.deps.bus.emit('player:captions', { info: null });
+      return;
+    }
+    // With captions on, the viewer's track choice (and translation) goes through the captions module. If the player
+    // does not offer it, the track YouTube picked from cc_lang_pref stays and the panel offers no choice.
     try {
-      this.player?.unloadModule?.('captions');
-    } catch {}
+      const tracks = normalizeTracks(player.getOption?.('captions', 'tracklist'));
+      const languages = normalizeLanguages(player.getOption?.('captions', 'translationLanguages'));
+      const choice = pickCaption(tracks, languages, s.captionLang, s.captionTranslateTo);
+      if (choice && player.setOption) {
+        const key = `${this.loadedId}|${choice.track.languageCode}|${choice.track.asr}|${choice.translateTo ?? ''}`;
+        if (key !== this.appliedCaption) {
+          player.setOption('captions', 'track', trackOption(choice));
+          this.appliedCaption = key;
+        }
+      }
+      this.deps.bus.emit('player:captions', {
+        info: tracks.length
+          ? {
+              tracks: trackOptions(tracks).map((t) => ({ code: t.languageCode, name: t.name, asr: t.asr })),
+              languages: languages.map((l) => ({ code: l.languageCode, name: l.name })),
+              active: choice ? { code: choice.track.languageCode, translateTo: choice.translateTo } : null,
+            }
+          : null,
+      });
+    } catch {
+      this.deps.bus.emit('player:captions', { info: null });
+    }
   }
 
   /** Replace the YouTube player by a new one (same mount, current preferences) and re-tune live. */
@@ -701,7 +740,9 @@ export class LivePlayer {
     if (state === PlayerState.PLAYING) {
       this.playingConfirmed = true;
       this.setStatus('playing');
-      this.hideCaptionsIfOff();
+      this.syncCaptions();
+      // The track list can arrive a moment after playback starts.
+      setTimeout(() => this.syncCaptions(), 2000);
       if (slot && !slot.episode.live) {
         const expected = this.livePosition(slot);
         if (Math.abs(this.currentTime() - expected) > 3) {

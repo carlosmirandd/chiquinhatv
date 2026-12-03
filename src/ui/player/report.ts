@@ -163,22 +163,23 @@ export function openReportSheet(ctx: AppContext): void {
   let sending = false;
   const sendLabel = h('span', { text: t('player.report.send') });
   // The anonymous Worker report is for the curated channels only; the GitHub link stays for every channel.
-  const send = CONFIG.workerUrl && channel.user !== true
-    ? h(
-        'button',
-        {
-          class: 'btn btn--primary',
-          type: 'button',
-          on: {
-            click: () => {
-              void submit();
+  const send =
+    CONFIG.workerUrl && channel.user !== true
+      ? h(
+          'button',
+          {
+            class: 'btn btn--primary',
+            type: 'button',
+            on: {
+              click: () => {
+                void submit();
+              },
             },
           },
-        },
-        icon('check'),
-        sendLabel,
-      )
-    : null;
+          icon('check'),
+          sendLabel,
+        )
+      : null;
 
   async function submit(): Promise<void> {
     if (sending || !send) return;

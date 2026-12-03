@@ -18,7 +18,8 @@ describe('hint record', () => {
   });
 
   it('starts fresh from nothing or garbage', () => {
-    for (const raw of [null, undefined, 'x', 42, true, [], {}]) expect(sanitizeHintRecord(raw)).toEqual({ visits: 0, done: false });
+    for (const raw of [null, undefined, 'x', 42, true, [], {}])
+      expect(sanitizeHintRecord(raw)).toEqual({ visits: 0, done: false });
     expect(sanitizeHintRecord({ visits: -3, done: 'yes' })).toEqual({ visits: 0, done: false });
     expect(sanitizeHintRecord({ visits: Number.NaN })).toEqual({ visits: 0, done: false });
     expect(sanitizeHintRecord({ visits: 2.7, done: true })).toEqual({ visits: 2, done: true });
