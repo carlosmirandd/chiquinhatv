@@ -1,6 +1,7 @@
 /**
  * Loads public/grade.json and merges it with the viewer's own channels (from localStorage).
  */
+import { appUrl } from '../app/paths';
 import type { Programs } from '../core/schedule';
 import type { AppEvents } from '../state/events';
 import type { EventBus } from '../state/events';
@@ -23,7 +24,7 @@ export class GradeService {
   constructor(private bus: EventBus<AppEvents>) {}
 
   async load(): Promise<Grade> {
-    const res = await fetch(`${import.meta.env.BASE_URL}grade.json`, { cache: 'no-cache' });
+    const res = await fetch(appUrl('grade.json'), { cache: 'no-cache' });
     if (!res.ok) throw new Error(`grade.json: HTTP ${res.status}`);
     this.base = (await res.json()) as Grade;
     return this.rebuild();

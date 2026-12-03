@@ -6,9 +6,12 @@ import type { Grade, LiveSlot } from '../types';
 /**
  * idle: nothing tuned yet · consent: waiting for the first-run consent (player not created) ·
  * tuning: loading · playing · paused: the viewer paused inside the player (show "back to live") ·
- * blocked: the browser blocked autoplay (show "tap to watch") · intermission: the video ended before its slot ·
+ * blocked: the browser blocked autoplay (show "tap to watch") · intermission: the video ended before its slot
+ * (the player is stopped; an own "up next" screen is shown until the next episode) ·
  * error: nothing playable · config-error: the embed refused the client (e.g. YouTube error 153) ·
- * off: the TV is off (bedtime, sleep timer, screen-time limit).
+ * off: the TV is off (bedtime, sleep timer, screen-time limit) ·
+ * standby: a modal sheet covers the player area, so the video is stopped and hidden (nothing may be drawn over it);
+ * it re-tunes live when the sheet closes.
  */
 export type PlayerStatus =
   | 'idle'
@@ -20,7 +23,8 @@ export type PlayerStatus =
   | 'intermission'
   | 'error'
   | 'config-error'
-  | 'off';
+  | 'off'
+  | 'standby';
 
 export interface AppEvents {
   /** The merged grade changed (loaded, or a user channel was added/removed). */

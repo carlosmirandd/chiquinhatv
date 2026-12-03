@@ -61,6 +61,20 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 let openSheets: SheetHandle[] = [];
+const sheetListeners = new Set<(open: boolean) => void>();
+
+/**
+ * Called with true when the first sheet opens and false when the last one closes. The player uses it to
+ * stop and hide the video while a sheet covers it (nothing may be drawn over a YouTube player).
+ */
+export function onSheetsChanged(listener: (open: boolean) => void): () => void {
+  sheetListeners.add(listener);
+  return () => sheetListeners.delete(listener);
+}
+
+function notifySheets(open: boolean): void {
+  for (const l of sheetListeners) l(open);
+}
 
 /** Close the top-most sheet; returns true if one was closed (used by Back/Escape handlers). */
 export function closeTopSheet(): boolean {
@@ -126,7 +140,10 @@ export function openSheet(opts: SheetOptions): SheetHandle {
       document.removeEventListener('keydown', onKey, true);
       backdrop.remove();
       openSheets = openSheets.filter((s) => s !== handle);
-      if (!openSheets.length) document.body.classList.remove('is-locked');
+      if (!openSheets.length) {
+        document.body.classList.remove('is-locked');
+        notifySheets(false);
+      }
       previousFocus?.focus?.({ preventScroll: true });
       opts.onClose?.();
     },
@@ -136,6 +153,7 @@ export function openSheet(opts: SheetOptions): SheetHandle {
   document.body.append(backdrop);
   document.body.classList.add('is-locked');
   openSheets.push(handle);
+  if (openSheets.length === 1) notifySheets(true);
   requestAnimationFrame(() => {
     const target = opts.initialFocus ?? body.querySelector<HTMLElement>(FOCUSABLE) ?? closeBtn;
     target.focus({ preventScroll: true });

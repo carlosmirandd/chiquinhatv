@@ -8,3 +8,7 @@ dist
 *.log
 coverage
 .DS_Store
+
+# YouTube API data must not be stored for more than 30 days (Developer Policies III.E.4):
+# generated at deploy time by `npm run grade:sync` (or locally by `npm run grade:probe`), never committed.
+data/metadata.json

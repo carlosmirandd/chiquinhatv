@@ -14,7 +14,7 @@ import { mountGuide } from './ui/guide/guide';
 import { mountHeader } from './ui/header/header';
 import { icon } from './ui/icons';
 import { mountKids } from './ui/kids/kids';
-import { toast } from './ui/overlay';
+import { onSheetsChanged, toast } from './ui/overlay';
 import { mountPlayerPanel } from './ui/player/panel';
 import { mountSettings } from './ui/settings/settings';
 import { mountTv } from './ui/tv/tv';
@@ -89,6 +89,9 @@ async function boot(): Promise<void> {
     programs: () => ctx.grade.programs(),
     now: ctx.now,
   });
+
+  // A modal sheet covers the player: stop and hide the video meanwhile, re-tune live when it closes.
+  onSheetsChanged((open) => (open ? ctx.player.suspend('sheet') : ctx.player.resume('sheet')));
 
   // Order matters: kids mode reads ?modo=kids and the builder restores the viewer's channels before tuning.
   mountKids(ctx);

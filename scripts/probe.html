@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>ChiquinhaTV · metadata probe</title>
+    <style>
+      :root { color-scheme: light dark; font: 14px/1.45 system-ui, sans-serif; }
+      body { margin: 24px; max-width: 1180px; }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      .players { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+      .players > div { width: 356px; height: 200px; background: #000; border-radius: 8px; overflow: hidden; }
+      button { font: inherit; padding: 8px 16px; border-radius: 999px; border: 0; background: #e03141; color: #fff; cursor: pointer; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      progress { width: 100%; height: 10px; }
+      #log { font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; max-height: 360px; overflow: auto; background: #8881; padding: 12px; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Metadata probe</h1>
+    <p>Reads playlist contents, titles and durations through the official YouTube IFrame Player (visible, muted) and saves them to <code>data/metadata.json</code>.</p>
+    <p><button id="start">Start</button> <span id="status">idle</span></p>
+    <progress id="bar" value="0" max="1"></progress>
+    <div class="players" id="players"></div>
+    <div id="log"></div>
+    <script>
+      const WORKERS = 3;
+      const $ = (id) => document.getElementById(id);
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const log = (msg) => { $('log').textContent = msg + '\n' + $('log').textContent; };
+      let done = 0, total = 1;
+      const tickBar = () => { $('bar').value = done; $('bar').max = Math.max(total, 1); $('status').textContent = `${done}/${total}`; };
+
+      let pending = { playlists: {}, videos: {} };
+      let pendingCount = 0;
+      async function flush(force) {
+        if (!force && pendingCount < 20) return;
+        const body = JSON.stringify(pending);
+        pending = { playlists: {}, videos: {} };
+        pendingCount = 0;
+        const res = await fetch('/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+        const json = await res.json();
+        log(`saved → metadata has ${json.total} videos`);
+      }
+
+      function makeWorker(i) {
+        const el = document.createElement('div');
+        el.id = 'p' + i;
+        $('players').append(el);
+        return new Promise((resolve) => {
+          const w = { state: -1, error: null, player: null };
+          w.player = new YT.Player(el.id, {
+            width: 356,
+            height: 200,
+            playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+            events: {
+              onReady: () => { w.player.mute(); resolve(w); },
+              onStateChange: (e) => { w.state = e.data; },
+              onError: (e) => { w.error = e.data; },
+            },
+          });
+        });
+      }
+
+      async function probePlaylist(w, id) {
+        w.error = null;
+        w.player.cuePlaylist({ listType: 'playlist', list: id });
+        for (let i = 0; i < 60; i++) {
+          await sleep(250);
+          const ids = w.player.getPlaylist && w.player.getPlaylist();
+          if (ids && ids.length) return ids;
+          if (w.error) break;
+        }
+        return null;
+      }
+
+      async function probeVideo(w, id, isLive) {
+        w.error = null;
+        w.state = -2;
+        w.player.cueVideoById(id);
+        for (let i = 0; i < 50 && w.state !== 5 && !w.error; i++) await sleep(150);
+        if (w.error) return { ok: false, reason: 'embed-' + w.error, title: '', duration: 0 };
+        let d = w.player.getDuration();
+        let data = w.player.getVideoData() || {};
+        if (!(d > 0) || isLive) {
+          // Some videos only report their duration once playback starts (muted, visible).
+          w.player.mute();
+          w.player.playVideo();
+          for (let i = 0; i < 75; i++) {
+            await sleep(200);
+            if (w.error) break;
+            d = w.player.getDuration();
+            if (w.state === 1 && d > 0) break;
+          }
+          data = w.player.getVideoData() || data;
+          try { w.player.stopVideo(); } catch {}
+          if (w.error) return { ok: false, reason: 'embed-' + w.error, title: data.title || '', duration: 0 };
+        }
+        const live = !!isLive || !!data.isLive;
+        const ok = live || d > 0;
+        return { ok, title: data.title || '', channelTitle: data.author || '', duration: live ? 0 : Math.round(d), live: live || undefined, reason: ok ? undefined : 'no-duration' };
+      }
+
+      async function run() {
+        $('start').disabled = true;
+        const src = await (await fetch('/sources')).json();
+        const workers = await Promise.all(Array.from({ length: WORKERS }, (_, i) => makeWorker(i)));
+        const fresh = new Set(src.fresh);
+        const live = new Set(src.live);
+        const videos = new Set(src.videos);
+
+        // 1) playlists → video ids
+        const plQueue = [...src.playlists];
+        total = plQueue.length;
+        done = 0;
+        tickBar();
+        for (const [id, ids] of Object.entries(src.knownPlaylistVideos)) if (!plQueue.includes(id)) ids.forEach((v) => videos.add(v));
+        await Promise.all(workers.map(async (w) => {
+          while (plQueue.length) {
+            const id = plQueue.shift();
+            const ids = await probePlaylist(w, id);
+            done++;
+            tickBar();
+            if (ids) {
+              pending.playlists[id] = { videoIds: ids };
+              pendingCount++;
+              ids.forEach((v) => videos.add(v));
+              log(`playlist ${id}: ${ids.length} videos`);
+            } else log(`playlist ${id}: FAILED (error ${w.error})`);
+          }
+        }));
+        await flush(true);
+
+        // 2) videos → title, duration, availability
+        const vQueue = [...videos].filter((v) => !fresh.has(v) || live.has(v));
+        total = vQueue.length;
+        done = 0;
+        tickBar();
+        await Promise.all(workers.map(async (w) => {
+          while (vQueue.length) {
+            const id = vQueue.shift();
+            let r;
+            try { r = await probeVideo(w, id, live.has(id)); } catch (e) { r = { ok: false, reason: 'probe-failed', title: '', duration: 0 }; }
+            pending.videos[id] = r;
+            pendingCount++;
+            done++;
+            tickBar();
+            log(`${id} ${r.ok ? '✓' : '✗'} ${r.duration}s ${r.title}${r.reason ? ' (' + r.reason + ')' : ''}`);
+            await flush(false);
+          }
+        }));
+        await flush(true);
+        $('status').textContent = `finished · ${done} videos`;
+        window.__probeDone = true;
+      }
+
+      window.onYouTubeIframeAPIReady = () => { $('start').onclick = run; if (location.hash === '#auto') run(); };
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.append(s);
+    </script>
+  </body>
+</html>

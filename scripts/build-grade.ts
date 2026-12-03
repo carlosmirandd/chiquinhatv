@@ -1,8 +1,12 @@
 /**
  * Builds public/grade.json from data/ and validates everything a broken schedule could break.
  *
- *   npm run grade:build      validate + write public/grade.json
- *   npm run grade:check      validate only (CI)
+ *   npm run grade:build      validate + write public/grade.json (needs data/metadata.json)
+ *   npm run grade:check      validate the curation only (CI; works without metadata)
+ *
+ * data/metadata.json (titles, durations, availability) is YouTube API data: it is generated at deploy time by
+ * `npm run grade:sync` (Data API key) or locally by `npm run grade:probe` (official player, no key) and never committed,
+ * because API data may not be stored for more than 30 days.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -40,7 +44,12 @@ function loadJson(path: string): unknown {
 
 const categories = categoriesSchema.parse(loadJson(join(DATA, 'categories.json')));
 const metaPath = join(DATA, 'metadata.json');
-const metadata: Metadata = existsSync(metaPath)
+const hasMetadata = existsSync(metaPath);
+if (!hasMetadata && !checkOnly) {
+  console.error('✖ data/metadata.json not found. Run `npm run grade:sync` (with YOUTUBE_API_KEY) or `npm run grade:probe` first.');
+  process.exit(1);
+}
+const metadata: Metadata = hasMetadata
   ? metadataSchema.parse(loadJson(metaPath))
   : { generatedAt: new Date(0).toISOString(), playlists: {}, videos: {} };
 const MAX_AGE_DAYS = 30;
@@ -53,7 +62,7 @@ function expand(where: string, pid: string, p: ChannelFile['programs'][string]):
   for (const src of p.sources) {
     if (src.type === 'playlist') {
       const pl = metadata.playlists[src.id];
-      if (!pl) warnings.push(`${where}: ${pid}: playlist ${src.id} not in metadata.json yet`);
+      if (!pl && hasMetadata) warnings.push(`${where}: ${pid}: playlist ${src.id} not in metadata.json yet`);
       for (const id of pl?.videoIds ?? []) ids.push({ id, live: false });
     } else ids.push({ id: src.id, live: src.type === 'live' });
   }
@@ -106,7 +115,8 @@ for (const file of files) {
   for (const [pid, p] of Object.entries(c.programs)) {
     if (programs[pid]) errors.push(`${where}: program id "${pid}" is also used by another channel`);
     const episodes = expand(where, pid, p);
-    if (!episodes.length) errors.push(`${where}: program "${pid}" has no episodes (run npm run grade:sync)`);
+    if (!p.sources.length) errors.push(`${where}: program "${pid}" has no sources`);
+    else if (!episodes.length && hasMetadata) errors.push(`${where}: program "${pid}" has no playable episodes (run npm run grade:sync)`);
     const total = episodes.reduce((s, e) => s + (e.live ? 3600 : e.duration), 0);
     if (total > 0 && total < 3600 && !episodes.some((e) => e.live)) warnings.push(`${where}: program "${pid}" has only ${Math.round(total / 60)} min of video`);
     programs[pid] = {

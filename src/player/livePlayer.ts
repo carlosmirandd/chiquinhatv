@@ -43,6 +43,8 @@ export class LivePlayer {
   private player: YTPlayer | null = null;
   private ready = false;
   private loadedKey = '';
+  /** Episode that ended before its slot: the player is stopped and our own "up next" screen is shown. */
+  private endedKey = '';
   private loadedAt = 0;
   private retried = false;
   private playingConfirmed = false;
@@ -55,6 +57,8 @@ export class LivePlayer {
   private readonly mount: HTMLElement;
   private lastSlotKey = '';
   private retriedError = new Set<string>();
+  /** Active reasons to keep the player stopped and hidden (e.g. an open modal sheet). */
+  private holds = new Set<string>();
 
   constructor(
     private readonly host: HTMLElement,
@@ -202,7 +206,7 @@ export class LivePlayer {
   goLive(): void {
     const p = this.player;
     const slot = this.current;
-    if (!p || !slot) return;
+    if (!p || !slot || !this.powered || this.holds.size) return;
     try {
       if (this.deps.store.get().hadGesture && !this.deps.store.get().muted) p.unMute();
       if (slot.episode.live) p.playVideo();
@@ -223,6 +227,29 @@ export class LivePlayer {
     this.deps.bus.emit('player:power', { on: false, reason });
   }
 
+  /**
+   * Stop and hide the video while something has to cover the player area (a modal sheet): YouTube does not
+   * allow anything to be drawn over the player. Each token is released with resume(); the last one re-tunes live.
+   */
+  suspend(token: string): void {
+    if (this.holds.has(token)) return;
+    this.holds.add(token);
+    if (this.holds.size > 1) return;
+    if (this.player && this.powered) {
+      this.stop();
+      this.setStatus('standby');
+    }
+  }
+
+  resume(token: string): void {
+    if (!this.holds.delete(token) || this.holds.size) return;
+    this.sync(true);
+  }
+
+  get isSuspended(): boolean {
+    return this.holds.size > 0;
+  }
+
   powerOn(): void {
     if (this.powered) return;
     this.powered = true;
@@ -235,6 +262,7 @@ export class LivePlayer {
 
   private stop(): void {
     this.loadedKey = '';
+    this.endedKey = '';
     try {
       this.player?.stopVideo();
     } catch {}
@@ -272,6 +300,10 @@ export class LivePlayer {
       this.setStatus(store.get().consented ? 'tuning' : 'consent');
       return;
     }
+    if (this.holds.size) {
+      this.setStatus('standby');
+      return;
+    }
     if (!slot) {
       this.setStatus('error');
       return;
@@ -280,6 +312,10 @@ export class LivePlayer {
     if (this.status === 'config-error') return;
 
     const key = `${slot.channel.id}|${slot.episode.id}|${slot.episodeStart}`;
+    if (key === this.endedKey) {
+      this.setStatus('intermission');
+      return;
+    }
     if (key !== this.loadedKey) {
       if (!this.visible) {
         // Not allowed to start playback off-screen: wait until the player is visible again.
@@ -295,6 +331,7 @@ export class LivePlayer {
   private load(slot: LiveSlot, key: string): void {
     const p = this.player!;
     this.loadedKey = key;
+    this.endedKey = '';
     this.loadedAt = this.deps.now();
     this.retried = false;
     this.playingConfirmed = false;
@@ -350,7 +387,7 @@ export class LivePlayer {
     if (slot.episode.live) return;
 
     if (state === PlayerState.ENDED) {
-      if (this.deps.now() < slot.episodeEnd - 1500) this.setStatus('intermission');
+      if (this.deps.now() < slot.episodeEnd - 1500) this.intermission();
       return;
     }
 
@@ -369,6 +406,15 @@ export class LivePlayer {
     }
   }
 
+  /** The video ended before its slot (shorter than announced): stop it and show our own "up next" screen. */
+  private intermission(): void {
+    this.endedKey = this.loadedKey;
+    try {
+      this.player?.stopVideo();
+    } catch {}
+    this.setStatus('intermission');
+  }
+
   private skip(videoId: string, code: number, persistent: boolean): void {
     this.deps.failed.add(videoId, persistent);
     this.deps.bus.emit('player:skipped', { videoId, code });
@@ -378,7 +424,7 @@ export class LivePlayer {
   }
 
   private onState(state: number): void {
-    if (!this.powered) return;
+    if (!this.powered || this.holds.size) return;
     const slot = this.current;
     if (state === PlayerState.PLAYING) {
       this.playingConfirmed = true;
@@ -400,7 +446,7 @@ export class LivePlayer {
     } else if (state === PlayerState.PAUSED) {
       this.setStatus('paused');
     } else if (state === PlayerState.ENDED) {
-      if (slot && this.deps.now() < slot.episodeEnd - 1500) this.setStatus('intermission');
+      if (slot && this.deps.now() < slot.episodeEnd - 1500) this.intermission();
     } else if (state === PlayerState.BUFFERING && this.status !== 'playing' && this.status !== 'paused') {
       this.setStatus('tuning');
     }
